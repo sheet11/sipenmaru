@@ -20,7 +20,7 @@ $tanggalujian = tgl_indo($a['tanggal_ujian']);
 
   <div style="display:flex; align-items:center;">
     <div style="width:200px;">
-      <img src="../assets/img_kop/ptk-bkl.png" width="200" height="100">
+      <img src="../../login_mandiri_1pilihan/assets/img_kop/ptk-bkl.png" width="200" height="100">
     </div>
 
     <div style="flex:1; text-align:center;">
@@ -39,7 +39,7 @@ $tanggalujian = tgl_indo($a['tanggal_ujian']);
 
   <table>
     <tr>
-      <td rowspan=18 width=164 valign="top"><a href="../assets/img/<?php echo $a['nama_foto']; ?>" class="fancy">
+      <td rowspan=18 width=164 valign="top"><a href="../../login_mandiri_1pilihan/assets/img/<?php echo $a['nama_foto']; ?>" class="fancy">
           <img src="../assets/img/<?php echo $a['nama_foto']; ?>" alt="" width=150 height=175 border="0" /></td>
     </tr>
 
