@@ -1,6 +1,16 @@
 <?php
 include "01_nav.php";
+require_once("../config/koneksi.php");
 error_reporting(0);
+
+$tahun_q = mysqli_query($kon, "SELECT DISTINCT tahun_pendaftaran FROM tb_formulir5 WHERE tahun_pendaftaran IS NOT NULL AND tahun_pendaftaran != '' ORDER BY tahun_pendaftaran DESC");
+$years = [];
+while ($t = mysqli_fetch_assoc($tahun_q)) {
+    $years[] = $t['tahun_pendaftaran'];
+}
+$tahun_terbaru = !empty($years) ? $years[0] : date('Y');
+
+$filter_tahun = isset($_REQUEST['filter_tahun']) && $_REQUEST['filter_tahun'] !== '' ? mysqli_real_escape_string($kon, $_REQUEST['filter_tahun']) : $tahun_terbaru;
 ?>
 
 <aside class="right-side">
@@ -15,9 +25,26 @@ error_reporting(0);
 
                 </tr>
                 <tr>
-                    <td width="20%"><label>Pencarian Berdasarkan</label></td>
-                    <form method="post" action="" enctype="multipart/form-data">
-                        <td width="25%">
+                    <td width="15%">
+                        <form method="get" action="">
+                            <label>Tahun Pendaftaran</label>
+                            <select name="filter_tahun" class="form-control" onchange="this.form.submit()">
+                                <?php
+                                if (empty($years)) {
+                                    echo "<option value=\"$tahun_terbaru\" selected>$tahun_terbaru</option>";
+                                } else {
+                                    foreach ($years as $y) {
+                                        $selected = ($filter_tahun == $y) ? 'selected' : '';
+                                        echo "<option value=\"$y\" $selected>$y</option>";
+                                    }
+                                }
+                                ?>
+                            </select>
+                        </form>
+                    </td>
+                    <td width="15%"><label style="margin-left:10px;">Pencarian Berdasarkan</label></td>
+                    <form method="post" action="082_daftar_calon_mahasiswa.php?filter_tahun=<?php echo urlencode($filter_tahun); ?>" enctype="multipart/form-data">
+                        <td width="20%">
                             <select name="cariid" class="form-control">
                                 <option value="username">ID </option>
                                 <option value="nama_lengkap">Nama Lengkap</option>
@@ -26,7 +53,7 @@ error_reporting(0);
                                 <option value="no_hp">No HP</option>
                             </select>
                         </td>
-                        <td width="15%"></td>
+                        <td width="5%"></td>
                         <td>
                             <div class="form-group input-group" style="margin-top:15px;">
                                 <span class="input-group-btn">
@@ -37,24 +64,21 @@ error_reporting(0);
                                 </span>
                             </div>
                         </td>
-                        <td width="5%">
-                        </td>
                     </form>
 
                     <td>
-                        <a href="082_daftar_calon_mahasiswa.php" class="btn btn-primary">ALL</a>
+                        <a href="082_daftar_calon_mahasiswa.php?filter_tahun=<?php echo urlencode($filter_tahun); ?>" class="btn btn-primary">ALL</a>
                     </td>
                 </tr>
                 <tr>
                     <td>
                         <a class="btn btn-info"> Jumlah Jalur Umum: <?php
-                            require_once("../config/koneksi.php");
-                            $query = mysqli_query($kon, "SELECT * from tb_formulir5 where status='Sudah Membayar' and tahun_pendaftaran = YEAR(CURDATE())");
+                            $query = mysqli_query($kon, "SELECT * from tb_formulir5 where status='Sudah Membayar' and tahun_pendaftaran = '$filter_tahun'");
                             $jumlah = mysqli_num_rows($query); ?>
                             <?php echo $jumlah; ?>
                         </a>
                         <a class="btn btn-success"> Jumlah Lulus: <?php
-                            $queryLulus = mysqli_query($kon, "SELECT * from tb_formulir5 where status='Sudah Membayar' and status_lulus = 'Lulus' and tahun_pendaftaran = YEAR(CURDATE())");
+                            $queryLulus = mysqli_query($kon, "SELECT * from tb_formulir5 where status='Sudah Membayar' and status_lulus = 'Lulus' and tahun_pendaftaran = '$filter_tahun'");
                             $jumlahLulus = mysqli_num_rows($queryLulus); ?>
                             <?php echo $jumlahLulus; ?>
                         </a>
@@ -95,7 +119,7 @@ error_reporting(0);
                 if (isset($_POST['submit'])) {
                     $cariid = $_POST['cariid'];
                     $cari = $_POST['cari'];
-                    $query = mysqli_query($kon, "select * from tb_formulir5 where status='Sudah Membayar' and $cariid = '$cari' or $cariid = '0' and tahun_pendaftaran = YEAR(CURDATE())");
+                    $query = mysqli_query($kon, "select * from tb_formulir5 where status='Sudah Membayar' and ($cariid = '$cari' or $cariid = '0') and tahun_pendaftaran = '$filter_tahun'");
                     $i = $posisi + 1;
                     while ($a = mysqli_fetch_array($query)) {
                         echo "
@@ -143,7 +167,7 @@ error_reporting(0);
                         $i++;
                     }
                 } elseif (!empty($_GET['username'])) {
-                    $query = mysqli_query($kon, "select * from tb_formulir5  where status='Sudah Membayar' and username='$_GET[username]' and tahun_pendaftaran = YEAR(CURDATE())");
+                    $query = mysqli_query($kon, "select * from tb_formulir5  where status='Sudah Membayar' and username='$_GET[username]' and tahun_pendaftaran = '$filter_tahun'");
                     $i = $posisi + 1;
                     while ($a = mysqli_fetch_array($query)) {
                         echo "
@@ -194,7 +218,7 @@ error_reporting(0);
                     $p      = new Paging;
                     $batas  = 10;
                     $posisi = $p->cariPosisi($batas);
-                    $query = mysqli_query($kon, "select * from tb_formulir5  where status='Sudah Membayar' and tahun_pendaftaran = YEAR(CURDATE()) order by username asc  LIMIT $posisi,$batas");
+                    $query = mysqli_query($kon, "select * from tb_formulir5  where status='Sudah Membayar' and tahun_pendaftaran = '$filter_tahun' order by username asc LIMIT $posisi,$batas");
 
                     $i = $posisi + 1;
                     while ($a = mysqli_fetch_array($query)) {
@@ -245,7 +269,7 @@ error_reporting(0);
                     }
 
 
-                    $jmldata = mysqli_num_rows(mysqli_query($kon, "SELECT * FROM tb_formulir5  where status='Sudah Membayar' and tahun_pendaftaran = YEAR(CURDATE())"));
+                    $jmldata = mysqli_num_rows(mysqli_query($kon, "SELECT * FROM tb_formulir5  where status='Sudah Membayar' and tahun_pendaftaran = '$filter_tahun'"));
 
                     $jmlhalaman  = $p->jumlahHalaman($jmldata, $batas);
                     $linkHalaman = $p->navHalaman($_GET['halaman'], $jmlhalaman);

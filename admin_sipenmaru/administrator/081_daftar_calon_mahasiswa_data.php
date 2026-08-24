@@ -1,5 +1,15 @@
 <?php
 include "01_nav.php";
+
+// Fetch distinct registration years
+$tahun_q = mysqli_query($kon, "SELECT DISTINCT tahun_pendaftaran FROM tb_formulir4 WHERE tahun_pendaftaran IS NOT NULL AND tahun_pendaftaran != '' ORDER BY tahun_pendaftaran DESC");
+$years = [];
+while ($t = mysqli_fetch_assoc($tahun_q)) {
+    $years[] = $t['tahun_pendaftaran'];
+}
+$tahun_terbaru = !empty($years) ? $years[0] : date('Y');
+
+$filter_tahun = isset($_GET['filter_tahun']) && $_GET['filter_tahun'] !== '' ? mysqli_real_escape_string($kon, $_GET['filter_tahun']) : $tahun_terbaru;
 ?>
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -8,14 +18,29 @@ include "01_nav.php";
 <aside class="right-side">
     <div class="container-fluid" style="margin:10px;">
 
-        <!-- Filter Prodi 1 -->
+        <!-- Filter Form -->
         <form method="get" action="">
+            <div class="form-group" style="max-width:200px; display:inline-block; margin-right:10px;">
+                <label for="filter_tahun">Tahun Pendaftaran:</label>
+                <select name="filter_tahun" id="filter_tahun" class="form-control" onchange="this.form.submit()">
+                    <?php
+                    if (empty($years)) {
+                        echo "<option value=\"$tahun_terbaru\" selected>$tahun_terbaru</option>";
+                    } else {
+                        foreach ($years as $y) {
+                            $selected = ($filter_tahun == $y) ? 'selected' : '';
+                            echo "<option value=\"$y\" $selected>$y</option>";
+                        }
+                    }
+                    ?>
+                </select>
+            </div>
             <div class="form-group" style="max-width:300px; display:inline-block; margin-right:10px;">
                 <label for="filter_prodi">Filter Prodi 1:</label>
                 <select name="filter_prodi" id="filter_prodi" class="form-control" onchange="this.form.submit()">
                     <option value="">-- Semua Prodi --</option>
                     <?php
-            $prodi_q = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formulir4 WHERE status='Sudah Membayar' AND tahun_pendaftaran = YEAR(CURDATE()) ORDER BY pilihan_prodi ASC");
+            $prodi_q = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formulir4 WHERE status='Sudah Membayar' AND tahun_pendaftaran = '$filter_tahun' ORDER BY pilihan_prodi ASC");
             while($p = mysqli_fetch_assoc($prodi_q)) {
                 $selected = (isset($_GET['filter_prodi']) && $_GET['filter_prodi'] == $p['pilihan_prodi']) ? 'selected' : '';
                 echo "<option value=\"{$p['pilihan_prodi']}\" $selected>{$p['pilihan_prodi']}</option>";
@@ -28,7 +53,7 @@ include "01_nav.php";
                 <select name="filter_prodi2" id="filter_prodi2" class="form-control" onchange="this.form.submit()">
                     <option value="">-- Semua Prodi --</option>
                     <?php
-            $prodi2_q = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi2 FROM tb_formulir4 WHERE status='Sudah Membayar' AND tahun_pendaftaran = YEAR(CURDATE()) ORDER BY pilihan_prodi2 ASC");
+            $prodi2_q = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi2 FROM tb_formulir4 WHERE status='Sudah Membayar' AND tahun_pendaftaran = '$filter_tahun' ORDER BY pilihan_prodi2 ASC");
             while($p2 = mysqli_fetch_assoc($prodi2_q)) {
                 if ($p2['pilihan_prodi2'] == "") continue;
                 $selected2 = (isset($_GET['filter_prodi2']) && $_GET['filter_prodi2'] == $p2['pilihan_prodi2']) ? 'selected' : '';
@@ -38,7 +63,7 @@ include "01_nav.php";
                 </select>
             </div>
             <a class="btn btn-success"
-                href="081_export_excel_data.php?filter_prodi=<?php echo isset($_GET['filter_prodi']) ? urlencode($_GET['filter_prodi']) : ''; ?>&filter_prodi2=<?php echo isset($_GET['filter_prodi2']) ? urlencode($_GET['filter_prodi2']) : ''; ?>"
+                href="081_export_excel_data.php?filter_prodi=<?php echo isset($_GET['filter_prodi']) ? urlencode($_GET['filter_prodi']) : ''; ?>&filter_prodi2=<?php echo isset($_GET['filter_prodi2']) ? urlencode($_GET['filter_prodi2']) : ''; ?>&filter_tahun=<?php echo urlencode($filter_tahun); ?>"
                 target="_blank">
                 Export Excel
             </a>
@@ -67,7 +92,7 @@ include "01_nav.php";
             </thead>
             <tbody>
                 <?php
-        $where = "WHERE status='Sudah Membayar' AND tahun_pendaftaran = YEAR(CURDATE())";
+        $where = "WHERE status='Sudah Membayar' AND tahun_pendaftaran = '$filter_tahun'";
         if (!empty($_GET['filter_prodi'])) {
             $filter = mysqli_real_escape_string($kon, $_GET['filter_prodi']);
             $where .= " AND pilihan_prodi='$filter'";
@@ -76,7 +101,7 @@ include "01_nav.php";
             $filter2 = mysqli_real_escape_string($kon, $_GET['filter_prodi2']);
             $where .= " AND pilihan_prodi2='$filter2'";
         }
-        $query = mysqli_query($kon, "SELECT * FROM tb_formulir4 $where AND tahun_pendaftaran=YEAR(CURDATE()) ORDER BY username ASC");
+        $query = mysqli_query($kon, "SELECT * FROM tb_formulir4 $where ORDER BY username ASC");
         $i = 1;
         while($a = mysqli_fetch_array($query)) {
         ?>

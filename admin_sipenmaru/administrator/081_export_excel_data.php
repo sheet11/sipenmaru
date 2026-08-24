@@ -5,6 +5,15 @@ header("Content-type: application/vnd-ms-excel");
 header("Content-Disposition: attachment; filename=daftar_calon_mahasiswa_perprodi.xls");
 
 $where = "WHERE status='Sudah Membayar'";
+if (!empty($_GET['filter_tahun'])) {
+    $filter_thn = mysqli_real_escape_string($kon, $_GET['filter_tahun']);
+    $where .= " AND tahun_pendaftaran='$filter_thn'";
+} else {
+    $tahun_q = mysqli_query($kon, "SELECT DISTINCT tahun_pendaftaran FROM tb_formulir4 WHERE tahun_pendaftaran IS NOT NULL AND tahun_pendaftaran != '' ORDER BY tahun_pendaftaran DESC");
+    $t_row = mysqli_fetch_assoc($tahun_q);
+    $tahun_default = $t_row ? $t_row['tahun_pendaftaran'] : date('Y');
+    $where .= " AND tahun_pendaftaran='$tahun_default'";
+}
 if (!empty($_GET['filter_prodi'])) {
     $filter = mysqli_real_escape_string($kon, $_GET['filter_prodi']);
     $where .= " AND pilihan_prodi='$filter'";
