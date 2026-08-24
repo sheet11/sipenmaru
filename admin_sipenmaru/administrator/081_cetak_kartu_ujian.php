@@ -40,7 +40,7 @@ $tanggalujian = tgl_indo($a['tanggal_ujian']);
   <table>
     <tr>
       <td rowspan=18 width=164 valign="top"><a href="../../login_mandiri_1pilihan/assets/img/<?php echo $a['nama_foto']; ?>" class="fancy">
-          <img src="../assets/img/<?php echo $a['nama_foto']; ?>" alt="" width=150 height=175 border="0" /></td>
+          <img src="../../login_mandiri_1pilihan/assets/img/<?php echo $a['nama_foto']; ?>" alt="" width=150 height=175 border="0" /></td>
     </tr>
 
     <tr>
