@@ -117,7 +117,7 @@ if ($status == "Buka") {
       <div class="container">
         <div class="row">
           <div class="col-md-10 col-md-offset-1">
-            <form action="proses_daftar.php" method="post" enctype="multipart/form-data" class="f1">
+            <form action="proses_daftar.php" method="post" enctype="multipart/form-data" class="f1" novalidate>
               <input type="hidden" name="id" value="<?php echo $ambil['id_formulir']; ?>">
               <input type="hidden" name="username" value="<?php echo $ambil['username']; ?>">
               <h3>Pendaftaran SPMB Jalur Prestasi</h3>
@@ -145,7 +145,6 @@ if ($status == "Buka") {
               </div>
               <!-- step 1: Program Studi -->
               <fieldset>
-                <h4>Pilih Program Studi</h4>
                 <div class="form-group">
                   <label>Nama Sekolah</label>
                   <input type="text" name="nama_sekolah" placeholder="Masukan nama Sekolah" class="form-control required" autocomplete="off">
@@ -225,7 +224,6 @@ if ($status == "Buka") {
               </fieldset>
               <!-- step 2: Biodata -->
               <fieldset>
-                <h4>Identitas Pribadi</h4>
                 <div class="form-group">
                   <label>Nama Lengkap<span class="text-danger" style="font-size: large;">*</span></label>
                   <input type="text" name="nama_lengkap" placeholder="Nama Lengkap" class="form-control">
@@ -464,7 +462,7 @@ if ($status == "Buka") {
                 </div>
                 <div class="f1-buttons">
                   <button type="button" class="btn btn-warning btn-previous"><i class="fa fa-arrow-left"></i> Sebelumnya</button>
-                  <button type="submit" class="btn btn-primary btn-submit"><i class="fa fa-save"></i> Submit</button>
+                  <button type="submit" class="btn btn-primary btn-submit is-blocked" aria-disabled="true" disabled><i class="fa fa-save"></i> Submit</button>
                 </div>
               </fieldset>
             </form>

@@ -1,149 +1,225 @@
 function scroll_to_class(element_class, removed_height) {
-	var scroll_to = $(element_class).offset().top - removed_height;
-	if($(window).scrollTop() != scroll_to) {
-		$('html, body').stop().animate({scrollTop: scroll_to}, 0);
-	}
-}
+	var $element = $(element_class).first();
+	if (!$element.length) return;
 
-function bar_progress(progress_line_object, direction) {
-	var number_of_steps = progress_line_object.data('number-of-steps');
-	var now_value = progress_line_object.data('now-value');
-	var new_value = 0;
-	if(direction == 'right') {
-		new_value = now_value + ( 100 / number_of_steps );
-	}
-	else if(direction == 'left') {
-		new_value = now_value - ( 100 / number_of_steps );
-	}
-	progress_line_object.attr('style', 'width: ' + new_value + '%;').data('now-value', new_value);
+	var scroll_to = Math.max(0, $element.offset().top - (removed_height || 20));
+	$('html, body').stop(true).animate({ scrollTop: scroll_to }, 220);
 }
 
 $(document).ready(function() {
-    // Form
-    $('.f1 fieldset:first').fadeIn('slow');
-    
-    $('.f1 input[type="text"], .f1 input[type="password"], .f1 textarea, .f1 select').on('focus', function() {
-    	$(this).removeClass('input-error');
-    });
-    
-    // step selanjutnya (ketika klik tombol selanjutnya)
-    $('.f1 .btn-next').on('click', function() {
-    	var parent_fieldset = $(this).parents('fieldset');
-    	var next_step = true;
-    	// navigation steps / progress steps
-    	var current_active_step = $(this).parents('.f1').find('.f1-step.active');
-    	var progress_line = $(this).parents('.f1').find('.f1-progress-line');
-    	
-    	// validasi form - hanya field yang visible dan tidak disabled
-    	parent_fieldset.find('input[type="text"], input[type="date"], input[type="file"], input[type="password"], textarea, select').each(function() {
-    		// Skip field yang hidden atau disabled atau dalam parent hidden
-    		if( $(this).closest('.group').is(':hidden') || $(this).is(':disabled') || $(this).closest('.form-group').is(':hidden') ) {
-    			$(this).removeClass('input-error');
-    			return;
-    		}
-    		
-    		if( $(this).val() == "" ) {
-    			$(this).addClass('input-error');
-    			next_step = false;
-    		}
-    		else {
-    			$(this).removeClass('input-error');
-    		}
-    	});
-    	
-    	if( next_step ) {
-    		parent_fieldset.fadeOut(400, function() {
-    			// change icons
-    			current_active_step.removeClass('active').addClass('activated').next().addClass('active');
-    			// progress bar
-    			bar_progress(progress_line, 'right');
-    			// show next step
-	    		$(this).next().fadeIn();
-	    		// scroll window to beginning of the form
-    			scroll_to_class( $('.f1'), 20 );
-	    	});
-    	}
-    });
-    
-    // step sbelumnya (ketika klik tombol sebelumnya)
-    $('.f1 .btn-previous').on('click', function() {
-    	// navigation steps / progress steps
-    	var current_active_step = $(this).parents('.f1').find('.f1-step.active');
-    	var progress_line = $(this).parents('.f1').find('.f1-progress-line');
-    	
-    	$(this).parents('fieldset').fadeOut(400, function() {
-    		// change icons
-    		current_active_step.removeClass('active').prev().removeClass('activated').addClass('active');
-    		// progress bar
-    		bar_progress(progress_line, 'left');
-    		// show previous step
-    		$(this).prev().fadeIn();
-    		// scroll window to beginning of the form
-			scroll_to_class( $('.f1'), 20 );
-    	});
-    });
-    
-    // submit (ketika klik tombol submit diakhir wizard)
-    $('.f1').on('submit', function(e) {
-    	e.preventDefault();
-    	
-    	var form_valid = true;
-    	var $form = $(this);
-    	
-    	// validasi form - hanya field yang visible dan tidak disabled
-    	$form.find('input[type="text"], input[type="date"], input[type="password"], input[type="file"], textarea, select').each(function() {
-    		// Skip field yang hidden atau disabled
-    		if( $(this).closest('.group').is(':hidden') || $(this).is(':disabled') || $(this).closest('.form-group').is(':hidden') ) {
-    			$(this).removeClass('input-error');
-    			return;
-    		}
-    		
-    		if( $(this).val() == "" ) {
-    			$(this).addClass('input-error');
-    			form_valid = false;
-    		}
-    		else {
-    			$(this).removeClass('input-error');
-    		}
-    	});
-    	
-    	if (!form_valid) {
-    		scroll_to_class( $('.f1'), 20 );
-    		alert('Mohon isi semua field yang wajib diisi');
-    		return false;
-    	}
-    	
-    	// Submit via AJAX menggunakan FormData untuk handle file upload
-    	var formData = new FormData($form[0]);
-    	
-    	$.ajax({
-    		url: $form.attr('action'),
-    		type: 'POST',
-    		data: formData,
-    		contentType: false,
-    		processData: false,
-    		dataType: 'html',
-    		beforeSend: function() {
-    			$form.find('.btn-submit').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Memproses...');
-    		},
-    		success: function(response) {
-    			// Jika redirect sukses, browser akan handle
-    			window.location.href = response.trim();
-    		},
-    		error: function(xhr, status, error) {
-    			$form.find('.btn-submit').prop('disabled', false).html('<i class="fa fa-save"></i> Submit');
-    			
-    			// Cek apakah ada header location dari error response
-    			var redirectUrl = xhr.getResponseHeader('Location');
-    			if (redirectUrl) {
-    				window.location.href = redirectUrl;
-    			} else {
-    				alert('Ada kesalahan: ' + (xhr.responseText || error));
-    				scroll_to_class( $('.f1'), 20 );
-    			}
-    		}
-    	});
-    	
-    	return false;
-    });
+	var $form = $('.f1');
+	var $steps = $form.find('.f1-step');
+	var $fieldsets = $form.find('fieldset');
+	var animationDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180;
+	var showPendingFields = false;
+	var isSubmitting = false;
+
+	if (!$form.length || !$fieldsets.length) return;
+
+	function updateStepState(index) {
+		$steps.each(function(stepIndex) {
+			$(this)
+				.toggleClass('active', stepIndex === index)
+				.toggleClass('activated', stepIndex < index);
+		});
+
+		var progress = ($fieldsets.length > 1) ? (index / ($fieldsets.length - 1)) * 100 : 100;
+		$form.find('.f1-progress-line').stop(true).css('width', progress + '%');
+	}
+
+	function showStep(index, callback) {
+		index = Math.max(0, Math.min(index, $fieldsets.length - 1));
+		var $target = $fieldsets.eq(index);
+
+		$fieldsets.not($target).stop(true, true).hide();
+		updateStepState(index);
+		$target.stop(true, true).fadeIn(animationDuration, function() {
+			if (typeof callback === 'function') callback();
+		});
+	}
+
+	function isConditionallyHidden($field) {
+		return $field.parents('.form-group, .group').filter(function() {
+			return $(this).css('display') === 'none';
+		}).length > 0;
+	}
+
+	function isEmptyField(element) {
+		var $field = $(element);
+		var type = ($field.attr('type') || '').toLowerCase();
+
+		if (type === 'hidden' || type === 'button' || type === 'submit' || type === 'reset' || $field.is(':disabled') || isConditionallyHidden($field)) {
+			return false;
+		}
+
+		if (type === 'file') {
+			return !element.files || element.files.length === 0;
+		}
+
+		if (type === 'checkbox' || type === 'radio') {
+			return !$field.is(':checked');
+		}
+
+		if (element.tagName.toLowerCase() === 'select' && element.selectedIndex >= 0) {
+			var selectedText = $.trim($(element.options[element.selectedIndex]).text());
+			if (element.selectedIndex === 0 && selectedText.indexOf('--') === 0) return true;
+		}
+
+		var value = $field.val();
+		return value == null || $.trim(String(value)) === '';
+	}
+
+	function validateForm(markErrors) {
+		var invalidFields = [];
+
+		$form.find('input, select, textarea').each(function() {
+			var $field = $(this);
+			if (isEmptyField(this)) {
+				if (markErrors) $field.addClass('input-error');
+				invalidFields.push(this);
+			} else if (markErrors) {
+				$field.removeClass('input-error');
+			}
+		});
+
+		return invalidFields;
+	}
+
+	function updateCompletionState() {
+		var incompleteFields = validateForm(false);
+		var incompleteSteps = {};
+
+		$form.find('input, select, textarea').each(function() {
+			$(this).toggleClass('input-pending', showPendingFields && isEmptyField(this));
+		});
+
+		$.each(incompleteFields, function(_, field) {
+			var stepIndex = $fieldsets.index($(field).closest('fieldset'));
+			if (stepIndex >= 0) incompleteSteps[stepIndex] = true;
+		});
+
+		$steps.each(function(index) {
+			var isIncomplete = !!incompleteSteps[index];
+			$(this)
+				.toggleClass('has-errors', isIncomplete)
+				.toggleClass('is-complete', !isIncomplete);
+		});
+
+		var $submitButton = $form.find('.btn-submit');
+		var isIncomplete = incompleteFields.length > 0;
+		$submitButton
+			.prop('disabled', isSubmitting)
+			.attr('aria-disabled', (isIncomplete || isSubmitting) ? 'true' : 'false')
+			.toggleClass('is-blocked', isIncomplete && !isSubmitting);
+
+		return incompleteFields;
+	}
+
+	// Mulai dari langkah pertama dan siapkan perpindahan bebas antar langkah.
+	$fieldsets.hide();
+	showStep(0);
+	updateCompletionState();
+
+	$steps.attr({ role: 'button', tabindex: '0' });
+	$steps.on('click', function() {
+		showStep($steps.index(this));
+	});
+	$steps.on('keydown', function(event) {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			showStep($steps.index(this));
+		}
+	});
+
+	$form.on('click', '.btn-next', function() {
+		showStep($fieldsets.index($(this).closest('fieldset')) + 1);
+	});
+
+	$form.on('click', '.btn-previous', function() {
+		showStep($fieldsets.index($(this).closest('fieldset')) - 1);
+	});
+
+	$form.on('input change', 'input, select, textarea', function() {
+		if (!isEmptyField(this)) $(this).removeClass('input-error');
+		updateCompletionState();
+	});
+
+	function revealPendingFields() {
+		showPendingFields = true;
+		updateCompletionState();
+	}
+
+	$form.on('mouseenter pointerdown focusin', '.btn-submit', function() {
+		if ($(this).attr('aria-disabled') === 'true') revealPendingFields();
+	});
+
+	$form.on('click', '.btn-submit', function(event) {
+		if ($(this).attr('aria-disabled') !== 'true') return;
+
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		revealPendingFields();
+		var incompleteFields = validateForm(false);
+		if (incompleteFields.length) {
+			var firstInvalid = incompleteFields[0];
+			var stepIndex = $fieldsets.index($(firstInvalid).closest('fieldset'));
+			showStep(stepIndex, function() {
+				scroll_to_class(firstInvalid, 100);
+			});
+		}
+		return false;
+	});
+
+	$form.on('submit', function(event) {
+		event.preventDefault();
+
+		var invalidFields = validateForm(true);
+		if (invalidFields.length) {
+			showPendingFields = true;
+			var firstInvalid = invalidFields[0];
+			var stepIndex = $fieldsets.index($(firstInvalid).closest('fieldset'));
+			updateCompletionState();
+
+			showStep(stepIndex, function() {
+				scroll_to_class(firstInvalid, 100);
+				$(firstInvalid).trigger('focus');
+			});
+			return false;
+		}
+
+		var formData = new FormData($form[0]);
+		var $submitButton = $form.find('.btn-submit');
+		var originalButton = $submitButton.html();
+
+		$.ajax({
+			url: $form.attr('action'),
+			type: 'POST',
+			data: formData,
+			contentType: false,
+			processData: false,
+			dataType: 'html',
+			beforeSend: function() {
+				isSubmitting = true;
+				$submitButton.prop('disabled', true).attr('aria-disabled', 'true').html('<i class="fa fa-spinner fa-spin"></i> Memproses...');
+			},
+			success: function(response) {
+				window.location.href = response.trim();
+			},
+			error: function(xhr, status, error) {
+				isSubmitting = false;
+				$submitButton.html(originalButton);
+				updateCompletionState();
+
+				var redirectUrl = xhr.getResponseHeader('Location');
+				if (redirectUrl) {
+					window.location.href = redirectUrl;
+				} else {
+					alert('Terjadi kendala saat mengirim pendaftaran. Silakan coba kembali.');
+					scroll_to_class($form, 20);
+				}
+			}
+		});
+
+		return false;
+	});
 });

@@ -1,4 +1,8 @@
 <?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+	session_start();
+}
+
 // memanggil file koneksi.php
 include "config/koneksi.php";
 // membuat variable dengan nilai dari form
@@ -40,5 +44,7 @@ if ($row && $row['level'] == "Prestasi") {
 		header("location:pmdp/index.php");
 	}
 } else {
-	echo "<meta http-equiv='refresh' content='2;url=index.php' />Username atau password salah coba ulangi lagi";
+	$_SESSION['login_error'] = 'ID atau password salah. Silakan periksa kembali.';
+	header("location:index.php");
+	exit;
 }

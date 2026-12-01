@@ -34,7 +34,7 @@
             /*====================================
             MORRIS BAR CHART
          ======================================*/
-            Morris.Bar({
+            if (window.Morris && document.getElementById('morris-bar-chart')) Morris.Bar({
                 element: 'morris-bar-chart',
                 data: [{
                     y: '2006',
@@ -75,7 +75,7 @@
             /*====================================
           MORRIS DONUT CHART
        ======================================*/
-            Morris.Donut({
+            if (window.Morris && document.getElementById('morris-donut-chart')) Morris.Donut({
                 element: 'morris-donut-chart',
                 data: [{
                     label: "Download Sales",
@@ -94,7 +94,7 @@
          MORRIS AREA CHART
       ======================================*/
 
-            Morris.Area({
+            if (window.Morris && document.getElementById('morris-area-chart')) Morris.Area({
                 element: 'morris-area-chart',
                 data: [{
                     period: '2010 Q1',
@@ -158,7 +158,7 @@
             /*====================================
     MORRIS LINE CHART
  ======================================*/
-            Morris.Line({
+            if (window.Morris && document.getElementById('morris-line-chart')) Morris.Line({
                 element: 'morris-line-chart',
                 data: [{
                     y: '2006',
@@ -205,10 +205,49 @@
         }
 
     }
+    function prepareMobileCardTables() {
+        var tables = document.querySelectorAll('#page-inner table');
+
+        Array.prototype.forEach.call(tables, function (table) {
+            var headerRow = table.tHead && table.tHead.rows.length
+                ? table.tHead.rows[table.tHead.rows.length - 1]
+                : null;
+
+            if (!headerRow && table.rows.length && table.rows[0].querySelectorAll('th').length) {
+                headerRow = table.rows[0];
+                headerRow.classList.add('mobile-card-table-header');
+            }
+            if (!headerRow) return;
+
+            var headers = Array.prototype.map.call(headerRow.cells, function (cell) {
+                return cell.textContent.replace(/\s+/g, ' ').trim();
+            });
+            if (headers.length < 2) return;
+
+            Array.prototype.forEach.call(table.tBodies, function (body) {
+                Array.prototype.forEach.call(body.rows, function (row) {
+                    Array.prototype.forEach.call(row.cells, function (cell, index) {
+                        if (cell.colSpan > 1 || !headers[index]) return;
+                        cell.setAttribute('data-label', headers[index]);
+                        if (/^(no\.?|nomor)$/i.test(headers[index])) {
+                            cell.setAttribute('data-mobile-number-column', 'true');
+                        }
+                        if (/^(aksi|action)$/i.test(headers[index])) {
+                            cell.setAttribute('data-mobile-hide-label', 'true');
+                        }
+                    });
+                });
+            });
+
+            table.classList.add('mobile-card-table');
+        });
+    }
+
     // Initializing ///
 
     $(document).ready(function () {
         mainApp.main_fun();
+        prepareMobileCardTables();
     });
 
 }(jQuery));

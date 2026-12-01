@@ -11,17 +11,18 @@
 ?>
 	
 <div id="page-wrapper">
-    <div class="container-fluid" style="margin:30px;">
-		<form method="post" action="02_prosesedit_nilai.php" enctype="multipart/form-data">	
-			<table width="100%" class="table table-hover">
+    <div id="page-inner" class="grade-edit-page-inner">
+    <div class="container-fluid grade-edit-container" style="margin:30px;">
+		<form method="post" action="02_prosesedit_nilai.php" enctype="multipart/form-data">
+			<table width="100%" class="table table-hover grade-edit-table">
 				<input type="hidden" name="id_nilai" value="<?php echo "$a[id_nilai]"; ?>">
 				<tr>
-					<td colspan="3"><h2>Selamat Datang</h2>   
-	    							<h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
-									<hr></hr></td> 
+					<td colspan="3"><h2>Edit Nilai</h2>
+						<h5>Perbarui nilai untuk semester yang dipilih.</h5>
+						<hr></hr></td>
 				</tr>
 
-				<tr>
+				<tr class="grade-section-row">
 					<td width="25%">&nbsp;</td>	
 					<td>Pengajaran</td>		
 					<!-- <td> Praktek</td> -->
@@ -141,14 +142,15 @@
 					<!-- <td><input type="number" name="prak_mulok" class="form-control" value="<?php echo $a['prak_mulok']; ?>"> </td> -->
 				</tr>
 
-				<tr>
+				<tr class="grade-edit-actions">
 					<td>&nbsp;</td>
 					<td >
-						<input type="submit" name="submit" value="Simpan" class="btn btn-danger">
-						<input type="reset" name="submit" value="Hapus" class="btn btn-success">
+						<a href="02_lihat_nilai.php" class="btn btn-default">Kembali</a>
+						<button type="submit" name="submit" class="btn btn-success">Simpan</button>
 					</td>
 				</tr>
 			</table>
 		</form>
 	</div>
+    </div>
 </div>

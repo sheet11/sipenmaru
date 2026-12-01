@@ -56,13 +56,13 @@ function showPeringatan(url) {
 
                             // Tombol Semester + Popup
                             echo "
-                                <a onclick=\"showPeringatan('03_edit_upload_nilai1.php?id_formulir=$a[id_formulir]')\" class='btn btn-warning'><b>Semester 1</b></a>
-                                <a onclick=\"showPeringatan('03_edit_upload_nilai2.php?id_formulir=$a[id_formulir]')\" class='btn btn-warning'><b>Semester 2</b></a></br>
-
-                                <a onclick=\"showPeringatan('03_edit_upload_nilai3.php?id_formulir=$a[id_formulir]')\" class='btn btn-primary'><b>Semester 3</b></a>
-                                <a onclick=\"showPeringatan('03_edit_upload_nilai4.php?id_formulir=$a[id_formulir]')\" class='btn btn-primary'><b>Semester 4</b></a></br>
-
-                                <a onclick=\"showPeringatan('03_edit_upload_nilai5.php?id_formulir=$a[id_formulir]')\" class='btn btn-success'><b>Semester 5</b></a>
+                                <div class='semester-button-grid'>
+                                    <a onclick=\"showPeringatan('03_edit_upload_nilai1.php?id_formulir=$a[id_formulir]')\" class='btn btn-warning'><b>Semester 1</b></a>
+                                    <a onclick=\"showPeringatan('03_edit_upload_nilai2.php?id_formulir=$a[id_formulir]')\" class='btn btn-warning'><b>Semester 2</b></a>
+                                    <a onclick=\"showPeringatan('03_edit_upload_nilai3.php?id_formulir=$a[id_formulir]')\" class='btn btn-primary'><b>Semester 3</b></a>
+                                    <a onclick=\"showPeringatan('03_edit_upload_nilai4.php?id_formulir=$a[id_formulir]')\" class='btn btn-primary'><b>Semester 4</b></a>
+                                    <a onclick=\"showPeringatan('03_edit_upload_nilai5.php?id_formulir=$a[id_formulir]')\" class='btn btn-success'><b>Semester 5</b></a>
+                                </div>
                             ";
 
                             echo"</td>

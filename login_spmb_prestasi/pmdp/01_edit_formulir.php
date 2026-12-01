@@ -12,9 +12,9 @@ $a = mysqli_fetch_array($query);
 
 <div id="page-wrapper">
 	<div id="page-inner">
-		<div class="container-fluid" style="margin:30px;">
+		<div class="container-fluid profile-edit-container" style="margin:30px;">
 			<form method="post" action="01_prosesedit_formulir.php" enctype="multipart/form-data">
-				<table width="100%" class="table table-hover">
+				<table width="100%" class="table table-hover profile-edit-table">
 					<input type="hidden" name="id_formulir" value="<?php echo "$a[id_formulir]"; ?>">
 					<tr>
 						<td colspan="3">
@@ -318,11 +318,11 @@ $a = mysqli_fetch_array($query);
 						<td><input type="file" name="gambar" class="form-control"></td>
 					</tr>
 
-					<tr>
+					<tr class="profile-edit-actions">
 						<td colspan="2">&nbsp;</td>
 						<td>
-							<input type="submit" name="submit" value="Simpan" class="btn btn-danger">
-							<input type="reset" name="submit" value="Hapus" class="btn btn-success">
+							<a href="01_formulir.php" class="btn btn-default">Kembali</a>
+							<button type="submit" name="submit" class="btn btn-success">Simpan</button>
 						</td>
 					</tr>
 				</table>

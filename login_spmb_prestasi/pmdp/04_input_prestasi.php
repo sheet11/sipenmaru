@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <option value="">-- Pilih --</option>
                         <option value="Prestasi Non Akademik">Prestasi Non Akademik</option>
                         <option value="Prestasi Akademik">Prestasi Akademik</option>
-                        <option value="Prestasi Akademik (Juara Kelas)">Prestasi Akademik (Juara Kelas)</option>
+                        <option value="Prestasi Akademik (Juara Kelas)">Juara Kelas</option>
                         <option value="Paskibraka">Paskibraka</option>
                         <option value="Tahfiz">Tahfiz</option>
                         <option value="Kemampuan Berbahasa Asing">Kemampuan Berbahasa Asing</option>
@@ -171,11 +171,16 @@ function ubahForm() {
         tingkatSelect.required = true;
     }
     else if (prestasi === "Tahfiz") {
-        // Tahfiz: input Juz
+        // Tahfiz: pilih jumlah Juz
         ketContainer.style.display = "block";
         ketContainer.innerHTML = `
             <label>Juz <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="ket" id="ketJuz" placeholder="Contoh: 1 Juz / 30 Juz" required>
+            <select class="form-control" name="ket" id="ketJuz" required>
+                <option value="">-- Pilih Jumlah Juz --</option>
+                <option value="1-3 Juz">1-3 Juz</option>
+                <option value="5 Juz">5 Juz</option>
+                <option value=">5 Juz">&gt;5 Juz</option>
+            </select>
         `;
         namaContainer.style.display = "none";
         tingkatContainer.style.display = "none";
