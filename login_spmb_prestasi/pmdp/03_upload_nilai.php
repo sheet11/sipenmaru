@@ -11,24 +11,57 @@
 // Fungsi popup
 function showPeringatan(url) {
     Swal.fire({
-        title: "Penting!",
-        html: "<b>1.</b> Klik Tombol Semester Untuk Melengkapi Data<br>" +
-              "<b>2.</b> Catatan Untuk Form Upload Nilai Dokumen Harus Terbaca Jelas / Discanner / Difoto Dengan Jernih<br>",
+        title: "Sebelum Upload Nilai",
+        html: "<div class='upload-warning-content'>" +
+              "<p>Pilih semester ini untuk melengkapi data nilai.</p>" +
+              "<p>Pastikan dokumen terbaca jelas, hasil scan, atau foto yang jernih.</p>" +
+              "</div>",
         icon: "warning",
-        confirmButtonText: "Lanjutkan",
-        confirmButtonColor: "#176b57",
+        iconColor: "#176b57",
+        confirmButtonText: "Lanjutkan Upload",
+        showCloseButton: true,
+        buttonsStyling: false,
+        customClass: {
+            popup: "portal-swal-popup",
+            title: "portal-swal-title",
+            htmlContainer: "portal-swal-content",
+            confirmButton: "portal-swal-confirm"
+        },
     }).then((result) => {
         if (result.isConfirmed) {
             window.location.href = url;
         }
     });
 }
+
+<?php if (isset($_GET['upload_status'], $_GET['upload_message']) && in_array($_GET['upload_status'], ['success', 'error'], true)) { ?>
+document.addEventListener('DOMContentLoaded', function () {
+    var uploadStatus = <?php echo json_encode($_GET['upload_status'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    var uploadMessage = <?php echo json_encode($_GET['upload_message'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    var isSuccess = uploadStatus === 'success';
+
+    Swal.fire({
+        icon: isSuccess ? 'success' : 'error',
+        iconColor: isSuccess ? '#176b57' : '#b7424c',
+        title: isSuccess ? 'Berhasil' : 'Belum Berhasil',
+        text: uploadMessage,
+        confirmButtonText: 'Mengerti',
+        buttonsStyling: false,
+        customClass: {
+            popup: 'portal-swal-popup',
+            title: 'portal-swal-title',
+            htmlContainer: 'portal-swal-content',
+            confirmButton: isSuccess ? 'portal-swal-confirm' : 'portal-swal-danger'
+        }
+    });
+});
+<?php } ?>
 </script>
 
 <div id="page-wrapper">
     <div id="page-inner">
-        <h2>Selamat Datang</h2>   
-        <h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
+        <h2>Upload Nilai</h2>
+        <h5>Unggah dokumen nilai untuk setiap semester.</h5>
         <hr></hr>
         <div class="upload-grade-list">
             <?php

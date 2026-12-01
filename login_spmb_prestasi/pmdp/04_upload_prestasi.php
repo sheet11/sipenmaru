@@ -12,42 +12,61 @@ $tingkatText = [
     6 => "Kecamatan",
     7 => "Sekolah"
 ];
+
+function portalPrestasiEditPayload($row) {
+    $payload = [
+        'id' => (int) ($row['id'] ?? 0),
+        'jenis' => (string) ($row['jenis_prestasi'] ?? ''),
+        'nama' => (string) ($row['nama'] ?? ''),
+        'tingkat' => (string) ($row['tingkat'] ?? ''),
+        'ket' => (string) ($row['ket'] ?? ''),
+        'juz' => (string) ($row['juz'] ?? ''),
+        'bahasa' => (string) ($row['bahasa'] ?? ''),
+        'tanggal' => (string) ($row['tgl'] ?? '')
+    ];
+    return htmlspecialchars(json_encode($payload, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG), ENT_QUOTES, 'UTF-8');
+}
 ?>
 
 <!-- TAMBAHKAN SWEETALERT2 CDN -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+function prestigeAlertClasses(confirmButton) {
+    var classes = {
+        popup: 'portal-swal-popup',
+        title: 'portal-swal-title',
+        htmlContainer: 'portal-swal-content'
+    };
+    if (confirmButton) classes.confirmButton = confirmButton;
+    return classes;
+}
+</script>
 
 <!-- NOTIFIKASI SETELAH HAPUS -->
 <?php if (isset($_GET['status'])): ?>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    <?php if ($_GET['status'] == 'success'): ?>
+    <?php if ($_GET['status'] == 'success' || $_GET['status'] == 'edit_success'): ?>
         Swal.fire({
             icon: 'success',
-            title: 'Berhasil Dihapus!',
-            text: 'Data prestasi berhasil dihapus dari sistem',
-            confirmButtonColor: '#28a745',
+            iconColor: '#176b57',
+            title: '<?= $_GET['status'] == 'edit_success' ? 'Berhasil Diperbarui!' : 'Berhasil Dihapus!'; ?>',
+            text: '<?= $_GET['status'] == 'edit_success' ? 'Data prestasi berhasil diperbarui.' : 'Data prestasi berhasil dihapus dari sistem'; ?>',
             confirmButtonText: '<i class="fa fa-check"></i> OK',
-            timer: 3000,
-            timerProgressBar: true,
-            customClass: {
-                confirmButton: 'btn btn-success'
-            },
+            customClass: prestigeAlertClasses('portal-swal-confirm'),
             buttonsStyling: false
         }).then(() => {
             // Hapus parameter status dari URL
             window.history.replaceState({}, document.title, '04_upload_prestasi.php');
         });
-    <?php elseif ($_GET['status'] == 'error'): ?>
+    <?php elseif ($_GET['status'] == 'error' || $_GET['status'] == 'edit_error'): ?>
         Swal.fire({
             icon: 'error',
-            title: 'Gagal Menghapus!',
-            text: 'Data prestasi gagal dihapus. Silakan coba lagi.',
-            confirmButtonColor: '#d33',
+            iconColor: '#b7424c',
+            title: '<?= $_GET['status'] == 'edit_error' ? 'Gagal Memperbarui!' : 'Gagal Menghapus!'; ?>',
+            text: '<?= $_GET['status'] == 'edit_error' ? 'Data prestasi gagal diperbarui. Silakan periksa kembali data dan berkas.' : 'Data prestasi gagal dihapus. Silakan coba lagi.'; ?>',
             confirmButtonText: '<i class="fa fa-times"></i> OK',
-            customClass: {
-                confirmButton: 'btn btn-danger'
-            },
+            customClass: prestigeAlertClasses('portal-swal-danger'),
             buttonsStyling: false
         }).then(() => {
             // Hapus parameter status dari URL
@@ -60,8 +79,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <div id="page-wrapper">
   <div id="page-inner">
-    <h2>Selamat Datang</h2>
-    <h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
+    <h2>Data Prestasi</h2>
+    <h5>Kelola dan pantau prestasi yang Anda ajukan.</h5>
     <div>
       <hr>
       <a class="btn btn-success btn-sm" href="04_input_prestasi.php"><i class="fa fa-plus"></i> Tambah Prestasi</a>
@@ -80,8 +99,10 @@ $qt = mysqli_query($kon, "
 
 if (mysqli_num_rows($qt) > 0) {
 ?>
-<h2 style="text-align:center; color:black;">Prestasi Akademik & Non Akademik</h2>
-<table class="table table-bordered">
+<h2 class="prestasi-section-title">Prestasi Akademik & Non Akademik</h2>
+<div class="prestasi-table-scroll">
+<table class="table table-bordered prestasi-data-table prestasi-table-standard">
+  <colgroup><col style="width:6%"><col style="width:18%"><col style="width:13%"><col style="width:14%"><col style="width:16%"><col style="width:16%"><col style="width:17%"></colgroup>
   <thead>
     <tr>
       <th>No</th>
@@ -93,23 +114,26 @@ if (mysqli_num_rows($qt) > 0) {
       <th>Aksi</th>
     </tr>
   </thead>
-  <?php $no=1; while($r=mysqli_fetch_assoc($qt)){ ?>
+  <?php $no=1; while($r=mysqli_fetch_assoc($qt)){ $editPayload = portalPrestasiEditPayload($r); ?>
   <tr>
     <td><?= $no++; ?></td>
     <td><?= htmlspecialchars($r['nama']); ?></td>
     <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td>
     <td><?= $r['tgl']; ?></td>
-    <td><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></td>
+    <td class="prestasi-proof-cell"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></td>
     <td><?= htmlspecialchars($r['ket']); ?></td>
     <td>
-      <button onclick="konfirmasiHapus(<?= $r['id']; ?>, '<?= htmlspecialchars($r['nama'], ENT_QUOTES); ?>')" 
-              class="btn btn-danger btn-sm">
+      <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
+        <i class="fa fa-pencil"></i> Edit
+      </button>
+      <button type="button" onclick="konfirmasiHapus(this.getAttribute('data-prestasi-id'), this.getAttribute('data-prestasi-name'))" data-prestasi-id="<?= (int) $r['id']; ?>" data-prestasi-name="<?= htmlspecialchars($r['nama'], ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-danger btn-sm prestasi-delete-btn">
         <i class="fa fa-trash"></i> Hapus
       </button>
     </td>
   </tr>
   <?php } ?>
 </table>
+</div>
 <?php } ?>
 
 <?php
@@ -122,9 +146,11 @@ $qt = mysqli_query($kon, "
 
 if (mysqli_num_rows($qt) > 0) {
 ?>
-<h2 style="text-align:center; color:black;">Prestasi Juara Kelas</h2>
+<h2 class="prestasi-section-title">Prestasi Juara Kelas</h2>
 
-<table class="table table-bordered">
+<div class="prestasi-table-scroll">
+<table class="table table-bordered prestasi-data-table prestasi-table-standard">
+  <colgroup><col style="width:6%"><col style="width:18%"><col style="width:13%"><col style="width:14%"><col style="width:16%"><col style="width:16%"><col style="width:17%"></colgroup>
   <thead>
     <tr>
       <th>No</th>
@@ -137,17 +163,19 @@ if (mysqli_num_rows($qt) > 0) {
     </tr>
   </thead>
 
-  <?php $no=1; while($r=mysqli_fetch_assoc($qt)){ ?>
+  <?php $no=1; while($r=mysqli_fetch_assoc($qt)){ $editPayload = portalPrestasiEditPayload($r); ?>
   <tr>
     <td><?= $no++; ?></td>
     <td><?= htmlspecialchars($r['nama'] ?? 'Juara Kelas / Sekolah'); ?></td>
     <td><?= $tingkatText[$r['tingkat']] ?? 'Sekolah'; ?></td>
     <td><?= $r['tgl']; ?></td>
-    <td><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></td>
+    <td class="prestasi-proof-cell"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></td>
     <td><?= htmlspecialchars($r['ket']); ?></td>
     <td>
-      <button onclick="konfirmasiHapus(<?= $r['id']; ?>, 'Juara Kelas')" 
-              class="btn btn-danger btn-sm">
+      <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
+        <i class="fa fa-pencil"></i> Edit
+      </button>
+      <button type="button" onclick="konfirmasiHapus(this.getAttribute('data-prestasi-id'), this.getAttribute('data-prestasi-name'))" data-prestasi-id="<?= (int) $r['id']; ?>" data-prestasi-name="Juara Kelas" class="btn btn-danger btn-sm prestasi-delete-btn">
         <i class="fa fa-trash"></i> Hapus
       </button>
     </td>
@@ -155,6 +183,7 @@ if (mysqli_num_rows($qt) > 0) {
   <?php } ?>
 
 </table>
+</div>
 <?php } ?>
 
 <?php
@@ -165,8 +194,10 @@ $qt = mysqli_query($kon, "
 ");
 if (mysqli_num_rows($qt)>0) {
 ?>
-<h2 style="text-align:center; color:black;">Prestasi Tahfiz</h2>
-<table class="table table-bordered">
+<h2 class="prestasi-section-title">Prestasi Tahfiz</h2>
+<div class="prestasi-table-scroll">
+<table class="table table-bordered prestasi-data-table prestasi-table-tahfiz">
+  <colgroup><col style="width:6%"><col style="width:15%"><col style="width:27%"><col style="width:18%"><col style="width:34%"></colgroup>
   <thead>
   <tr>
     <th>No</th>
@@ -177,22 +208,25 @@ if (mysqli_num_rows($qt)>0) {
     <th>Aksi</th>
   </tr>
 </thead>
-<?php $no=1; while($r=mysqli_fetch_assoc($qt)){ ?>
+<?php $no=1; while($r=mysqli_fetch_assoc($qt)){ $editPayload = portalPrestasiEditPayload($r); ?>
 <tr>
   <td><?= $no++; ?></td>
   <!-- <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td> -->
   <td><?= $r['tgl']; ?></td>
-  <td><a href="prestasi/<?= $r['bukti_n']; ?>" target="_blank"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></a></td>
+  <td class="prestasi-proof-cell"><a href="prestasi/<?= $r['bukti_n']; ?>" target="_blank"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></a></td>
   <td><?= htmlspecialchars($r['juz']); ?></td>
   <td>
-    <button onclick="konfirmasiHapus(<?= $r['id']; ?>, 'Tahfiz <?= htmlspecialchars($r['juz']); ?>')" 
-            class="btn btn-danger btn-sm">
+    <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
+      <i class="fa fa-pencil"></i> Edit
+    </button>
+    <button type="button" onclick="konfirmasiHapus(this.getAttribute('data-prestasi-id'), this.getAttribute('data-prestasi-name'))" data-prestasi-id="<?= (int) $r['id']; ?>" data-prestasi-name="Tahfiz <?= htmlspecialchars($r['juz'], ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-danger btn-sm prestasi-delete-btn">
       <i class="fa fa-trash"></i> Hapus
     </button>
   </td>
 </tr>
 <?php } ?>
 </table>
+</div>
 <?php } ?>
 
 <?php
@@ -200,8 +234,10 @@ if (mysqli_num_rows($qt)>0) {
 $qt = mysqli_query($kon, "SELECT * FROM tb_prestasi WHERE username='$_SESSION[username]' AND jenis_prestasi='Paskibraka' ORDER BY tgl DESC");
 if (mysqli_num_rows($qt)>0) {
 ?>
-<h2 style="text-align:center; color:black;">Paskibraka</h2>
-<table class="table table-bordered">
+<h2 class="prestasi-section-title">Paskibraka</h2>
+<div class="prestasi-table-scroll">
+<table class="table table-bordered prestasi-data-table prestasi-table-paskibraka">
+  <colgroup><col style="width:6%"><col style="width:18%"><col style="width:16%"><col style="width:24%"><col style="width:36%"></colgroup>
   <thead>
     <tr>
       <th>No</th>
@@ -211,21 +247,24 @@ if (mysqli_num_rows($qt)>0) {
       <th>Aksi</th>
     </tr>
   </thead>
-<?php $no=1; while($r=mysqli_fetch_assoc($qt)){ ?>
+<?php $no=1; while($r=mysqli_fetch_assoc($qt)){ $editPayload = portalPrestasiEditPayload($r); ?>
 <tr>
   <td><?= $no++; ?></td>
   <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td>
   <td><?= $r['tgl']; ?></td>
-  <td><a href="prestasi/<?= $r['bukti_n']; ?>" target="_blank"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></a></td>
+  <td class="prestasi-proof-cell"><a href="prestasi/<?= $r['bukti_n']; ?>" target="_blank"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></a></td>
   <td>
-    <button onclick="konfirmasiHapus(<?= $r['id']; ?>, 'Paskibraka')" 
-            class="btn btn-danger btn-sm">
+    <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
+      <i class="fa fa-pencil"></i> Edit
+    </button>
+    <button type="button" onclick="konfirmasiHapus(this.getAttribute('data-prestasi-id'), this.getAttribute('data-prestasi-name'))" data-prestasi-id="<?= (int) $r['id']; ?>" data-prestasi-name="Paskibraka" class="btn btn-danger btn-sm prestasi-delete-btn">
       <i class="fa fa-trash"></i> Hapus
     </button>
   </td>
 </tr>
 <?php } ?>
 </table>
+</div>
 <?php } ?>
 
 <?php
@@ -233,8 +272,10 @@ if (mysqli_num_rows($qt)>0) {
 $qt = mysqli_query($kon, "SELECT * FROM tb_prestasi WHERE username='$_SESSION[username]' AND jenis_prestasi='Kemampuan Berbahasa Asing' ORDER BY tgl DESC");
 if (mysqli_num_rows($qt)>0) {
 ?>
-<h2 style="text-align:center; color:black;">Kemampuan Bahasa Asing</h2>
-<table class="table table-bordered">
+<h2 class="prestasi-section-title">Kemampuan Bahasa Asing</h2>
+<div class="prestasi-table-scroll">
+<table class="table table-bordered prestasi-data-table prestasi-table-language">
+  <colgroup><col style="width:6%"><col style="width:18%"><col style="width:16%"><col style="width:14%"><col style="width:22%"><col style="width:24%"></colgroup>
   <thead>
     <tr>
       <th>No</th>
@@ -245,30 +286,135 @@ if (mysqli_num_rows($qt)>0) {
       <th>Aksi</th>
     </tr>
   </thead>
-<?php $no=1; while($r=mysqli_fetch_assoc($qt)){ ?>
+<?php $no=1; while($r=mysqli_fetch_assoc($qt)){ $editPayload = portalPrestasiEditPayload($r); ?>
 <tr>
   <td><?= $no++; ?></td>
   <td><?= htmlspecialchars($r['bahasa']); ?></td>
   <td><?= htmlspecialchars($r['ket']); ?></td>
   <td><?= $r['tgl']; ?></td>
-  <td><a href="prestasi/<?= $r['bukti_n']; ?>" target="_blank"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></a></td>
+  <td class="prestasi-proof-cell"><a href="prestasi/<?= $r['bukti_n']; ?>" target="_blank"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></a></td>
   <td>
-    <button onclick="konfirmasiHapus(<?= $r['id']; ?>, 'Bahasa <?= htmlspecialchars($r['bahasa']); ?>')" 
-            class="btn btn-danger btn-sm">
+    <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
+      <i class="fa fa-pencil"></i> Edit
+    </button>
+    <button type="button" onclick="konfirmasiHapus(this.getAttribute('data-prestasi-id'), this.getAttribute('data-prestasi-name'))" data-prestasi-id="<?= (int) $r['id']; ?>" data-prestasi-name="Bahasa <?= htmlspecialchars($r['bahasa'], ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-danger btn-sm prestasi-delete-btn">
       <i class="fa fa-trash"></i> Hapus
     </button>
   </td>
 </tr>
 <?php } ?>
 </table>
+</div>
 <?php } ?>
 
     </div>
   </div>
 </div>
 
+<div class="modal fade" id="modalEditPrestasi" tabindex="-1" role="dialog" aria-labelledby="modalEditPrestasiTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content prestasi-edit-modal">
+      <form method="post" action="04_proses_edit_prestasi.php" enctype="multipart/form-data" id="formEditPrestasi">
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+          <span class="prestasi-edit-eyebrow">Perbarui data</span>
+          <h3 class="modal-title" id="modalEditPrestasiTitle">Edit Prestasi</h3>
+          <p id="editPrestasiJenisLabel"></p>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id" id="editPrestasiId">
+          <input type="hidden" name="jenis_prestasi" id="editPrestasiJenis">
+          <div class="prestasi-edit-grid">
+            <div class="form-group" id="editPrestasiNamaGroup">
+              <label for="editPrestasiNama">Nama Prestasi</label>
+              <input type="text" class="form-control" name="nama" id="editPrestasiNama">
+            </div>
+            <div class="form-group" id="editPrestasiTingkatGroup">
+              <label for="editPrestasiTingkat">Tingkat</label>
+              <select class="form-control" name="tingkat" id="editPrestasiTingkat">
+                <option value="">Pilih tingkat</option>
+                <option value="1">Internasional</option>
+                <option value="2">Nasional</option>
+                <option value="3">Regional</option>
+                <option value="4">Provinsi</option>
+                <option value="5">Kabupaten/Kota</option>
+                <option value="6">Kecamatan</option>
+                <option value="7">Sekolah</option>
+              </select>
+            </div>
+            <div class="form-group" id="editPrestasiKetGroup">
+              <label for="editPrestasiKet">Keterangan / Nilai</label>
+              <input type="text" class="form-control" name="ket" id="editPrestasiKet">
+            </div>
+            <div class="form-group" id="editPrestasiJuzGroup">
+              <label for="editPrestasiJuz">Jumlah Juz</label>
+              <select class="form-control" name="juz" id="editPrestasiJuz">
+                <option value="">Pilih jumlah juz</option>
+                <option value="3 juz">1–3 juz</option>
+                <option value="5juz">5 juz</option>
+                <option value=">5 juz">&gt;5 juz</option>
+              </select>
+            </div>
+            <div class="form-group" id="editPrestasiBahasaGroup">
+              <label for="editPrestasiBahasa">Bahasa</label>
+              <select class="form-control" name="bahasa" id="editPrestasiBahasa">
+                <option value="">Pilih bahasa</option>
+                <option value="Inggris">Inggris</option>
+                <option value="Jerman">Jerman</option>
+                <option value="Jepang">Jepang</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editPrestasiTanggal">Tanggal Sertifikat</label>
+              <input type="date" class="form-control" name="tgl" id="editPrestasiTanggal" required>
+            </div>
+            <div class="form-group prestasi-edit-file-group">
+              <label for="editPrestasiBukti">Ganti Bukti Prestasi <span class="prestasi-edit-optional">(opsional)</span></label>
+              <input type="file" class="form-control" name="bukti" id="editPrestasiBukti" accept=".jpg,.jpeg,.png">
+              <small>Biarkan kosong untuk tetap menggunakan bukti yang sudah diunggah. Maksimal 500 KB, format JPG/JPEG/PNG.</small>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn grade-action-secondary" data-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-success"><i class="fa fa-save" aria-hidden="true"></i> Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <!-- SCRIPT SWEETALERT2 UNTUK KONFIRMASI HAPUS -->
 <script>
+function bukaEditPrestasi(button) {
+    var item = JSON.parse(button.getAttribute('data-prestasi'));
+    var jenis = item.jenis || '';
+    var isAkademik = jenis === 'Prestasi Akademik' || jenis === 'Prestasi Non Akademik';
+    var isJuara = jenis === 'Prestasi Akademik (Juara Kelas)';
+    var isPaskibraka = jenis === 'Paskibraka';
+    var isTahfiz = jenis === 'Tahfiz';
+    var isBahasa = jenis === 'Kemampuan Berbahasa Asing';
+
+    document.getElementById('editPrestasiId').value = item.id || '';
+    document.getElementById('editPrestasiJenis').value = jenis;
+    document.getElementById('editPrestasiJenisLabel').textContent = jenis;
+    document.getElementById('editPrestasiNama').value = item.nama || '';
+    document.getElementById('editPrestasiTingkat').value = item.tingkat || '';
+    document.getElementById('editPrestasiKet').value = item.ket || '';
+    document.getElementById('editPrestasiJuz').value = item.juz || '';
+    document.getElementById('editPrestasiBahasa').value = item.bahasa || '';
+    document.getElementById('editPrestasiTanggal').value = item.tanggal || '';
+
+    document.getElementById('editPrestasiNamaGroup').style.display = isAkademik ? '' : 'none';
+    document.getElementById('editPrestasiTingkatGroup').style.display = (isAkademik || isPaskibraka) ? '' : 'none';
+    document.getElementById('editPrestasiKetGroup').style.display = (isAkademik || isJuara || isBahasa) ? '' : 'none';
+    document.getElementById('editPrestasiJuzGroup').style.display = isTahfiz ? '' : 'none';
+    document.getElementById('editPrestasiBahasaGroup').style.display = isBahasa ? '' : 'none';
+
+    if (isJuara) document.getElementById('editPrestasiTingkat').value = '7';
+    $('#modalEditPrestasi').modal('show');
+}
+
 function konfirmasiHapus(id, nama) {
     Swal.fire({
         title: 'Hapus Data Prestasi?',
@@ -282,8 +428,11 @@ function konfirmasiHapus(id, nama) {
         reverseButtons: true,
         focusCancel: true,
         customClass: {
-            confirmButton: 'btn btn-danger btn-lg',
-            cancelButton: 'btn btn-secondary btn-lg'
+            popup: 'portal-swal-popup',
+            title: 'portal-swal-title',
+            htmlContainer: 'portal-swal-content',
+            confirmButton: 'portal-swal-danger',
+            cancelButton: 'portal-swal-cancel'
         },
         buttonsStyling: false,
         allowOutsideClick: false,
@@ -293,9 +442,10 @@ function konfirmasiHapus(id, nama) {
             // Tampilkan loading saat proses hapus
             Swal.fire({
                 title: 'Menghapus...',
-                html: 'Mohon tunggu sebentar',
+                html: '<div class="upload-warning-content"><p>Mohon tunggu, data prestasi sedang dihapus.</p></div>',
                 allowOutsideClick: false,
                 allowEscapeKey: false,
+                customClass: prestigeAlertClasses(),
                 didOpen: () => {
                     Swal.showLoading();
                 }
@@ -307,37 +457,6 @@ function konfirmasiHapus(id, nama) {
     });
 }
 </script>
-
-<style>
-/* Styling untuk SweetAlert2 agar lebih menarik */
-.swal2-popup {
-    font-family: 'Arial', sans-serif;
-    border-radius: 15px !important;
-}
-
-.swal2-title {
-    font-size: 24px !important;
-    font-weight: bold !important;
-    color: #333 !important;
-}
-
-.swal2-html-container {
-    font-size: 16px !important;
-    color: #666 !important;
-}
-
-.swal2-icon.swal2-warning {
-    border-color: #f39c12 !important;
-    color: #f39c12 !important;
-}
-
-.btn-danger, .btn-secondary {
-    padding: 10px 20px !important;
-    margin: 5px !important;
-    border-radius: 5px !important;
-    font-size: 14px !important;
-}
-</style>
 
 </body>
 </html>

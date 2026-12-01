@@ -18,8 +18,8 @@ $a = mysqli_fetch_array($query);
 					<input type="hidden" name="id_formulir" value="<?php echo "$a[id_formulir]"; ?>">
 					<tr>
 						<td colspan="3">
-							<h2>Selamat Datang</h2>
-							<h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
+							<h2>Edit Formulir Pendaftaran</h2>
+							<h5>Periksa dan perbarui informasi pada formulir pendaftaran Anda.</h5>
 							<hr>
 							</hr>
 						</td>

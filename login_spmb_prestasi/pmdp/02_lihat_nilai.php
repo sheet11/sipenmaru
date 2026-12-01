@@ -6,20 +6,15 @@
 
 <div id="page-wrapper">
 	<div id="page-inner">
-		<h2>Selamat Datang</h2>   
-	    <h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
+		<h2>Data Nilai</h2>
+	    <h5>Lihat, ubah, atau cetak nilai yang telah Anda masukkan.</h5>
 		<hr></hr>
 		<div>
             
-        <table style="width:100%;">
-			<tr>
-				<td><a href="02_input_nilai.php" class="btn btn-success">Input Nilai +</a> <a href="02_cetak_nilai.php" class="btn grade-action-secondary">Cetak Nilai</a></td>
-			</tr>
-
-			<tr>
-				<td>&nbsp;</td>
-			</tr>
-		</table> 
+		<div class="grade-semester-page-actions">
+			<a href="02_input_nilai.php" class="btn btn-success">Input Nilai +</a>
+			<a href="02_cetak_nilai.php" class="btn grade-action-secondary">Cetak Nilai</a>
+		</div>
 
             <div class="grade-semester-grid">
 				<?php

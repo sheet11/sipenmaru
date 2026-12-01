@@ -1,95 +1,112 @@
 <?php
 include "01_nav.php";
 error_reporting(0);
-include "../config/koneksi.php";
+require_once "../config/koneksi.php";
+
+$username = mysqli_real_escape_string($kon, $_SESSION['username']);
+$query = mysqli_query($kon, "SELECT * FROM tb_formulir3 WHERE username='$username'");
+$gradeQuery = mysqli_query($kon, "SELECT COUNT(*) AS jumlah_baris FROM tb_nilai WHERE username='$username'");
+$gradeResult = $gradeQuery ? mysqli_fetch_assoc($gradeQuery) : ['jumlah_baris' => 0];
+$gradeCountComplete = (int) $gradeResult['jumlah_baris'] === 5;
+$hasApplicant = false;
 ?>
 
 <div id="page-wrapper">
     <div id="page-inner">
         <h2>Cetak Kartu Pendaftaran</h2>
-
+        <h5>Periksa kelengkapan data sebelum mencetak kartu pendaftaran.</h5>
         <hr>
-        </hr>
-        <div>
-            <table class="table table-bordered table-striped">
-                <thead>
-                    <tr class="info">
-                        <th width="5%">No.</th>
-                        <th>ID </th>
-                        <th>Nama Lengkap </th>
-                        <th>Prodi</th>
-                        <th>formulir</th>
-                        <th>Input Nilai/Raport</th>
-                        <th>Upload Nilai/Raport</th>
-                        <!-- <th>Prestasi</th> -->
-                        <th width="25%">Aksi</th>
-                    </tr>
-                </thead>
-                <?php
-                $query = mysqli_query($kon, "select * from tb_formulir3 where username='$_SESSION[username]' ");
 
-                $i =  +1;
-                while ($a = mysqli_fetch_array($query)) {
-                ?>
-                    <tr>
-                        <td><?= $i ?></td>
-                        <td><?= $a["username"] ?></td>
-                        <td><?= $a["nama_lengkap"] ?></td>
-                        <td><?= $a["pilihan_prodi"] ?></td>
-                        <td><?php
-                            if ($a['nama_foto'] == null) { ?>
-                                <a class='btn btn-sm btn-danger'><b>Belum Lengkap</b></a>
-                            <?php } else { ?>
-                                <a alt='Image description' class='btn btn-sm btn-success'><b>Sudah Lengkap</b>
-                                <?php } ?>
-                        </td>
-                        <td><?php
-                            $data = mysqli_query($kon, "SELECT COUNT(*) as jumlah_baris FROM tb_nilai WHERE username='$_SESSION[username]'");
-                            $cek = mysqli_fetch_array($data);
-                            if ($cek['jumlah_baris'] != 5) { ?>
-                                <a class='btn btn-sm btn-danger'><b>Belum Lengkap</b></a>
-                            <?php } else { ?>
-                                <a alt='Image description' class='btn btn-sm btn-success'><b>Sudah Lengkap</b>
-                                <?php } ?>
-                        </td>
-                        <td>
-                            <?php if ($a['photo1'] == null || $a['photo2'] == null || $a['photo3'] == null || $a['photo4'] == null || $a['photo5'] == null) { ?>
-                                <a class='btn btn-sm btn-danger'><b>Belum Lengkap</b></a>
-                            <?php } else { ?>
-                                <a alt='Image description' class='btn btn-sm btn-success'><b>Sudah Lengkap</b>
-                                <?php } ?>
-                        </td>
-                        <!-- <td><?php
-                                    $prestasi = mysqli_query($kon, "SELECT COUNT(*) as jumlah_prestasi FROM tb_prestasi WHERE username='$_SESSION[username]'");
-                                    $cek_prestasi = mysqli_fetch_array($prestasi);
-                                    if ($cek_prestasi['jumlah_prestasi'] == 0) { ?>
-                        <a class='btn btn-sm btn-danger'><b>Belum input Prestasi</b></a>
-                        <?php } else { ?>
-                            <a class='btn btn-sm btn-success'><b>Sudah Lengkap</b></a>
-                        <?php } ?>
-                    </td> -->
-                        <td>
+        <?php if ($query) { ?>
+            <?php while ($applicant = mysqli_fetch_assoc($query)) {
+                $hasApplicant = true;
+                $formId = (int) $applicant['id_formulir'];
+                $applicantId = htmlspecialchars($applicant['username'], ENT_QUOTES, 'UTF-8');
+                $fullName = htmlspecialchars($applicant['nama_lengkap'], ENT_QUOTES, 'UTF-8');
+                $program = htmlspecialchars($applicant['pilihan_prodi'], ENT_QUOTES, 'UTF-8');
 
-                            <?php if ($a['nama_foto'] == null || $cek['jumlah_baris'] != 5 || $a['photo1'] == null || $a['photo2'] == null || $a['photo3'] == null || $a['photo4'] == null || $a['photo5'] == null) { ?>
-                                <a class='btn btn-sm btn-danger'><b>Belum Lengkap, Kartu Belum bisa di cetak</b></a>
+                $formComplete = $applicant['nama_foto'] != null;
+                $uploadComplete = $applicant['photo1'] != null
+                    && $applicant['photo2'] != null
+                    && $applicant['photo3'] != null
+                    && $applicant['photo4'] != null
+                    && $applicant['photo5'] != null;
+                $allComplete = $formComplete && $gradeCountComplete && $uploadComplete;
+            ?>
+                <section class="registration-status-card">
+                    <div class="registration-status-heading">
+                        <span class="registration-status-icon"><i class="fa fa-id-card-o" aria-hidden="true"></i></span>
+                        <div>
+                            <span class="recommendation-eyebrow">Status Pendaftaran</span>
+                            <h3><?php echo $fullName; ?></h3>
+                        </div>
+                    </div>
+
+                    <div class="registration-status-identity">
+                        <div class="recommendation-detail">
+                            <span>ID Pendaftar</span>
+                            <strong><?php echo $applicantId; ?></strong>
+                        </div>
+                        <div class="recommendation-detail registration-program-detail">
+                            <span>Program Studi</span>
+                            <strong><?php echo $program; ?></strong>
+                        </div>
+                    </div>
+
+                    <div class="registration-completion-grid">
+                        <div class="registration-completion-item">
+                            <span>Formulir</span>
+                            <?php if ($formComplete) { ?>
+                                <span class="recommendation-status is-complete"><i class="fa fa-check-circle" aria-hidden="true"></i> Sudah Lengkap</span>
                             <?php } else { ?>
-                                <a href='01_cetak_formulir.php?id_formulir=<?= $a["id_formulir"] ?>' class='btn btn-info'><b>Cetak</b></a>
+                                <span class="recommendation-status is-pending"><i class="fa fa-clock-o" aria-hidden="true"></i> Belum Lengkap</span>
                             <?php } ?>
-                        </td>
-                    </tr>
-            </table>
+                        </div>
+                        <div class="registration-completion-item">
+                            <span>Input Nilai / Rapor</span>
+                            <?php if ($gradeCountComplete) { ?>
+                                <span class="recommendation-status is-complete"><i class="fa fa-check-circle" aria-hidden="true"></i> 5 Semester Lengkap</span>
+                            <?php } else { ?>
+                                <span class="recommendation-status is-pending"><i class="fa fa-clock-o" aria-hidden="true"></i> <?php echo (int) $gradeResult['jumlah_baris']; ?> dari 5 semester</span>
+                            <?php } ?>
+                        </div>
+                        <div class="registration-completion-item">
+                            <span>Upload Nilai / Rapor</span>
+                            <?php if ($uploadComplete) { ?>
+                                <span class="recommendation-status is-complete"><i class="fa fa-check-circle" aria-hidden="true"></i> Sudah Lengkap</span>
+                            <?php } else { ?>
+                                <span class="recommendation-status is-pending"><i class="fa fa-clock-o" aria-hidden="true"></i> Belum Lengkap</span>
+                            <?php } ?>
+                        </div>
+                    </div>
 
-        <?php }
-        ?>
-        <tr>
-            <td><b>Catatan</b><br>
-                1. Lengkapi dahulu form-form untuk mencetak kartu pendaftaran</br>
-                2. Input Nilai berisikan 5 Semester tidak boleh lebih atau kurang</br>
-                3. Pastikan kembali Upload nilai sudah lengkap</br>
-            </td>
-        </tr>
-        </table>
+                    <div class="registration-status-actions">
+                        <?php if ($allComplete) { ?>
+                            <a href="01_cetak_formulir.php?id_formulir=<?php echo $formId; ?>" class="btn btn-success">
+                                <i class="fa fa-print" aria-hidden="true"></i> Cetak Kartu
+                            </a>
+                        <?php } else { ?>
+                            <span class="registration-print-hint"><i class="fa fa-info-circle" aria-hidden="true"></i> Lengkapi semua bagian untuk mengaktifkan cetak kartu.</span>
+                            <button type="button" class="btn btn-default" disabled aria-disabled="true"><i class="fa fa-print" aria-hidden="true"></i> Cetak Kartu</button>
+                        <?php } ?>
+                    </div>
+                </section>
+            <?php } ?>
+        <?php } ?>
 
+        <?php if (!$hasApplicant) { ?>
+            <div class="grade-semester-empty">Data pendaftaran belum tersedia.</div>
+        <?php } ?>
 
-        </div>
+        <aside class="recommendation-guide-card registration-status-note">
+            <div class="recommendation-guide-copy">
+                <strong><i class="fa fa-info-circle" aria-hidden="true"></i> Catatan sebelum mencetak</strong>
+                <ul>
+                    <li>Lengkapi formulir pendaftaran.</li>
+                    <li>Masukkan nilai untuk tepat 5 semester.</li>
+                    <li>Pastikan dokumen nilai untuk semua semester sudah diunggah.</li>
+                </ul>
+            </div>
+        </aside>
     </div>
+</div>

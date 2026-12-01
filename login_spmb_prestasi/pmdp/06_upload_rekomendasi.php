@@ -14,8 +14,8 @@
 
 <div id="page-wrapper">
     <div id="page-inner">
-        <h2>Selamat Datang</h2>   
-        <h5>Di Halaman Seleksi Informasi Pendaftaran Mahasiswa Baru Online</h5>
+        <h2>Surat Rekomendasi Sekolah</h2>
+        <h5>Unggah dan periksa status surat rekomendasi dari sekolah.</h5>
         <hr>
 
         <?php if (!$data) { ?>

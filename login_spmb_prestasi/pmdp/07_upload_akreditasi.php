@@ -1,116 +1,97 @@
-<?php 
-    include"01_nav.php";
+<?php
+    include "01_nav.php";
     error_reporting(0);
-    include "../config/koneksi.php"; 
+    include "../config/koneksi.php";
+
+    $username = mysqli_real_escape_string($kon, $_SESSION['username']);
+    $query = mysqli_query($kon, "SELECT * FROM tb_formulir3 WHERE username='$username'");
 ?>
 
-<!-- POPUP PERINGATAN -->
-<div class="modal fade" id="popupPeringatan" tabindex="-1" role="dialog">
-  <div class="modal-dialog modal-md">
-    <div class="modal-content">
-
-      <div class="modal-header bg-warning">
-        <h3 style="color: #d9534f; margin-top: 0;">
-            <i class="fa fa-exclamation-triangle"></i> Perhatian Penting!
-        </h3>
-      </div>
-
-      <div class="modal-body">
-        <p><b>Catatan:</b></p>
-        <ol>
-            <li>Catatan Untuk Akre Sekolah Bisa Diminta Ke Sekolah Masing-Masing</li>
-        </ol>
-
-        <!-- Link tujuan upload akan dimasukkan dari tombol Upload -->
-        <input type="hidden" id="uploadLink">
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
-        <a id="btnLanjutUpload" href="#" class="btn btn-primary">Lanjut Upload</a>
-      </div>
-
-    </div>
-  </div>
-</div>
-
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 function showPeringatan(linkTujuan) {
-    // Simpan link halaman upload
-    document.getElementById('btnLanjutUpload').setAttribute('href', linkTujuan);
-    // Tampilkan popup
-    $('#popupPeringatan').modal('show');
+    Swal.fire({
+        title: "Sebelum Upload Akreditasi",
+        html: "<div class='upload-warning-content'><p>Sertifikat akreditasi sekolah dapat diminta langsung kepada sekolah masing-masing.</p><p>Pastikan dokumen yang akan diunggah terbaca dengan jelas.</p></div>",
+        icon: "warning",
+        iconColor: "#176b57",
+        showCancelButton: true,
+        confirmButtonText: "Lanjut Upload",
+        cancelButtonText: "Batal",
+        buttonsStyling: false,
+        customClass: {
+            popup: "portal-swal-popup",
+            title: "portal-swal-title",
+            htmlContainer: "portal-swal-content",
+            confirmButton: "portal-swal-confirm",
+            cancelButton: "portal-swal-cancel"
+        }
+    }).then(function (result) {
+        if (result.isConfirmed) window.location.href = linkTujuan;
+    });
 }
 </script>
-
 
 <div id="page-wrapper">
     <div id="page-inner">
         <h2>Sertifikat Akreditasi Sekolah</h2>
+        <h5>Unggah dokumen akreditasi sekolah sebagai bagian dari kelengkapan pendaftaran.</h5>
         <hr>
 
-        <div>
-            <table class="table table-bordered table-striped">
-                <thead>
-                    <tr class="info">
-                        <th width="5%">No.</th>
-                        <th>ID</th>
-                        <th>Nama Lengkap</th>
-                        <th>Rekomendasi</th>
-                        <th width="10%">Aksi</th>
-                    </tr>
-                </thead>
-
-            <?php 
-                $query = mysqli_query($kon,"SELECT * FROM tb_formulir3 WHERE username='$_SESSION[username]'");
-                $i = 1;
-
-                while($a = mysqli_fetch_array($query)){
-            ?>
-
-                <tr>
-                    <td><?= $i ?></td>
-                    <td><?= $a['username'] ?></td>
-                    <td><?= $a['nama_lengkap'] ?></td>
-
-                    <td>
-                        <?php if($a['sertifikat_akreditasi'] == null){ ?>
-                            <a class="btn btn-sm btn-danger"><b>Belum Lengkap</b></a>
-                        <?php } else { ?>
-                            <a href="surat/<?= $a['sertifikat_akreditasi'] ?>" 
-                               class="btn btn-sm btn-success" target="_blank">
-                               <b>Sudah Lengkap</b>
+        <?php
+        $hasData = false;
+        if ($query) {
+            while ($data = mysqli_fetch_assoc($query)) {
+                $hasData = true;
+                $formId = (int) $data['id_formulir'];
+                $studentId = htmlspecialchars($data['username'], ENT_QUOTES, 'UTF-8');
+                $fullName = htmlspecialchars($data['nama_lengkap'], ENT_QUOTES, 'UTF-8');
+                $accreditationFile = !empty($data['sertifikat_akreditasi']) ? basename($data['sertifikat_akreditasi']) : '';
+        ?>
+            <section class="recommendation-card accreditation-card">
+                <div class="recommendation-card-header">
+                    <span class="recommendation-icon"><i class="fa fa-certificate" aria-hidden="true"></i></span>
+                    <div>
+                        <span class="recommendation-eyebrow">Sertifikat Akreditasi Sekolah</span>
+                        <h3><?php echo $fullName; ?></h3>
+                    </div>
+                </div>
+                <div class="recommendation-card-details">
+                    <div class="recommendation-detail">
+                        <span>ID Pendaftar</span>
+                        <strong><?php echo $studentId; ?></strong>
+                    </div>
+                    <div class="recommendation-detail">
+                        <span>Status Dokumen</span>
+                        <?php if ($accreditationFile !== '') { ?>
+                            <a href="surat/<?php echo rawurlencode($accreditationFile); ?>" target="_blank" rel="noopener" class="recommendation-status is-complete">
+                                <i class="fa fa-check-circle" aria-hidden="true"></i> Sudah Lengkap — Lihat Sertifikat
                             </a>
+                        <?php } else { ?>
+                            <span class="recommendation-status is-pending"><i class="fa fa-clock-o" aria-hidden="true"></i> Belum Lengkap</span>
                         <?php } ?>
-                    </td>
-
-                    <td>
-                        <!-- Tombol Upload yang memicu popup -->
-                        <a onclick="showPeringatan('07_edituploadakreditasi.php?id_formulir=<?= $a['id_formulir'] ?>')" 
-                           class="btn btn-info" style="cursor:pointer;">
-                           <b>Upload</b>
+                    </div>
+                    <div class="recommendation-detail recommendation-action">
+                        <span>Aksi</span>
+                        <a href="javascript:void(0)" onclick="showPeringatan('07_edituploadakreditasi.php?id_formulir=<?php echo $formId; ?>')" class="btn btn-success">
+                            <i class="fa fa-upload" aria-hidden="true"></i> Upload Sertifikat
                         </a>
-                    </td>
-                </tr>
+                    </div>
+                </div>
+            </section>
+        <?php
+            }
+        }
+        if (!$hasData) {
+        ?>
+            <div class="grade-semester-empty">Data pendaftaran belum tersedia.</div>
+        <?php } ?>
 
-            <?php 
-                $i++;
-                } 
-            ?>
-
-            </table>
-
-            <!-- CATATAN BIASA DI BAWAH TABEL -->
-            <table>
-                <tr>
-                    <td>
-                        <b>Catatan</b><br>
-                        1. Klik Tombol Semester Untuk Melengkapi Data<br>
-                        2. Catatan Untuk Akre Sekolah Akre Sekolah Bisa Diminta Ke Sekolah Masing-Masing<br>
-                    </td>
-                </tr>
-            </table>
-
-        </div>
+        <aside class="recommendation-guide-card">
+            <div class="recommendation-guide-copy">
+                <strong><i class="fa fa-info-circle" aria-hidden="true"></i> Catatan</strong>
+                <p>Sertifikat akreditasi dapat diminta kepada sekolah masing-masing. Unggah dokumen yang jelas dalam format JPG, PNG, atau PDF.</p>
+            </div>
+        </aside>
     </div>
 </div>

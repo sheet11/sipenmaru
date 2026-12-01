@@ -6,6 +6,17 @@ include "../config/koneksi.php";
 
 <!-- TAMBAHKAN SWEETALERT2 CDN -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+function prestigeAlertClasses(confirmButton) {
+    var classes = {
+        popup: 'portal-swal-popup',
+        title: 'portal-swal-title',
+        htmlContainer: 'portal-swal-content'
+    };
+    if (confirmButton) classes.confirmButton = confirmButton;
+    return classes;
+}
+</script>
 
 <!-- NOTIFIKASI SETELAH SIMPAN -->
 <?php if (isset($_GET['status'])): ?>
@@ -15,15 +26,12 @@ document.addEventListener('DOMContentLoaded', function() {
         Swal.fire({
             icon: 'success',
             title: 'Berhasil Disimpan!',
-            html: '<p>Data prestasi berhasil ditambahkan ke sistem</p><p class="text-success"><i class="fa fa-check-circle"></i> Anda akan diarahkan ke halaman daftar prestasi</p>',
-            confirmButtonColor: '#28a745',
+            iconColor: '#176b57',
+            html: '<div class="upload-warning-content"><p>Data prestasi berhasil ditambahkan.</p><p>Pilih tombol di bawah untuk melihat daftar prestasi Anda.</p></div>',
             confirmButtonText: '<i class="fa fa-check"></i> Lihat Daftar Prestasi',
             allowOutsideClick: false,
-            timer: 3000,
-            timerProgressBar: true,
-            customClass: {
-                confirmButton: 'btn btn-success btn-lg'
-            },
+            allowEscapeKey: false,
+            customClass: prestigeAlertClasses('portal-swal-confirm'),
             buttonsStyling: false
         }).then(() => {
             window.location.href = '04_upload_prestasi.php';
@@ -32,9 +40,11 @@ document.addEventListener('DOMContentLoaded', function() {
         Swal.fire({
             icon: 'error',
             title: 'Gagal Upload File!',
+            iconColor: '#b7424c',
             text: 'Data gagal disimpan karena error saat upload file. Silakan coba lagi.',
-            confirmButtonColor: '#d33',
-            confirmButtonText: 'OK'
+            confirmButtonText: 'Mengerti',
+            customClass: prestigeAlertClasses('portal-swal-danger'),
+            buttonsStyling: false
         }).then(() => {
             window.history.replaceState({}, document.title, '04_input_prestasi.php');
         });
@@ -45,12 +55,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <div id="page-wrapper">
     <div id="page-inner">
-        <h2>Selamat Datang</h2>
-        <h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
-        <div>
-            <hr>
-
-            <form method="post" enctype="multipart/form-data" action="04_proses_input_prestasi.php" id="formPrestasi">
+        <h2>Tambah Data Prestasi</h2>
+        <h5>Lengkapi informasi prestasi dan unggah bukti pendukung.</h5>
+        <hr>
+        <section class="prestasi-form-card">
+            <form method="post" enctype="multipart/form-data" action="04_proses_input_prestasi.php" id="formPrestasi" class="prestasi-entry-form">
 
                 <!-- JENIS PRESTASI -->
                 <div class="form-group col-md-6">
@@ -117,17 +126,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
 
                 <!-- TOMBOL (DITENGAHKAN) -->
-                <div class="form-group col-md-12 text-center">
+                <div class="form-group col-md-12 prestasi-form-actions">
                     <button class="btn btn-lg btn-success" name="simpan" type="submit">
                         <i class="fa fa-save"></i> Simpan
                     </button>
-                    <button onclick="location.reload();" class="btn btn-lg btn-primary" type="button">
-                        Reset
-                    </button>
+                    <a href="04_upload_prestasi.php" class="btn grade-action-secondary"><i class="fa fa-arrow-left" aria-hidden="true"></i> Kembali</a>
                 </div>
 
             </form>
-        </div>
+        </section>
     </div>
 </div>
 
@@ -312,9 +319,12 @@ document.getElementById('formPrestasi').addEventListener('submit', function(e) {
     if (!file) {
         Swal.fire({
             icon: 'error',
+            iconColor: '#b7424c',
             title: 'File Tidak Dipilih!',
             text: 'Silakan pilih file bukti prestasi',
-            confirmButtonColor: '#d33'
+            confirmButtonText: 'Mengerti',
+            customClass: prestigeAlertClasses('portal-swal-danger'),
+            buttonsStyling: false
         });
         return false;
     }
@@ -325,14 +335,12 @@ document.getElementById('formPrestasi').addEventListener('submit', function(e) {
         const fileSizeKB = (file.size / 1024).toFixed(2);
         Swal.fire({
             icon: 'error',
+            iconColor: '#b7424c',
             title: 'Ukuran File Terlalu Besar!',
-            html: `
-                <p>Ukuran file yang Anda pilih: <strong>${fileSizeKB} KB</strong></p>
-                <p>Maksimal ukuran file: <strong>500 KB</strong></p>
-                <p class="text-danger">Silakan kompres gambar terlebih dahulu atau pilih gambar lain.</p>
-            `,
-            confirmButtonColor: '#d33',
-            confirmButtonText: 'OK, Saya Mengerti'
+            html: `<div class="upload-warning-content"><p>Ukuran file yang dipilih: <strong>${fileSizeKB} KB</strong></p><p>Batas maksimal ukuran file adalah <strong>500 KB</strong>.</p><p>Kompres gambar terlebih dahulu atau pilih file lain.</p></div>`,
+            confirmButtonText: 'Mengerti',
+            customClass: prestigeAlertClasses('portal-swal-danger'),
+            buttonsStyling: false
         });
         fileInput.value = ''; // Reset file input
         return false;
@@ -343,16 +351,12 @@ document.getElementById('formPrestasi').addEventListener('submit', function(e) {
     if (!allowedTypes.includes(file.type)) {
         Swal.fire({
             icon: 'error',
+            iconColor: '#b7424c',
             title: 'Format File Tidak Valid!',
-            html: `
-                <p>Format file yang Anda pilih: <strong>${file.type}</strong></p>
-                <p>Format yang diperbolehkan:</p>
-                <ul style="text-align:left;">
-                    <li>.jpg / .jpeg</li>
-                    <li>.png</li>
-                </ul>
-            `,
-            confirmButtonColor: '#d33'
+            html: `<div class="upload-warning-content"><p>Format file yang dipilih tidak didukung.</p><p>Gunakan file <strong>JPG, JPEG, atau PNG</strong>.</p></div>`,
+            confirmButtonText: 'Mengerti',
+            customClass: prestigeAlertClasses('portal-swal-danger'),
+            buttonsStyling: false
         });
         fileInput.value = ''; // Reset file input
         return false;
@@ -361,9 +365,10 @@ document.getElementById('formPrestasi').addEventListener('submit', function(e) {
     // Jika semua validasi OK, tampilkan loading dan submit
     Swal.fire({
         title: 'Menyimpan Data...',
-        html: 'Mohon tunggu, sedang memproses data Anda',
+        html: '<div class="upload-warning-content"><p>Mohon tunggu, prestasi Anda sedang disimpan.</p></div>',
         allowOutsideClick: false,
         allowEscapeKey: false,
+        customClass: prestigeAlertClasses(),
         didOpen: () => {
             Swal.showLoading();
         }
@@ -378,23 +383,6 @@ window.addEventListener('load', function() {
     ubahForm();
 });
 </script>
-
-<style>
-/* Styling untuk SweetAlert2 */
-.swal2-popup {
-    font-family: 'Arial', sans-serif;
-    border-radius: 15px !important;
-}
-
-.swal2-title {
-    font-size: 22px !important;
-    font-weight: bold !important;
-}
-
-.swal2-html-container {
-    font-size: 14px !important;
-}
-</style>
 
 </body>
 </html>

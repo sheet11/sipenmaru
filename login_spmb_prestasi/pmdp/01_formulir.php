@@ -6,8 +6,8 @@ include "../config/koneksi.php";
 
 <div id="page-wrapper">
 	<div id="page-inner">
-		<h2>Selamat Datang</h2>
-		<h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
+		<h2>Formulir Pendaftaran</h2>
+		<h5>Lihat dan perbarui data pendaftaran Anda.</h5>
 		<hr>
 		</hr>
 		<div class="formulir-summary-list">

@@ -17,8 +17,8 @@
 				<table width="100%" class="table table-hover">
 					<input type="hidden" name="id_formulir" value="<?php echo "$a[id_formulir]"; ?>">
 					<tr>
-						<td colspan="3"><h2>Selamat Datang</h2>   
-		    							<h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
+						<td colspan="3"><h2>Upload Surat Rekomendasi Sekolah</h2>
+											<h5>Pilih dokumen rekomendasi yang akan Anda kirimkan.</h5>
 										<hr></hr></td> 
 					</tr>
 

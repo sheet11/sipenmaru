@@ -96,7 +96,7 @@
                 <div class="row">
                     <div class="col-md-12">
                      <h2>Poltekkes Kemenkes Bengkulu</h2>   
-                        <h5>Selamat Datang <b><?php echo $_SESSION['nama_lengkap'];?> </b> Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online Jalur <b><?php echo $_SESSION['level'];?></b></h5>
+                        <h5>Informasi hasil seleksi pendaftaran mahasiswa baru jalur <b><?php echo $_SESSION['level'];?></b></h5>
                         <br>
                         <h3>Selamat Kepada <b><?php echo $_SESSION['nama_lengkap'];?> </b> telah <b>LULUS TAHAP II<b> </h3><br>
                         <h3>Klik disini untuk pengumuman -> <a href="cetak_pengumuman.php">disini</a></h3>
