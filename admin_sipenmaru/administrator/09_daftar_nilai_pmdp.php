@@ -1,4 +1,3 @@
-
 <?php 
     include"01_nav.php";
     error_reporting(0);
@@ -59,15 +58,18 @@
 
 <aside class="right-side">
     <section class="content-header">
-        <div class="container-fluid" style="margin:10px; overflow:auto;">  
-        <table style="width:100%;">
-            <tr class="info">
-            <td align="left" colspan="6"><b><h4>Daftar Calon Mahasiswa Baru Jalur PMDP</b></h4></td>   
-    
-        </tr>
-            <tr>
-                <td width="20%"><label>Pencarian Berdasarkan</label></td>               
-                    <form method="post" action="" enctype="multipart/form-data">                    
+        <div class="container-fluid" style="margin:10px; overflow:auto;">
+            <table style="width:100%;">
+                <tr class="info">
+                    <td align="left" colspan="6"><b>
+                            <h4>Daftar Calon Mahasiswa Baru Jalur PMDP
+                        </b></h4>
+                    </td>
+
+                </tr>
+                <tr>
+                    <td width="20%"><label>Pencarian Berdasarkan</label></td>
+                    <form method="post" action="" enctype="multipart/form-data">
                         <td width="25%">
                             <select name="cariid" class="form-control">
                                 <option value="username">ID </option>
@@ -80,83 +82,89 @@
                         <td width="15%"></td>
                         <td>
                             <div class="form-group input-group" style="margin-top:15px;">
-                            <span class="input-group-btn">
-                                <input type="text" name="cari" placeholder="Input ID/Scanner Barcode" class="form-control">
-                                <button class="btn btn-default" type="submit" name="submit"><i class="fa fa-search"></i></button>
-                            </span>
-                            </div>  
+                                <span class="input-group-btn">
+                                    <input type="text" name="cari" placeholder="Input ID/Scanner Barcode"
+                                        class="form-control">
+                                    <button class="btn btn-default" type="submit" name="submit"><i
+                                            class="fa fa-search"></i></button>
+                                </span>
+                            </div>
                         </td>
                         <td width="5%">
-                        </td>   
+                        </td>
                     </form>
-                
+
                     <td>
                         <a href="09_daftar_nilai_pmdp.php" class="btn btn-primary">ALL</a>
-                    </td>                   
-            </tr>
-            <tr>
-                <td><a class="btn btn-info" > Jumlah PMDP: <?php
+                    </td>
+                </tr>
+                <tr>
+                    <td><a class="btn btn-info"> Jumlah PMDP: <?php
                                                                     require_once("../config/koneksi.php");
                                                                     $query = mysqli_query ($kon,"SELECT * from tb_formulir3 where status='Sudah Membayar' ");
                                                                     $jumlah = mysqli_num_rows ($query); ?>
-                                                                    <?php echo $jumlah; ?> </a></td>
-            </tr>
-            <tr>
-                <td>&nbsp;</td>
-            </tr>
-            <tr>
-                <td>
-                    <?php
+                            <?php echo $jumlah; ?> </a></td>
+                </tr>
+                <tr>
+                    <td>&nbsp;</td>
+                </tr>
+                <tr>
+                    <td>
+                        <?php
                     if(isset($_POST['submit']))
                     {
                         $cariid = $_POST['cariid'];
                         $cari = $_POST['cari'];
                     ?>
-                        <a class="btn btn-info" href="09_cetak_excel_calon_mahasiswa_pmdp.php?cariid=<?php echo $cariid; ?>&cari=<?php echo $cari; ?>">Cetak Excel</a>
-                    <?php
+                        <a class="btn btn-info"
+                            href="09_cetak_excel_calon_mahasiswa_pmdp.php?cariid=<?php echo $cariid; ?>&cari=<?php echo $cari; ?>">Cetak
+                            Excel</a>
+                        <?php
                     }
                     elseif(!empty($_GET['username']))
                     {
                     ?>
-                        <a class="btn btn-info" href="09_cetak_excel_calon_mahasiswa_pmdp.php?username=<?php echo $_GET['username']; ?>">Cetak Excel</a>
-                    <?php
+                        <a class="btn btn-info"
+                            href="09_cetak_excel_calon_mahasiswa_pmdp.php?username=<?php echo $_GET['username']; ?>">Cetak
+                            Excel</a>
+                        <?php
                     }
                     else
                     {
                     ?>
                         <a class="btn btn-info" href="09_cetak_excel_calon_mahasiswa_pmdp.php">Cetak Excel</a>
-                    <?php
+                        <?php
                     }
                     ?>
-                </td>
-            </tr>
-            <tr>
-                <td>&nbsp;</td>
-            </tr>
-        </table>
-    <div class="table-responsive">
-        <table style="width:100%;" class="table table-bordered table-responsive">    
-            <tr class="info">
-                <th>No.</th>
-                <th>ID </th>
-                <th>Nama</th>
-                <th>Prodi</th>
-                <th>I</th>
-                <th>II</th>
-                <th>III</th>
-                <th>IV</th>
-                <th>V</th>
-                <th>Jumlah</th>
-                <th>Rerata</th>
-                <th bgcolor="orange">Bobot Rapor 20%</th>
-                <th bgcolor="orange">Bobot Matematika 15%</th>
-                <th bgcolor="orange">Bobot B.Indonesia 10%</th>
-                <th bgcolor="orange">Bobot B.Inggris 15%</th>
-                <th bgcolor="orange">Bobot Akreditasi 10%</th>
-                <th bgcolor="orange">Bobot Prestasi 20%</th>
-                <th bgcolor="green">Total Nilai</th>
-            </tr>
-            <?php 
+                    </td>
+                </tr>
+                <tr>
+                    <td>&nbsp;</td>
+                </tr>
+            </table>
+            <div class="table-responsive">
+                <table style="width:100%;" class="table table-bordered table-responsive">
+                    <tr class="info">
+                        <th>No.</th>
+                        <th>ID </th>
+                        <th>Nama</th>
+                        <th>Prodi</th>
+                        <th>I</th>
+                        <th>II</th>
+                        <th>III</th>
+                        <th>IV</th>
+                        <th>V</th>
+                        <th>Jumlah</th>
+                        <th>Rerata</th>
+                        <th bgcolor="orange">Bobot Rapor 20%</th>
+                        <th bgcolor="orange">Bobot Matematika 15%</th>
+                        <th bgcolor="orange">Bobot B.Indonesia 10%</th>
+                        <th bgcolor="orange">Bobot B.Inggris 15%</th>
+                        <th bgcolor="orange">Bobot Akreditasi 10%</th>
+                        <th bgcolor="orange">Bobot Prestasi 20%</th>
+                        <th bgcolor="green">Total Nilai</th>
+                    </tr>
+                    <?php 
            
                 if(isset($_POST['submit'])){
                     $cariid = $_POST['cariid'];
@@ -297,7 +305,7 @@
                     <td>$jumlah</td>
                     <td>$rerata</td>
                     <td>$reratabobot</td>";
-                                        $ratamatika=($satu['peng_matematika']+$dua['peng_matematika']+$tiga['peng_matematika']+$empat['peng_matematika']+$lima['peng_matematika'])/5*15/100;
+                    $ratamatika=($satu['peng_matematika']+$dua['peng_matematika']+$tiga['peng_matematika']+$empat['peng_matematika']+$lima['peng_matematika'])/5*15/100;
                     $rataindo=($satu['peng_bahasa_indonesia']+$dua['peng_bahasa_indonesia']+$tiga['peng_bahasa_indonesia']+$empat['peng_bahasa_indonesia']+$lima['peng_bahasa_indonesia'])/5*10/100;
                     $rataing=($satu['peng_bahasa_inggris']+$dua['peng_bahasa_inggris']+$tiga['peng_bahasa_inggris']+$empat['peng_bahasa_inggris']+$lima['peng_bahasa_inggris'])/5*15/100;
 
@@ -480,19 +488,7 @@
 echo "</table><div class=\"paginationw\">$linkHalaman</div>";
 }
             ?>
-        
-     </div>
-    </div>
-</div>          
 
-
-
-
-
-
-
-
-
-
-
-
+            </div>
+        </div>
+        </div>
