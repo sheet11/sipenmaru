@@ -16,6 +16,7 @@ function showPeringatan(url) {
               "<b>2.</b> Catatan Untuk Form Upload Nilai Dokumen Harus Terbaca Jelas / Discanner / Difoto Dengan Jernih<br>",
         icon: "warning",
         confirmButtonText: "Lanjutkan",
+        confirmButtonColor: "#176b57",
     }).then((result) => {
         if (result.isConfirmed) {
             window.location.href = url;
@@ -29,61 +30,63 @@ function showPeringatan(url) {
         <h2>Selamat Datang</h2>   
         <h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
         <hr></hr>
-        <div>
-            <table class="table table-bordered table-striped">
-                <thead>           
-                    <tr class="info">
-                        <th width="5%">No.</th>
-                        <th>ID</th>
-                        <th>Nama Lengkap</th>
-                        <th>Prodi</th>
-                        <th>Semester</th>
-                        <th width="10%">Aksi</th>
-                    </tr>
-                </thead>
+        <div class="upload-grade-list">
+            <?php
+                $query = mysqli_query($kon, "select * from tb_formulir3 where username='$_SESSION[username]' ");
+                $hasApplicant = false;
+                while ($a = mysqli_fetch_array($query)) {
+                    $hasApplicant = true;
+                    $formId = (int) $a['id_formulir'];
+                    $username = htmlspecialchars($a['username'], ENT_QUOTES, 'UTF-8');
+                    $fullName = htmlspecialchars($a['nama_lengkap'], ENT_QUOTES, 'UTF-8');
+                    $program = htmlspecialchars($a['pilihan_prodi'], ENT_QUOTES, 'UTF-8');
+            ?>
+                <section class="upload-grade-card">
+                    <div class="upload-grade-details">
+                        <div class="upload-grade-detail">
+                            <span>ID Pendaftar</span>
+                            <strong><?php echo $username; ?></strong>
+                        </div>
+                        <div class="upload-grade-detail">
+                            <span>Nama Lengkap</span>
+                            <strong><?php echo $fullName; ?></strong>
+                        </div>
+                        <div class="upload-grade-detail upload-grade-program">
+                            <span>Program Studi</span>
+                            <strong><?php echo $program; ?></strong>
+                        </div>
+                    </div>
 
-                <?php 
-                    $query=mysqli_query($kon,"select * from tb_formulir3 where username='$_SESSION[username]' ");
-                    $i = 1;      
-                    while($a=mysqli_fetch_array($query)){
-                        echo"
-                        <tr>
-                            <td>$i</td>
-                            <td>$a[username]</td>
-                            <td>$a[nama_lengkap]</td>
-                            <td>$a[pilihan_prodi]</td>
-                            <td>";
+                    <div class="upload-grade-semester-section">
+                        <div class="upload-grade-section-heading">
+                            <h3>Upload Nilai per Semester</h3>
+                            <a href="03_lihat_upload_nilai.php?id_formulir=<?php echo $formId; ?>" class="btn grade-action-secondary">
+                                <i class="fa fa-eye" aria-hidden="true"></i> Lihat Nilai
+                            </a>
+                        </div>
+                        <div class="upload-grade-semesters">
+                            <?php for ($semester = 1; $semester <= 5; $semester++) { ?>
+                                <a href="javascript:void(0)" onclick="showPeringatan('03_edit_upload_nilai<?php echo $semester; ?>.php?id_formulir=<?php echo $formId; ?>')" class="btn btn-success">
+                                    Semester <?php echo $semester; ?>
+                                </a>
+                            <?php } ?>
+                        </div>
+                    </div>
+                </section>
+            <?php
+                }
+                if (!$hasApplicant) {
+                    echo '<div class="grade-semester-empty">Data pendaftar belum tersedia.</div>';
+                }
+            ?>
 
-                            // Tombol Semester + Popup
-                            echo "
-                                <div class='semester-button-grid'>
-                                    <a onclick=\"showPeringatan('03_edit_upload_nilai1.php?id_formulir=$a[id_formulir]')\" class='btn btn-warning'><b>Semester 1</b></a>
-                                    <a onclick=\"showPeringatan('03_edit_upload_nilai2.php?id_formulir=$a[id_formulir]')\" class='btn btn-warning'><b>Semester 2</b></a>
-                                    <a onclick=\"showPeringatan('03_edit_upload_nilai3.php?id_formulir=$a[id_formulir]')\" class='btn btn-primary'><b>Semester 3</b></a>
-                                    <a onclick=\"showPeringatan('03_edit_upload_nilai4.php?id_formulir=$a[id_formulir]')\" class='btn btn-primary'><b>Semester 4</b></a>
-                                    <a onclick=\"showPeringatan('03_edit_upload_nilai5.php?id_formulir=$a[id_formulir]')\" class='btn btn-success'><b>Semester 5</b></a>
-                                </div>
-                            ";
-
-                            echo"</td>
-
-                            <td>
-                                <a href='03_lihat_upload_nilai.php?id_formulir=$a[id_formulir]' class='btn btn-info'><b>Lihat</b></a>
-                            </td>
-                        </tr>";
-
-                        $i++;
-                    }
-                ?>
-            </table>
-
-            <tr>
-                <td><b>Catatan</b><br>
-                1. Klik Tombol Semester Untuk Melengkapi Data</br>
-                2. Catatan Untuk Form Upload Nilai Dokumen Harus Terbaca Jelas / Discanner / Difoto Dengan Jernih</br>
-                </td>
-            </tr>
-            </table>
-     
+            <aside class="upload-grade-note">
+                <strong><i class="fa fa-info-circle" aria-hidden="true"></i> Catatan</strong>
+                <ol>
+                    <li>Pilih tombol semester untuk melengkapi data nilai.</li>
+                    <li>Pastikan dokumen nilai terbaca jelas, dipindai, atau difoto dengan jernih.</li>
+                </ol>
+            </aside>
+        </div>
     </div>
 </div>

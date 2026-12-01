@@ -42,6 +42,20 @@ try {
         }
     }
 
+    $email = trim((string) $_POST['email']);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        throw new Exception('Format email tidak valid');
+    }
+
+    foreach (array('no_hp' => 'Nomor HP aktif', 'no_hp_ortu' => 'Nomor HP orang tua/wali') as $field => $label) {
+        $phone = trim((string) $_POST[$field]);
+        if (!preg_match('/^[0-9]{10,15}$/', $phone)) {
+            throw new Exception($label . ' harus berisi 10–15 digit angka');
+        }
+        $_POST[$field] = $phone;
+    }
+    $_POST['email'] = $email;
+
     if (strlen($_POST['nik']) !== 16 || !ctype_digit($_POST['nik'])) {
         throw new Exception('NIK harus 16 digit angka');
     }

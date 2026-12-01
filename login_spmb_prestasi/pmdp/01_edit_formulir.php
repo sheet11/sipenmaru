@@ -321,7 +321,7 @@ $a = mysqli_fetch_array($query);
 					<tr class="profile-edit-actions">
 						<td colspan="2">&nbsp;</td>
 						<td>
-							<a href="01_formulir.php" class="btn btn-default">Kembali</a>
+							<a href="01_formulir.php" class="btn grade-action-secondary">Kembali</a>
 							<button type="submit" name="submit" class="btn btn-success">Simpan</button>
 						</td>
 					</tr>

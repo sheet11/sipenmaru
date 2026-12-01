@@ -44,7 +44,7 @@
     <link href="../assets/js/morris/morris-0.4.3.min.css" rel="stylesheet" />
      <!-- CUSTOM STYLES-->
     <link href="../assets/css/custom.css" rel="stylesheet" />
-    <link href="../assets/css/portal-theme.css?v=20261208" rel="stylesheet" />
+    <link href="../assets/css/portal-theme.css?v=20261208-rekomendasi-card" rel="stylesheet" />
 
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
@@ -55,7 +55,7 @@
 
 </head>
 
-<body class="portal-user">
+<body class="portal-user<?php echo in_array($currentPage, ['01_edit_formulir.php', '01_lihat_formulir.php'], true) ? ' portal-formulir-detail' : ''; ?>">
 <div id="wrapper">
         <nav class="navbar navbar-default navbar-cls-top portal-topbar" role="navigation">
             <div class="navbar-header">

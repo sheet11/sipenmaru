@@ -9,7 +9,7 @@
   <!-- CSS -->
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css">
-  <link rel="stylesheet" href="wizard.css">
+  <link rel="stylesheet" href="wizard.css?v=20261201-school-api-dropdown">
 </head>
 
 <?php
@@ -146,17 +146,28 @@ if ($status == "Buka") {
               <!-- step 1: Program Studi -->
               <fieldset>
                 <div class="form-group">
-                  <label>Nama Sekolah</label>
-                  <input type="text" name="nama_sekolah" placeholder="Masukan nama Sekolah" class="form-control required" autocomplete="off">
-                  <span class="help-block">Contoh: SMAN 1 Bengkulu, SMK Farmasi Harapan Bangsa, dll.</span>
+                  <label for="asal_sekolah">Jenis Sekolah</label>
+                  <select id="asal_sekolah" name="asal_sekolah" class="form-control required">
+                    <option value="">-- Pilih Jenis Sekolah --</option>
+                    <option value="sma">SMA/MA</option>
+                    <option value="smk">SMK</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="nama_sekolah">Nama Sekolah</label>
+                  <div class="school-search-wrap">
+                    <input type="text" id="nama_sekolah" name="nama_sekolah" placeholder="Pilih jenis sekolah, lalu ketik minimal 3 huruf" class="form-control required" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="school-suggestions">
+                    <div id="school-suggestions" class="school-suggestions" role="listbox" hidden></div>
+                  </div>
+                  <span id="school-search-status" class="help-block" role="status">Pilih jenis sekolah, lalu ketik minimal 3 karakter. Jika tidak ada di hasil, pilih “Lainnya” di daftar.</span>
                 </div>
                 <div class="form-group">
                   <label>Akreditasi Sekolah</label>
                   <select name="akreditasi" class="form-control required">
                     <option value="">-- Pilih Akreditasi Sekolah --</option>
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
+                    <option value="A">Unggul</option>
+                    <option value="B">Baik Sekali</option>
+                    <option value="C">Baik</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -177,14 +188,6 @@ if ($status == "Buka") {
                     <option value="Dalam Kota Bengkulu">Dalam Kota Bengkulu</option>
                     <option value="Luar Kota Bengkulu">Luar Kota Bengkulu</option>
                     <option value="Luar Provinsi Bengkulu">Luar Provinsi Bengkulu</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Jenis Sekolah</label>
-                  <select id="asal_sekolah" name="asal_sekolah" class="form-control required">
-                    <option value="">-- Pilih Asal Sekolah --</option>
-                    <option value="sma">SMA/MA</option>
-                    <option value="smk">SMK</option>
                   </select>
                 </div>
                 <div class="form-group" id="sma-jenis-group" style="display:none;">
@@ -449,16 +452,19 @@ if ($status == "Buka") {
               <fieldset>
                 <h4>Info Kontak</h4>
                 <div class="form-group">
-                  <label>Email</label>
-                  <input type="text" name="email" placeholder="Input Email Aktif anda" class="form-control">
+                  <label for="email">Email</label>
+                  <input type="email" id="email" name="email" placeholder="nama@email.com" class="form-control" autocomplete="email" inputmode="email" maxlength="254" required>
+                  <span class="help-block">Masukkan alamat email dengan format yang benar.</span>
                 </div>
                 <div class="form-group">
-                  <label>Nomor HP Aktif(WA)</label>
-                  <input type="text" name="no_hp" placeholder="Input Nomor HP anda" class="form-control">
+                  <label for="no_hp">Nomor HP Aktif (WA)</label>
+                  <input type="tel" id="no_hp" name="no_hp" placeholder="Contoh: 081234567890" class="form-control" autocomplete="tel" inputmode="numeric" pattern="[0-9]{10,15}" minlength="10" maxlength="15" data-digits-only required>
+                  <span class="help-block">Masukkan 10–15 digit angka tanpa spasi atau tanda baca.</span>
                 </div>
                 <div class="form-group">
-                  <label>Nomor HP Orang Tua/Wali yang bisa dihubungi</label>
-                  <input type="text" name="no_hp_ortu" placeholder="Input Nomor HP Orang Tua anda" class="form-control">
+                  <label for="no_hp_ortu">Nomor HP Orang Tua/Wali yang bisa dihubungi</label>
+                  <input type="tel" id="no_hp_ortu" name="no_hp_ortu" placeholder="Contoh: 081234567890" class="form-control" inputmode="numeric" pattern="[0-9]{10,15}" minlength="10" maxlength="15" data-digits-only required>
+                  <span class="help-block">Masukkan 10–15 digit angka tanpa spasi atau tanda baca.</span>
                 </div>
                 <div class="f1-buttons">
                   <button type="button" class="btn btn-warning btn-previous"><i class="fa fa-arrow-left"></i> Sebelumnya</button>
@@ -539,11 +545,212 @@ if ($status == "Buka") {
     // ========================================
     // PROGRAM STUDI SELECTION LOGIC
     // ========================================
+    if (document.querySelector('.f1')) {
     const asalSekolahSelect = document.getElementById('asal_sekolah');
     const smkJenisGroup = document.getElementById('smk-jenis-group');
     const smaJenisGroup = document.getElementById('sma-jenis-group');
     const smkJenisSelect = document.getElementById('smk_jenis');
     const programStudiSelect = document.getElementById('program_studi');
+    const schoolNameInput = document.getElementById('nama_sekolah');
+    const schoolSuggestions = document.getElementById('school-suggestions');
+    const schoolSearchStatus = document.getElementById('school-search-status');
+    const accreditationSelect = document.querySelector('select[name="akreditasi"]');
+    let schoolSearchTimer;
+    let schoolSearchRequest = 0;
+    let selectingApiSchool = false;
+    let manualSchoolEntry = false;
+
+    document.querySelectorAll('[data-digits-only]').forEach(function(input) {
+      input.addEventListener('input', function() {
+        const cursor = this.selectionStart;
+        const digitsOnly = this.value.replace(/\D/g, '').slice(0, 15);
+        if (this.value !== digitsOnly) {
+          this.value = digitsOnly;
+          const nextCursor = Math.min(cursor === null ? digitsOnly.length : cursor, digitsOnly.length);
+          this.setSelectionRange(nextCursor, nextCursor);
+        }
+      });
+    });
+
+    function closeSchoolSuggestions() {
+      schoolSuggestions.hidden = true;
+      schoolNameInput.setAttribute('aria-expanded', 'false');
+    }
+
+    function renderSchoolSuggestions(schools) {
+      schoolSuggestions.innerHTML = '';
+
+      schools.forEach(function(school, index) {
+        const option = document.createElement('button');
+        const name = document.createElement('span');
+        const details = document.createElement('small');
+        const address = school.alamat || {};
+        const typeLabel = school.bentukPendidikan || '';
+
+        option.type = 'button';
+        option.className = 'school-suggestion-option';
+        option.setAttribute('role', 'option');
+        option.id = 'school-option-' + index;
+        name.className = 'school-suggestion-name';
+        name.textContent = school.nama || 'Nama sekolah tidak tersedia';
+        details.className = 'school-suggestion-details';
+        details.textContent = [
+          typeLabel,
+          school.npsn ? 'NPSN ' + school.npsn : '',
+          address.nama_kabupaten || address.nama_provinsi || ''
+        ].filter(Boolean).join(' · ');
+        option.appendChild(name);
+        option.appendChild(details);
+        option.addEventListener('click', function() {
+          manualSchoolEntry = false;
+          schoolNameInput.value = school.nama || '';
+          schoolNameInput.placeholder = 'Pilih jenis sekolah, lalu ketik minimal 3 huruf';
+          selectingApiSchool = true;
+          asalSekolahSelect.value = typeLabel.toUpperCase() === 'SMK' ? 'smk' : 'sma';
+          asalSekolahSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          selectingApiSchool = false;
+
+          const apiAccreditation = (school.akreditasi || '').toUpperCase();
+          accreditationSelect.value = '';
+          if (['A', 'B', 'C'].indexOf(apiAccreditation) !== -1) {
+            accreditationSelect.value = apiAccreditation;
+            accreditationSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+
+          schoolSearchStatus.textContent = 'Sekolah dipilih' + (school.npsn ? ' · NPSN ' + school.npsn : '') + '. Pastikan datanya sudah benar.';
+          closeSchoolSuggestions();
+          schoolNameInput.focus();
+        });
+        schoolSuggestions.appendChild(option);
+      });
+
+      const manualOption = document.createElement('button');
+      const manualName = document.createElement('span');
+      const manualDetails = document.createElement('small');
+      manualOption.type = 'button';
+      manualOption.className = 'school-suggestion-option school-manual-option';
+      manualOption.setAttribute('role', 'option');
+      manualName.className = 'school-suggestion-name';
+      manualName.textContent = 'Lainnya — nama sekolah tidak ada di daftar';
+      manualDetails.className = 'school-suggestion-details';
+      manualDetails.textContent = 'Pilih untuk mengetik nama sekolah secara manual.';
+      manualOption.appendChild(manualName);
+      manualOption.appendChild(manualDetails);
+      manualOption.addEventListener('click', function() {
+        manualSchoolEntry = true;
+        schoolNameInput.placeholder = 'Ketik nama SMA/SMK Anda';
+        schoolSearchStatus.textContent = 'Mode Lainnya dipilih. Lengkapi nama sekolah secara manual.';
+        closeSchoolSuggestions();
+        schoolNameInput.focus();
+        schoolNameInput.setSelectionRange(schoolNameInput.value.length, schoolNameInput.value.length);
+      });
+      schoolSuggestions.appendChild(manualOption);
+
+      schoolSuggestions.hidden = false;
+      schoolNameInput.setAttribute('aria-expanded', 'true');
+      schoolSearchStatus.textContent = schools.length
+        ? 'Pilih sekolah yang sesuai atau pilih “Lainnya” jika tidak ada di daftar.'
+        : 'Sekolah tidak ditemukan. Pilih “Lainnya” untuk mengisi nama secara manual.';
+    }
+
+    function searchSchools(query, type) {
+      const types = type === 'sma' ? ['SMA', 'MA'] : ['SMK'];
+      const requestId = ++schoolSearchRequest;
+      const requests = types.map(function(schoolType) {
+        const params = new URLSearchParams({
+          nama: query,
+          bentuk_pendidikan: schoolType
+        });
+        return fetch('proxy_sekolah.php?' + params.toString())
+          .then(function(response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+          })
+          .then(function(result) { return result.data || []; });
+      });
+
+      Promise.all(requests).then(function(resultSets) {
+        if (requestId !== schoolSearchRequest) return;
+        const uniqueSchools = [];
+        const seen = {};
+        resultSets.reduce(function(all, items) { return all.concat(items); }, []).forEach(function(school) {
+          const schoolType = (school.bentukPendidikan || '').toUpperCase();
+          const schoolName = (school.nama || '').trim();
+          const isSmkName = /^(?:SMK|SMKN|SMKS)(?=[\s\d]|$)/i.test(schoolName);
+          const isSmaName = /^(?:SMA|SMAN|SMAS|MA|MAN|MAS)(?=[\s\d]|$)/i.test(schoolName);
+          const matchesSelectedType = type === 'smk'
+            ? schoolType === 'SMK' && !isSmaName
+            : ['SMA', 'MA'].indexOf(schoolType) !== -1 && !isSmkName;
+
+          if (!matchesSelectedType) return;
+          const key = school.npsn || school.nama;
+          if (!key || seen[key]) return;
+          seen[key] = true;
+          uniqueSchools.push(school);
+        });
+        renderSchoolSuggestions(uniqueSchools);
+      }).catch(function(error) {
+        if (requestId !== schoolSearchRequest) return;
+        console.error('Gagal memuat data sekolah:', error);
+        renderSchoolSuggestions([]);
+        schoolSearchStatus.textContent = 'Data API tidak tersedia. Pilih “Lainnya” untuk mengisi nama secara manual.';
+      });
+    }
+
+    schoolNameInput.addEventListener('input', function() {
+      const query = this.value.trim();
+      window.clearTimeout(schoolSearchTimer);
+      schoolSearchRequest++;
+      closeSchoolSuggestions();
+
+      if (manualSchoolEntry) {
+        if (!query) {
+          manualSchoolEntry = false;
+          schoolNameInput.placeholder = 'Pilih jenis sekolah, lalu ketik minimal 3 huruf';
+          schoolSearchStatus.textContent = asalSekolahSelect.value
+            ? 'Ketik minimal 3 karakter untuk mencari sekolah dari API.'
+            : 'Pilih jenis sekolah, lalu ketik minimal 3 karakter.';
+          return;
+        }
+        schoolSearchStatus.textContent = 'Mode isi manual aktif. Masukkan nama sekolah sesuai data Anda.';
+        return;
+      }
+
+      if (query.length < 3) {
+        schoolSearchStatus.textContent = query.length
+          ? 'Ketik minimal 3 karakter untuk mencari sekolah.'
+          : 'Pilih jenis sekolah, lalu ketik minimal 3 karakter.';
+        return;
+      }
+      if (!asalSekolahSelect.value) {
+        schoolSearchStatus.textContent = 'Pilih jenis sekolah terlebih dahulu untuk mencari.';
+        return;
+      }
+
+      schoolSearchStatus.textContent = 'Memuat pilihan sekolah...';
+      schoolSearchTimer = window.setTimeout(function() {
+        searchSchools(query, asalSekolahSelect.value);
+      }, 350);
+    });
+
+    schoolNameInput.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') closeSchoolSuggestions();
+    });
+
+    document.addEventListener('click', function(event) {
+      if (!event.target.closest('.school-search-wrap')) closeSchoolSuggestions();
+    });
+
+    asalSekolahSelect.addEventListener('change', function() {
+      if (selectingApiSchool) return;
+      if (!manualSchoolEntry) schoolNameInput.value = '';
+      schoolSearchStatus.textContent = manualSchoolEntry
+        ? 'Mode isi manual aktif. Masukkan nama sekolah sesuai data Anda.'
+        : (this.value
+          ? 'Ketik minimal 3 karakter untuk mencari sekolah sesuai jenis yang dipilih.'
+          : 'Pilih jenis sekolah terlebih dahulu untuk mencari.');
+      closeSchoolSuggestions();
+    });
 
     // Daftar program studi berdasarkan jenis sekolah / jurusan SMK
     const programStudiList = {
@@ -1046,6 +1253,7 @@ if ($status == "Buka") {
     asalSelect.addEventListener('change', () => {
       setDaerahAsal('');
     });
+    }
   </script>
     </body>
 

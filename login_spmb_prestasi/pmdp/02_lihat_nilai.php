@@ -13,7 +13,7 @@
             
         <table style="width:100%;">
 			<tr>
-				<td><a href="02_input_nilai.php" class="btn btn-danger">Input Nilai +</a> | <a href="02_cetak_nilai.php" class="btn btn-primary">Cetak Nilai </a> </td>
+				<td><a href="02_input_nilai.php" class="btn btn-success">Input Nilai +</a> <a href="02_cetak_nilai.php" class="btn grade-action-secondary">Cetak Nilai</a></td>
 			</tr>
 
 			<tr>
@@ -21,36 +21,31 @@
 			</tr>
 		</table> 
 
-            <table class="table table-bordered table-striped">
-                <thead>			
-		  			<tr class="info">
-						<th width="5%">No.</th><th>Semester</th><th width="25%">Aksi</th>
-					</tr>
-				</thead>
-				<?php 
-						$query=mysqli_query($kon,"select * from tb_nilai where username='$_SESSION[username]' order by semester asc");
-					
-						$i =  +1;		
-					while($a=mysqli_fetch_array($query))
-					{
-						echo"
-						<tr>
-							<td>$i</td>
-							<td>$a[semester]</td>
-							<td>";
-
-									echo "
-											<a href='02_edit_nilai.php?id_nilai=$a[id_nilai]' class='btn btn-danger'><b>Edit</b></a> 
-											<a href='02_delete_nilai.php?id_nilai=$a[id_nilai]' onclick='return confirm(\"Anda yakin akan menghapus $a[semester] ?\")' class='btn btn-primary'>Delete</a>";
-						echo"	</td>
-							</tr>";
-
-
-						$i++;
-					}
+            <div class="grade-semester-grid">
+				<?php
+				$query = mysqli_query($kon, "select * from tb_nilai where username='$_SESSION[username]' order by semester asc");
+				$hasGrades = false;
+				while ($a = mysqli_fetch_array($query)) {
+					$hasGrades = true;
+					$semester = htmlspecialchars($a['semester'], ENT_QUOTES, 'UTF-8');
+					$idNilai = (int) $a['id_nilai'];
+					echo "
+					<div class='grade-semester-card'>
+						<div class='grade-semester-card-heading'>
+							<span class='grade-semester-caption'>Data Nilai</span>
+							<span class='grade-semester-number'>Semester $semester</span>
+						</div>
+						<div class='grade-semester-card-actions'>
+							<a href='02_edit_nilai.php?id_nilai=$idNilai' class='btn btn-success'><b>Edit</b></a>
+							<a href='02_delete_nilai.php?id_nilai=$idNilai' onclick='return confirm(\"Anda yakin akan menghapus semester $semester ?\")' class='btn grade-action-secondary'>Delete</a>
+						</div>
+					</div>";
+				}
+				if (!$hasGrades) {
+					echo "<div class='grade-semester-empty'>Belum ada data nilai. Klik <strong>Input Nilai +</strong> untuk menambahkan data.</div>";
+				}
 				?>
-
-			</table>
+			</div>
 </div>
 
 

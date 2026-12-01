@@ -69,12 +69,18 @@ $(document).ready(function() {
 		return value == null || $.trim(String(value)) === '';
 	}
 
+	function isFieldInvalid(element) {
+		if (isEmptyField(element)) return true;
+		if (element.disabled || isConditionallyHidden($(element))) return false;
+		return typeof element.checkValidity === 'function' && !element.checkValidity();
+	}
+
 	function validateForm(markErrors) {
 		var invalidFields = [];
 
 		$form.find('input, select, textarea').each(function() {
 			var $field = $(this);
-			if (isEmptyField(this)) {
+			if (isFieldInvalid(this)) {
 				if (markErrors) $field.addClass('input-error');
 				invalidFields.push(this);
 			} else if (markErrors) {
@@ -90,7 +96,7 @@ $(document).ready(function() {
 		var incompleteSteps = {};
 
 		$form.find('input, select, textarea').each(function() {
-			$(this).toggleClass('input-pending', showPendingFields && isEmptyField(this));
+			$(this).toggleClass('input-pending', showPendingFields && isFieldInvalid(this));
 		});
 
 		$.each(incompleteFields, function(_, field) {
@@ -140,7 +146,7 @@ $(document).ready(function() {
 	});
 
 	$form.on('input change', 'input, select, textarea', function() {
-		if (!isEmptyField(this)) $(this).removeClass('input-error');
+		if (!isFieldInvalid(this)) $(this).removeClass('input-error');
 		updateCompletionState();
 	});
 

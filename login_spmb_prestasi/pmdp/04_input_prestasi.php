@@ -58,7 +58,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     <select class="form-control" id="prestasi" name="prestasi" onchange="ubahForm()" required>
                         <option value="">-- Pilih --</option>
                         <option value="Prestasi Non Akademik">Prestasi Non Akademik</option>
-                        <option value="Prestasi Akademik">Prestasi Akademik</option>
                         <option value="Prestasi Akademik (Juara Kelas)">Juara Kelas</option>
                         <option value="Paskibraka">Paskibraka</option>
                         <option value="Tahfiz">Tahfiz</option>
@@ -177,9 +176,9 @@ function ubahForm() {
             <label>Juz <span class="text-danger">*</span></label>
             <select class="form-control" name="ket" id="ketJuz" required>
                 <option value="">-- Pilih Jumlah Juz --</option>
-                <option value="1-3 Juz">1-3 Juz</option>
-                <option value="5 Juz">5 Juz</option>
-                <option value=">5 Juz">&gt;5 Juz</option>
+                <option value="3 juz">1-3 juz</option>
+                <option value="5juz">5 juz</option>
+                <option value=">5 juz">&gt;5 juz</option>
             </select>
         `;
         namaContainer.style.display = "none";

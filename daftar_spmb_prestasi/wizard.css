@@ -193,6 +193,45 @@ body {
 	box-shadow: 0 0 0 3px rgba(220, 53, 69, .1);
 }
 
+/* API-backed SMA/SMK school picker */
+.school-search-wrap { position: relative; }
+.school-suggestions {
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	right: 0;
+	z-index: 1050;
+	max-height: 280px;
+	overflow-y: auto;
+	border: 1px solid #dce5e9;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 10px 26px rgba(23, 43, 77, .14);
+}
+.school-suggestions[hidden] { display: none !important; }
+.school-suggestion-option {
+	display: block;
+	width: 100%;
+	padding: 10px 13px;
+	border: 0;
+	border-bottom: 1px solid #edf1f4;
+	background: #fff;
+	color: #172b4d;
+	text-align: left;
+}
+.school-suggestion-option:last-child { border-bottom: 0; }
+.school-suggestion-option:hover,
+.school-suggestion-option:focus { outline: 0; background: #f0f7f4; }
+.school-manual-option {
+	border-top: 1px solid #e7e2d5;
+	background: #fbfaf6;
+}
+.school-manual-option:hover,
+.school-manual-option:focus { background: #f5f1e6; }
+.school-suggestion-name { display: block; font-weight: 600; line-height: 1.4; }
+.school-suggestion-details { display: block; margin-top: 3px; color: #6d7c8e; font-size: 12px; }
+.school-search-status { margin-top: 6px; color: #68788c; }
+
 /* Keep step icons centered and prevent the circles/shadows from being clipped. */
 .f1-steps {
 	display: flex;
