@@ -150,6 +150,7 @@ include "session.php";
                   <li><a href="09_pekerjaan_orangtua_ibu.php"><i class="fa fa-circle-o"></i>Pekerjaan Ibu</a></li>
 
                   <li><a href="09_daftar_nilai_pmdp.php"><i class="fa fa-circle-o"></i>Daftar Nilai PMDP</a></li>
+                  <li><a href="09_daftar_nilai_pmdp_prestasi_2027.php"><i class="fa fa-circle-o"></i>Daftar Nilai PMDP Prestasi 2027</a></li>
                 </ul>
               </li>
               <li class="treeview">
@@ -173,6 +174,7 @@ include "session.php";
                   <li><a href="09_pekerjaan_orangtua_ibu.php"><i class="fa fa-circle-o"></i>Pekerjaan Ibu</a></li>
 
                   <li><a href="09_daftar_nilai_pmdp.php"><i class="fa fa-circle-o"></i>Daftar Nilai PMDP</a></li>
+                  <li><a href="09_daftar_nilai_pmdp_prestasi_2027.php"><i class="fa fa-circle-o"></i>Daftar Nilai PMDP Prestasi 2027</a></li>
                 </ul>
               </li>
             </ul>

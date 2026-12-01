@@ -54,6 +54,108 @@
             ''
         );
     }
+
+    function hitungNilaiBobotPrestasi($kon, $username)
+    {
+        $tingkatPrestasi = array(
+            1 => 100,
+            2 => 80,
+            3 => 60,
+            4 => 40,
+            5 => 20,
+            6 => 10,
+            7 => 0
+        );
+        $skorJuaraKelas = array(
+            'Juara Umum' => 40,
+            'Juara 1' => 30,
+            'Juara 2' => 20,
+            'Juara 3' => 10
+        );
+        $skorBahasaTahfiz = array(
+            'Inggris' => 0,
+            'Jerman' => 0,
+            'Jepang' => 0,
+            'Tahfiz' => 0
+        );
+        $nilaiAkademik = 0;
+        $nilaiNonAkademik = 0;
+
+        $query = mysqli_query(
+            $kon,
+            "SELECT jenis_prestasi, tingkat, ket, bahasa, juz FROM tb_prestasi WHERE username='$username'"
+        );
+
+        while ($prestasi = mysqli_fetch_assoc($query)) {
+            $jenis = $prestasi['jenis_prestasi'];
+
+            if ($jenis === 'Prestasi Akademik' || $jenis === 'Prestasi Non Akademik') {
+                $tingkat = (int) $prestasi['tingkat'];
+                $skor = isset($tingkatPrestasi[$tingkat]) ? $tingkatPrestasi[$tingkat] : 0;
+
+                if ($jenis === 'Prestasi Akademik') {
+                    $nilaiAkademik = max($nilaiAkademik, $skor);
+                } else {
+                    $nilaiNonAkademik = max($nilaiNonAkademik, $skor);
+                }
+            } elseif ($jenis === 'Prestasi Akademik (Juara Kelas)') {
+                $skor = isset($skorJuaraKelas[$prestasi['ket']]) ? $skorJuaraKelas[$prestasi['ket']] : 0;
+                $nilaiAkademik = max($nilaiAkademik, $skor);
+            } elseif ($jenis === 'Kemampuan Berbahasa Asing') {
+                $bahasa = $prestasi['bahasa'];
+                $level = strtoupper(trim($prestasi['ket']));
+                $skor = 0;
+
+                if ($bahasa === 'Inggris') {
+                    $toefl = (int) $level;
+                    if ($toefl >= 400 && $toefl <= 450) {
+                        $skor = 20;
+                    } elseif ($toefl >= 451 && $toefl <= 500) {
+                        $skor = 30;
+                    } elseif ($toefl > 500) {
+                        $skor = 50;
+                    }
+                } elseif ($bahasa === 'Jerman') {
+                    if ($level === 'A1' || $level === 'A2') {
+                        $skor = 20;
+                    } elseif ($level === 'B1' || $level === 'B2') {
+                        $skor = 30;
+                    } elseif ($level === 'C1' || $level === 'C2') {
+                        $skor = 50;
+                    }
+                } elseif ($bahasa === 'Jepang') {
+                    if ($level === 'N5' || $level === 'N4') {
+                        $skor = 20;
+                    } elseif ($level === 'N3' || $level === 'N2') {
+                        $skor = 30;
+                    } elseif ($level === 'N1') {
+                        $skor = 50;
+                    }
+                }
+
+                if (isset($skorBahasaTahfiz[$bahasa])) {
+                    $skorBahasaTahfiz[$bahasa] = max($skorBahasaTahfiz[$bahasa], $skor);
+                }
+            } elseif ($jenis === 'Tahfiz') {
+                $juz = trim($prestasi['juz']);
+                if ($juz === '1-3 Juz') {
+                    $skorBahasaTahfiz['Tahfiz'] = max($skorBahasaTahfiz['Tahfiz'], 20);
+                } elseif ($juz === '5 Juz') {
+                    $skorBahasaTahfiz['Tahfiz'] = max($skorBahasaTahfiz['Tahfiz'], 30);
+                } elseif ($juz === '>5 Juz') {
+                    $skorBahasaTahfiz['Tahfiz'] = max($skorBahasaTahfiz['Tahfiz'], 50);
+                }
+            }
+        }
+
+        $totalBahasaTahfiz = min(100, array_sum($skorBahasaTahfiz));
+
+        return array(
+            'akademik' => $nilaiAkademik * 10 / 100,
+            'non_akademik' => $nilaiNonAkademik * 25 / 100,
+            'bahasa_tahfiz' => $totalBahasaTahfiz * 10 / 100
+        );
+    }
 ?>
 
 <aside class="right-side">
@@ -156,12 +258,14 @@
                         <th>V</th>
                         <th>Jumlah</th>
                         <th>Rerata</th>
-                        <th bgcolor="orange">Bobot Rapor 20%</th>
-                        <th bgcolor="orange">Bobot Matematika 15%</th>
+                        <th bgcolor="orange">Bobot Rapor 15%</th>
+                        <th bgcolor="orange">Bobot Matematika 10%</th>
                         <th bgcolor="orange">Bobot B.Indonesia 10%</th>
-                        <th bgcolor="orange">Bobot B.Inggris 15%</th>
+                        <th bgcolor="orange">Bobot B.Inggris 10%</th>
                         <th bgcolor="orange">Bobot Akreditasi 10%</th>
-                        <th bgcolor="orange">Bobot Prestasi 20%</th>
+                        <th bgcolor="orange">Bobot Prestasi Akademik 10%</th>
+                        <th bgcolor="orange">Bobot Prestasi Non Akademik 25%</th>
+                        <th bgcolor="orange">Bobot Bahasa Asing &amp; Tahfiz 10%</th>
                         <th bgcolor="green">Total Nilai</th>
                     </tr>
                     <?php 
@@ -187,8 +291,8 @@
                     $jumlah = $totalrata1 + $totalrata2 + $totalrata3 + $totalrata4 + $totalrata5;
                     $rerata = $jumlah/5;
 
-                    //bobot nilai rata2 : 20%
-                    $reratabobot=20/100 *$rerata;
+                    //bobot nilai rata2 : 15%
+                    $reratabobot=15/100 *$rerata;
 
 
             echo"
@@ -205,9 +309,9 @@
                     <td>$jumlah</td>
                     <td>$rerata</td>
                     <td>$reratabobot</td>";
-                                        $ratamatika=($satu['peng_matematika']+$dua['peng_matematika']+$tiga['peng_matematika']+$empat['peng_matematika']+$lima['peng_matematika'])/5*15/100;
+                                        $ratamatika=($satu['peng_matematika']+$dua['peng_matematika']+$tiga['peng_matematika']+$empat['peng_matematika']+$lima['peng_matematika'])/5*10/100;
                     $rataindo=($satu['peng_bahasa_indonesia']+$dua['peng_bahasa_indonesia']+$tiga['peng_bahasa_indonesia']+$empat['peng_bahasa_indonesia']+$lima['peng_bahasa_indonesia'])/5*10/100;
-                    $rataing=($satu['peng_bahasa_inggris']+$dua['peng_bahasa_inggris']+$tiga['peng_bahasa_inggris']+$empat['peng_bahasa_inggris']+$lima['peng_bahasa_inggris'])/5*15/100;
+                    $rataing=($satu['peng_bahasa_inggris']+$dua['peng_bahasa_inggris']+$tiga['peng_bahasa_inggris']+$empat['peng_bahasa_inggris']+$lima['peng_bahasa_inggris'])/5*10/100;
 
 
                     //akreditasi bobot 10%
@@ -226,46 +330,19 @@
                     }
 
                     //prestasi
-                    $pr=mysqli_fetch_array(mysqli_query($kon,"select * from tb_prestasi where username='$a[username]'"));
-                    if($pr['tingkat']==1)
-                    {
-                        $nprestasi=100*20/100;
-                    }
-                    elseif($pr['tingkat']==2)
-                    {
-                        $nprestasi=80*20/100;
-                    }
-                    elseif($pr['tingkat']==3)
-                    {
-                        $nprestasi=60*20/100;
-                    }
-                    elseif($pr['tingkat']==4)
-                    {
-                        $nprestasi=40*20/100;
-                    }
-                    elseif($pr['tingkat']==5)
-                    {
-                        $nprestasi=20*20/100;
-                    }
-                    elseif($pr['tingkat']==6)
-                    {
-                        $nprestasi=10*20/100;
-                    }
-                    else
-                    {
-                        $nprestasi=0;
-                    }
-
-                    
-
-
-                    $totalnilai=$reratabobot+$ratamatika+$rataindo+$rataing+$nakr+$nprestasi;
+                    $nilaiPrestasi = hitungNilaiBobotPrestasi($kon, $a['username']);
+                    $nprestasiAkademik = $nilaiPrestasi['akademik'];
+                    $nprestasiNonAkademik = $nilaiPrestasi['non_akademik'];
+                    $nbahasaTahfiz = $nilaiPrestasi['bahasa_tahfiz'];
+                    $totalnilai=$reratabobot+$ratamatika+$rataindo+$rataing+$nakr+$nprestasiAkademik+$nprestasiNonAkademik+$nbahasaTahfiz;
 
             echo "<td>$ratamatika</td>";
             echo "<td>$rataindo</td>";
             echo "<td>$rataing</td>";
             echo "<td>$nakr</td>";
-            echo "<td>$nprestasi</td>";
+            echo "<td>$nprestasiAkademik</td>";
+            echo "<td>$nprestasiNonAkademik</td>";
+            echo "<td>$nbahasaTahfiz</td>";
             echo "<td>$totalnilai</td>";
                 
             echo "</tr>";
@@ -290,7 +367,7 @@
                     $totalrata5 = hitungRataSemester($lima);
                     $jumlah = $totalrata1 + $totalrata2 + $totalrata3 + $totalrata4 + $totalrata5;
                     $rerata = $jumlah/5;
-                    $reratabobot=20/100 *$rerata;
+                    $reratabobot=15/100 *$rerata;
             echo"
                 <tr>
                     <td>$i</td>
@@ -305,9 +382,9 @@
                     <td>$jumlah</td>
                     <td>$rerata</td>
                     <td>$reratabobot</td>";
-                    $ratamatika=($satu['peng_matematika']+$dua['peng_matematika']+$tiga['peng_matematika']+$empat['peng_matematika']+$lima['peng_matematika'])/5*15/100;
+                    $ratamatika=($satu['peng_matematika']+$dua['peng_matematika']+$tiga['peng_matematika']+$empat['peng_matematika']+$lima['peng_matematika'])/5*10/100;
                     $rataindo=($satu['peng_bahasa_indonesia']+$dua['peng_bahasa_indonesia']+$tiga['peng_bahasa_indonesia']+$empat['peng_bahasa_indonesia']+$lima['peng_bahasa_indonesia'])/5*10/100;
-                    $rataing=($satu['peng_bahasa_inggris']+$dua['peng_bahasa_inggris']+$tiga['peng_bahasa_inggris']+$empat['peng_bahasa_inggris']+$lima['peng_bahasa_inggris'])/5*15/100;
+                    $rataing=($satu['peng_bahasa_inggris']+$dua['peng_bahasa_inggris']+$tiga['peng_bahasa_inggris']+$empat['peng_bahasa_inggris']+$lima['peng_bahasa_inggris'])/5*10/100;
 
 
                     //akreditasi bobot 10%
@@ -326,46 +403,19 @@
                     }
 
                     //prestasi
-                    $pr=mysqli_fetch_array(mysqli_query($kon,"select * from tb_prestasi where username='$a[username]'"));
-                    if($pr['tingkat']==1)
-                    {
-                        $nprestasi=100*20/100;
-                    }
-                    elseif($pr['tingkat']==2)
-                    {
-                        $nprestasi=80*20/100;
-                    }
-                    elseif($pr['tingkat']==3)
-                    {
-                        $nprestasi=60*20/100;
-                    }
-                    elseif($pr['tingkat']==4)
-                    {
-                        $nprestasi=40*20/100;
-                    }
-                    elseif($pr['tingkat']==5)
-                    {
-                        $nprestasi=20*20/100;
-                    }
-                    elseif($pr['tingkat']==6)
-                    {
-                        $nprestasi=10*20/100;
-                    }
-                    else
-                    {
-                        $nprestasi=0;
-                    }
-
-                    
-
-
-                    $totalnilai=$reratabobot+$ratamatika+$rataindo+$rataing+$nakr+$nprestasi;
+                    $nilaiPrestasi = hitungNilaiBobotPrestasi($kon, $a['username']);
+                    $nprestasiAkademik = $nilaiPrestasi['akademik'];
+                    $nprestasiNonAkademik = $nilaiPrestasi['non_akademik'];
+                    $nbahasaTahfiz = $nilaiPrestasi['bahasa_tahfiz'];
+                    $totalnilai=$reratabobot+$ratamatika+$rataindo+$rataing+$nakr+$nprestasiAkademik+$nprestasiNonAkademik+$nbahasaTahfiz;
 
             echo "<td>$ratamatika</td>";
             echo "<td>$rataindo</td>";
             echo "<td>$rataing</td>";
             echo "<td>$nakr</td>";
-            echo "<td>$nprestasi</td>";
+            echo "<td>$nprestasiAkademik</td>";
+            echo "<td>$nprestasiNonAkademik</td>";
+            echo "<td>$nbahasaTahfiz</td>";
             echo "<td>$totalnilai</td>";
 
                 echo "</tr>";
@@ -395,7 +445,7 @@
                     $totalrata5 = hitungRataSemester($lima);
                     $jumlah = $totalrata1 + $totalrata2 + $totalrata3 + $totalrata4 + $totalrata5;
                     $rerata = $jumlah/5;
-                    $reratabobot=20/100 *$rerata;
+                    $reratabobot=15/100 *$rerata;
             echo"
                 <tr>
                     <td>$i</td>
@@ -411,9 +461,9 @@
                     <td>$rerata</td>
                     <td>$reratabobot</td>";
 
-                    $ratamatika=($satu['peng_matematika']+$dua['peng_matematika']+$tiga['peng_matematika']+$empat['peng_matematika']+$lima['peng_matematika'])/5*15/100;
+                    $ratamatika=($satu['peng_matematika']+$dua['peng_matematika']+$tiga['peng_matematika']+$empat['peng_matematika']+$lima['peng_matematika'])/5*10/100;
                     $rataindo=($satu['peng_bahasa_indonesia']+$dua['peng_bahasa_indonesia']+$tiga['peng_bahasa_indonesia']+$empat['peng_bahasa_indonesia']+$lima['peng_bahasa_indonesia'])/5*10/100;
-                    $rataing=($satu['peng_bahasa_inggris']+$dua['peng_bahasa_inggris']+$tiga['peng_bahasa_inggris']+$empat['peng_bahasa_inggris']+$lima['peng_bahasa_inggris'])/5*15/100;
+                    $rataing=($satu['peng_bahasa_inggris']+$dua['peng_bahasa_inggris']+$tiga['peng_bahasa_inggris']+$empat['peng_bahasa_inggris']+$lima['peng_bahasa_inggris'])/5*10/100;
 
 
                     //akreditasi bobot 10%
@@ -432,46 +482,19 @@
                     }
 
                     //prestasi
-                    $pr=mysqli_fetch_array(mysqli_query($kon,"select * from tb_prestasi where username='$a[username]'"));
-                    if($pr['tingkat']==1)
-                    {
-                        $nprestasi=100*20/100;
-                    }
-                    elseif($pr['tingkat']==2)
-                    {
-                        $nprestasi=80*20/100;
-                    }
-                    elseif($pr['tingkat']==3)
-                    {
-                        $nprestasi=60*20/100;
-                    }
-                    elseif($pr['tingkat']==4)
-                    {
-                        $nprestasi=40*20/100;
-                    }
-                    elseif($pr['tingkat']==5)
-                    {
-                        $nprestasi=20*20/100;
-                    }
-                    elseif($pr['tingkat']==6)
-                    {
-                        $nprestasi=10*20/100;
-                    }
-                    else
-                    {
-                        $nprestasi=0;
-                    }
-
-                    
-
-
-                    $totalnilai=$reratabobot+$ratamatika+$rataindo+$rataing+$nakr+$nprestasi;
+                    $nilaiPrestasi = hitungNilaiBobotPrestasi($kon, $a['username']);
+                    $nprestasiAkademik = $nilaiPrestasi['akademik'];
+                    $nprestasiNonAkademik = $nilaiPrestasi['non_akademik'];
+                    $nbahasaTahfiz = $nilaiPrestasi['bahasa_tahfiz'];
+                    $totalnilai=$reratabobot+$ratamatika+$rataindo+$rataing+$nakr+$nprestasiAkademik+$nprestasiNonAkademik+$nbahasaTahfiz;
 
             echo "<td>$ratamatika</td>";
             echo "<td>$rataindo</td>";
             echo "<td>$rataing</td>";
             echo "<td>$nakr</td>";
-            echo "<td>$nprestasi</td>";
+            echo "<td>$nprestasiAkademik</td>";
+            echo "<td>$nprestasiNonAkademik</td>";
+            echo "<td>$nbahasaTahfiz</td>";
             echo "<td>$totalnilai</td>";
 
 
