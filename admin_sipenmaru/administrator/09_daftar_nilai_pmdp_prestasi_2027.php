@@ -538,8 +538,8 @@ if ($prodiResult === false) {
             <div class="box-header with-border">
                 <h3 class="box-title">Daftar nilai calon mahasiswa</h3>
                 <div class="box-tools pull-right">
-                    <a class="btn btn-success btn-sm" href="09_cetak_excel_calon_mahasiswa_pmdp.php" target="_blank">
-                        <i class="fa fa-file-excel-o"></i> Cetak Excel (format lama)
+                    <a class="btn btn-success btn-sm" href="09_cetak_excel_prestasi_2027.php" target="_blank">
+                        <i class="fa fa-file-excel-o"></i> Cetak Excel 2027
                     </a>
                 </div>
             </div>
