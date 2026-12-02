@@ -13,11 +13,23 @@ mysqli_query($kon, "CREATE TABLE IF NOT EXISTS tb_kuota_prestasi_2027 (
     kuota INT UNSIGNED NOT NULL DEFAULT 0,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+mysqli_query($kon, "CREATE TABLE IF NOT EXISTS tb_ranking_prestasi_2027 (
+    id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+    terkunci TINYINT(1) NOT NULL DEFAULT 0,
+    snapshot LONGTEXT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+mysqli_query($kon, "INSERT IGNORE INTO tb_ranking_prestasi_2027 (id, terkunci) VALUES (1, 0)");
 
 if (isset($_GET['action']) && $_GET['action'] === 'kuota') {
     header('Content-Type: application/json; charset=utf-8');
     $method = $_SERVER['REQUEST_METHOD'];
     if ($method === 'POST') {
+        $statusKunci = mysqli_fetch_assoc(mysqli_query($kon, "SELECT terkunci FROM tb_ranking_prestasi_2027 WHERE id=1"));
+        if (!empty($statusKunci['terkunci'])) {
+            echo json_encode(array('success' => false, 'message' => 'Ranking sedang dikunci.'));
+            exit;
+        }
         $prodi = trim((string) ($_POST['prodi'] ?? ''));
         $kuota = max(0, (int) ($_POST['kuota'] ?? 0));
         if ($prodi === '') {
@@ -38,6 +50,39 @@ if (isset($_GET['action']) && $_GET['action'] === 'kuota') {
         $kuota[$baris['pilihan_prodi']] = (int) $baris['kuota'];
     }
     echo json_encode($kuota);
+    exit;
+}
+
+if (isset($_GET['action']) && $_GET['action'] === 'lock') {
+    header('Content-Type: application/json; charset=utf-8');
+    $status = mysqli_fetch_assoc(mysqli_query($kon, "SELECT terkunci, snapshot, updated_at FROM tb_ranking_prestasi_2027 WHERE id=1"));
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        echo json_encode(array(
+            'locked' => !empty($status['terkunci']),
+            'snapshot' => !empty($status['snapshot']) ? json_decode($status['snapshot'], true) : array(),
+            'updated_at' => $status['updated_at'] ?? null
+        ));
+        exit;
+    }
+    $mode = $_POST['mode'] ?? '';
+    if ($mode === 'lock') {
+        $snapshot = $_POST['snapshot'] ?? '';
+        json_decode($snapshot, true);
+        if ($snapshot === '' || json_last_error() !== JSON_ERROR_NONE) {
+            echo json_encode(array('success' => false, 'message' => 'Snapshot ranking tidak valid.'));
+            exit;
+        }
+        $snapshotSql = mysqli_real_escape_string($kon, $snapshot);
+        $ok = mysqli_query($kon, "INSERT INTO tb_ranking_prestasi_2027 (id, terkunci, snapshot)
+            VALUES (1, 1, '$snapshotSql')
+            ON DUPLICATE KEY UPDATE terkunci=1, snapshot=VALUES(snapshot)");
+        echo json_encode(array('success' => (bool) $ok, 'message' => $ok ? 'Ranking berhasil dikunci.' : 'Ranking gagal dikunci.'));
+    } elseif ($mode === 'unlock') {
+        $ok = mysqli_query($kon, "UPDATE tb_ranking_prestasi_2027 SET terkunci=0 WHERE id=1");
+        echo json_encode(array('success' => (bool) $ok, 'message' => $ok ? 'Ranking berhasil dibuka.' : 'Ranking gagal dibuka.'));
+    } else {
+        echo json_encode(array('success' => false, 'message' => 'Perintah tidak dikenal.'));
+    }
     exit;
 }
 
@@ -71,6 +116,13 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
                 <button id="muat-ranking" class="btn btn-success">
                     <i class="fa fa-refresh"></i> Muat Ranking
                 </button>
+                <button id="kunci-ranking" class="btn btn-warning">
+                    <i class="fa fa-lock"></i> Kunci Ranking
+                </button>
+                <button id="buka-ranking" class="btn btn-default" style="display:none;">
+                    <i class="fa fa-unlock"></i> Buka Kunci
+                </button>
+                <span id="status-kunci" class="label label-default" style="margin-left:8px;">Belum dikunci</span>
                 <div class="form-group" style="margin-top:15px; max-width:420px;">
                     <label for="filter-prodi-ranking">Filter Program Studi</label>
                     <select id="filter-prodi-ranking" class="form-control">
@@ -96,6 +148,7 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
 (function () {
     var $ = jQuery;
     var quota = {};
+    var locked = false;
     var table = $('#ranking-table').DataTable({
         data: [],
         pageLength: 25,
@@ -141,15 +194,26 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
         $('#kuota-form').html(html);
     }
 
-    function loadQuota() {
+function loadQuota() {
         $.getJSON('09_ranking_pmdp_prestasi_2027.php?action=kuota', function (data) {
             quota = data || {};
             tampilkanKuota();
+        }).fail(function () {
+            pesan('Kuota gagal dimuat. Periksa koneksi database.', 'danger');
         });
     }
 
     function loadRanking() {
         pesan('Memuat ranking...', 'info');
+        if (locked) {
+            $.getJSON('09_ranking_pmdp_prestasi_2027.php?action=lock', function (response) {
+                table.clear().rows.add(response.snapshot || []).draw();
+                pesan('Menampilkan snapshot ranking yang sudah dikunci.', 'warning');
+            }).fail(function () {
+                pesan('Status kunci ranking gagal dibaca.', 'danger');
+            });
+            return;
+        }
         $.getJSON('09_daftar_nilai_pmdp_prestasi_2027.php?ajax=datatable&ranking=1&start=0&length=5000&order[0][column]=27&order[0][dir]=desc',
             function (response) {
                 var grouped = {};
@@ -192,8 +256,29 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
             $('<option>', { value: prodi, text: prodi })
         );
     });
+    function updateLockUi() {
+        $('#status-kunci').text(locked ? 'Ranking terkunci' : 'Belum dikunci')
+            .toggleClass('label-danger', locked).toggleClass('label-default', !locked);
+        $('#kunci-ranking').toggle(!locked);
+        $('#buka-ranking').toggle(locked);
+        $('#simpan-kuota').prop('disabled', locked);
+    }
+    function loadLockStatus() {
+        $.getJSON('09_ranking_pmdp_prestasi_2027.php?action=lock', function (response) {
+            locked = !!response.locked;
+            updateLockUi();
+            loadRanking();
+        }).fail(function () {
+            locked = false;
+            updateLockUi();
+            pesan('Status kunci belum tersedia. Ranking tetap dapat dimuat.', 'warning');
+            loadRanking();
+        });
+    }
     loadQuota();
+    loadLockStatus();
     $('#simpan-kuota').on('click', function () {
+        if (locked) return;
         var requests = [];
         $('.input-kuota').each(function () {
             requests.push($.post('09_ranking_pmdp_prestasi_2027.php?action=kuota', {
@@ -203,6 +288,43 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
         $.when.apply($, requests).done(function () { loadQuota(); loadRanking(); });
     });
     $('#muat-ranking').on('click', loadRanking);
+    $('#kunci-ranking').on('click', function () {
+        var jumlahData = table.rows().data().toArray().length;
+        if (!jumlahData) {
+            pesan('Muat ranking terlebih dahulu.', 'warning');
+            return;
+        }
+        if (!confirm('Kunci hasil ranking saat ini?')) return;
+        $.post('09_ranking_pmdp_prestasi_2027.php?action=lock', {
+            mode: 'lock',
+            snapshot: JSON.stringify(table.rows().data().toArray())
+        }, function (response) {
+            if (response.success) {
+                locked = true;
+                updateLockUi();
+                pesan(response.message, 'success');
+            } else {
+                pesan(response.message, 'danger');
+            }
+        }, 'json').fail(function (xhr) {
+            pesan('Kunci ranking gagal diproses. HTTP ' + xhr.status + '.', 'danger');
+        });
+    });
+    $('#buka-ranking').on('click', function () {
+        if (!confirm('Buka kunci ranking? Hasil dapat berubah setelah kuota disimpan ulang.')) return;
+        $.post('09_ranking_pmdp_prestasi_2027.php?action=lock', { mode: 'unlock' }, function (response) {
+            if (response.success) {
+                locked = false;
+                updateLockUi();
+                pesan(response.message, 'success');
+                loadRanking();
+            } else {
+                pesan(response.message, 'danger');
+            }
+        }, 'json').fail(function (xhr) {
+            pesan('Buka kunci gagal diproses. HTTP ' + xhr.status + '.', 'danger');
+        });
+    });
     $('#filter-prodi-ranking').on('change', function () {
         table.column(3).search(this.value).draw();
     });
