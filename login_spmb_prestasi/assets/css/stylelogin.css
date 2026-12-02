@@ -298,6 +298,11 @@ body {
   background: radial-gradient(ellipse at 15% 5%, #e4f2ed 0, transparent 42%), #f3f7f6;
   font: 14px/1.5 "Open Sans", "Segoe UI", Arial, sans-serif;
 }
+.prestasi-login-page,
+.prestasi-login-page *,
+.prestasi-login-page *::before,
+.prestasi-login-page *::after { box-sizing: border-box; }
+.prestasi-login-page { min-height: 100svh; }
 .prestasi-login-page .login {
   width: min(100%, 420px);
   height: auto;
@@ -371,6 +376,26 @@ body {
 }
 .prestasi-login-page .form input[type=text]:focus,
 .prestasi-login-page .form input[type=password]:focus { border-color: #65a38f; box-shadow: 0 0 0 3px rgba(23,107,87,.1); }
+.prestasi-login-page .form input[type=password] { padding-right: 56px; }
+.prestasi-login-page .password-toggle {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 3;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0 8px 8px 0;
+  color: #748497;
+  background: transparent;
+  cursor: pointer;
+}
+.prestasi-login-page .password-toggle:hover,
+.prestasi-login-page .password-toggle:focus-visible { color: var(--login-brand); background: #f3f7f6; outline: none; }
+.prestasi-login-page .password-toggle .fa { font-size: 16px; }
 .prestasi-login-page .form input::placeholder { color: #8b98a7; }
 .prestasi-login-page .form .submit { margin: 18px 0 0; }
 .prestasi-login-page .form input[type=submit] {
@@ -392,6 +417,8 @@ body {
 .prestasi-login-page .copyright p,
 .prestasi-login-page .copyright a { margin: 2px 0; color: #758395; font-size: 12px; }
 @media (max-width: 480px) {
-  .prestasi-login-page { justify-content: flex-start; padding: 9vh 14px 24px; }
-  .prestasi-login-page .login { padding: 25px 22px 18px; }
+  .prestasi-login-page { justify-content: center; gap: 16px; padding: 24px 14px; }
+  .prestasi-login-page .login { width: 100%; margin: 0; padding: 25px 22px 20px; }
+  .prestasi-login-page .login-intro { margin: 18px 0; }
+  .prestasi-login-page .copyright { margin: 0; }
 }

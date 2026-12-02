@@ -10,10 +10,11 @@ unset($_SESSION['login_error']);
 
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login Jalur Prestasi | Poltekkes Kemenkes Bengkulu</title>
   <link href="assets/css/font-awesome.css" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/reset.css">
-  <link rel="stylesheet" href="assets/css/stylelogin.css?v=20261201">
+  <link rel="stylesheet" href="assets/css/stylelogin.css?v=20261202-password-toggle">
   <script src="js/prefixfree.min.js"></script>
 
 </head>
@@ -43,6 +44,9 @@ unset($_SESSION['login_error']);
         <p class="field">
           <input type="password" name="password" placeholder="Password / Pin" required />
           <i class="fa fa-lock"></i>
+          <button type="button" class="password-toggle" aria-label="Tampilkan password" aria-pressed="false">
+            <span class="fa fa-eye" aria-hidden="true"></span>
+          </button>
         </p>
         <p class="submit"><input type="submit" name="sent" value="Login"></p>
       </form>
@@ -57,6 +61,23 @@ unset($_SESSION['login_error']);
   }
   ?>
 
+  <script>
+    (function () {
+      var toggle = document.querySelector('.password-toggle');
+      var password = document.querySelector('.form input[name="password"]');
+      if (!toggle || !password) return;
+
+      var icon = toggle.querySelector('.fa');
+      toggle.addEventListener('click', function () {
+        var showPassword = password.type === 'password';
+        password.type = showPassword ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
+        toggle.setAttribute('aria-label', showPassword ? 'Sembunyikan password' : 'Tampilkan password');
+        icon.classList.toggle('fa-eye', !showPassword);
+        icon.classList.toggle('fa-eye-slash', showPassword);
+      });
+    })();
+  </script>
 
 </body>
 
