@@ -237,7 +237,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
 
     $calonResult = queryDataTable(
         $kon,
-        "SELECT username, nama_lengkap, pilihan_prodi, akreditasi"
+            "SELECT username, nama_lengkap, pilihan_prodi, akreditasi, nama_sekolah, no_hp"
             . " FROM tb_formulir3 WHERE $where"
             . ($sortNilaiAkhir ? '' : " ORDER BY $sortColumn $sortDirection LIMIT $start, $length"),
         $draw
@@ -312,11 +312,15 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
         $username = $barisCalon['username'];
         $nilaiSemester = array();
         $rataSemester = array();
+        $semesterKosong = array();
 
         for ($semester = 1; $semester <= 5; $semester++) {
             $nilai = isset($nilaiPerUser[$username][$semester]) ? $nilaiPerUser[$username][$semester] : array();
             $nilaiSemester[] = $nilai;
             $rataSemester[] = hitungRataSemester($nilai);
+            if ($rataSemester[$semester - 1] <= 0) {
+                $semesterKosong[] = 'Smt ' . $semester;
+            }
         }
 
         $jumlahRataSemester = array_sum($rataSemester);
@@ -361,6 +365,32 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
             + $nilaiAkreditasi + $skorPrestasi['akademik'] + $skorPrestasi['non_akademik']
             + $skorPrestasi['bahasa_tahfiz'];
 
+        $validasi = array();
+        if (trim((string) $barisCalon['nama_lengkap']) === '') {
+            $validasi[] = 'Nama belum diisi';
+        }
+        if (trim((string) $barisCalon['pilihan_prodi']) === '') {
+            $validasi[] = 'Prodi belum dipilih';
+        }
+        if (trim((string) $barisCalon['nama_sekolah']) === '') {
+            $validasi[] = 'Nama sekolah belum diisi';
+        }
+        if (trim((string) $barisCalon['no_hp']) === '') {
+            $validasi[] = 'No. HP belum diisi';
+        }
+        if (trim((string) $barisCalon['akreditasi']) === '') {
+            $validasi[] = 'Akreditasi belum diisi';
+        }
+        if (!empty($semesterKosong)) {
+            $validasi[] = 'Nilai kosong: ' . implode(', ', $semesterKosong);
+        }
+        if (count(array_filter($nilaiMatematika, 'is_numeric')) === 0 ||
+            count(array_filter($nilaiIndonesia, 'is_numeric')) === 0 ||
+            count(array_filter($nilaiInggris, 'is_numeric')) === 0) {
+            $validasi[] = 'Nilai mata pelajaran utama belum lengkap';
+        }
+        $dataLengkap = empty($validasi);
+
         $data[] = array(
             'nomor' => $start + $index + 1,
             'username' => htmlspecialchars((string) $barisCalon['username'], ENT_QUOTES, 'UTF-8'),
@@ -389,7 +419,10 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
             'skor_bahasa_tahfiz' => $skorPrestasi['bahasa_tahfiz'],
             'bobot_bahasa_tahfiz' => $bobotBahasaTahfiz,
             'bobot_akhir' => $bobotAkhir,
-            'skor_akhir' => $skorAkhir
+            'skor_akhir' => $skorAkhir,
+            'data_lengkap' => $dataLengkap,
+            'validasi_status' => $dataLengkap ? 'LENGKAP' : 'PERLU DILENGKAPI',
+            'validasi_detail' => $dataLengkap ? 'Data lengkap' : implode('; ', $validasi)
         );
     }
 

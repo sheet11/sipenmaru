@@ -97,6 +97,7 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
     .status-lulus { color: #257a25; font-weight: bold; }
     .status-cadangan { color: #a66a00; font-weight: bold; }
     .status-tidak { color: #a22; font-weight: bold; }
+    .status-validasi { color: #a66a00; font-weight: bold; }
     .kuota-row { margin-bottom: 8px; }
 </style>
 <aside class="right-side">
@@ -131,10 +132,20 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
                 </div>
                 <hr>
                 <div id="ranking-pesan"></div>
+                <div id="ringkasan-ranking" class="row" style="margin-bottom:15px;"></div>
+                <div class="table-responsive">
+                    <table id="ringkasan-prodi" class="table table-bordered table-condensed">
+                        <thead><tr>
+                            <th>Program Studi</th><th>Peserta</th><th>Lengkap</th>
+                            <th>Belum Lengkap</th><th>Lulus</th><th>Cadangan</th>
+                        </tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
                 <table id="ranking-table" class="table table-bordered table-striped table-hover" style="width:100%">
                     <thead><tr>
                         <th>Ranking</th><th>ID</th><th>Nama</th><th>Program Studi</th>
-                        <th>Skor Akhir</th><th>Bobot Akhir</th><th>Kuota</th><th>Status</th>
+                        <th>Skor Akhir</th><th>Bobot Akhir</th><th>Kuota</th><th>Validasi Data</th><th>Status</th>
                     </tr></thead>
                     <tbody></tbody>
                 </table>
@@ -156,13 +167,19 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
         columns: [
             { data: 'ranking' }, { data: 'username' }, { data: 'nama_lengkap' },
             { data: 'pilihan_prodi' }, { data: 'skor_akhir' }, { data: 'bobot_akhir' },
-            { data: 'kuota' }, { data: 'status' }
+            { data: 'kuota' }, { data: 'validasi_status' }, { data: 'status' }
         ],
         columnDefs: [{
             targets: [4, 5],
             render: function (data) { return Number(data || 0).toFixed(2); }
         }, {
             targets: 7,
+            createdCell: function (td, cellData, rowData) {
+                $(td).attr('title', rowData.validasi_detail || '');
+                if (cellData !== 'LENGKAP') $(td).addClass('status-validasi');
+            }
+        }, {
+            targets: 8,
             createdCell: function (td, cellData) {
                 $(td).addClass(cellData === 'LULUS' ? 'status-lulus' :
                     (cellData === 'CADANGAN' ? 'status-cadangan' : 'status-tidak'));
@@ -179,6 +196,57 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
 
     function pesan(text, type) {
         $('#ranking-pesan').html('<div class="alert alert-' + type + '">' + text + '</div>');
+    }
+
+    function updateSummary(rows) {
+        var summary = {
+            total: rows.length, lengkap: 0, belum: 0, lulus: 0, cadangan: 0, prodi: {}
+        };
+        rows.forEach(function (row) {
+            var namaProdi = row.pilihan_prodi || 'Belum memilih prodi';
+            if (!summary.prodi[namaProdi]) {
+                summary.prodi[namaProdi] = {
+                    peserta: 0, lengkap: 0, belum: 0, lulus: 0, cadangan: 0
+                };
+            }
+            var item = summary.prodi[namaProdi];
+            item.peserta++;
+            if (row.data_lengkap) {
+                summary.lengkap++;
+                item.lengkap++;
+            } else {
+                summary.belum++;
+                item.belum++;
+            }
+            if (row.status === 'LULUS') {
+                summary.lulus++;
+                item.lulus++;
+            } else if (row.status === 'CADANGAN') {
+                summary.cadangan++;
+                item.cadangan++;
+            }
+        });
+        var cards = [
+            ['Total Peserta', summary.total, 'primary'],
+            ['Data Lengkap', summary.lengkap, 'success'],
+            ['Perlu Dilengkapi', summary.belum, 'warning'],
+            ['Lulus', summary.lulus, 'success'],
+            ['Cadangan', summary.cadangan, 'info']
+        ];
+        $('#ringkasan-ranking').html(cards.map(function (card) {
+            return '<div class="col-md-2 col-sm-4 col-xs-6"><div class="small-box bg-' +
+                card[2] + '"><div class="inner"><h3>' + card[1] +
+                '</h3><p>' + card[0] + '</p></div></div></div>';
+        }).join(''));
+        var rowsHtml = '';
+        Object.keys(summary.prodi).sort().forEach(function (prodi) {
+            var item = summary.prodi[prodi];
+            rowsHtml += '<tr><td>' + $('<div>').text(prodi).html() + '</td><td>' +
+                item.peserta + '</td><td>' + item.lengkap + '</td><td>' +
+                item.belum + '</td><td>' + item.lulus + '</td><td>' +
+                item.cadangan + '</td></tr>';
+        });
+        $('#ringkasan-prodi tbody').html(rowsHtml);
     }
 
     function tampilkanKuota() {
@@ -207,7 +275,9 @@ function loadQuota() {
         pesan('Memuat ranking...', 'info');
         if (locked) {
             $.getJSON('09_ranking_pmdp_prestasi_2027.php?action=lock', function (response) {
-                table.clear().rows.add(response.snapshot || []).draw();
+                var rows = response.snapshot || [];
+                updateSummary(rows);
+                table.clear().rows.add(rows).draw();
                 pesan('Menampilkan snapshot ranking yang sudah dikunci.', 'warning');
             }).fail(function () {
                 pesan('Status kunci ranking gagal dibaca.', 'danger');
@@ -222,20 +292,33 @@ function loadQuota() {
                 });
                 var rows = [];
                 Object.keys(grouped).sort().forEach(function (prodi) {
-                    grouped[prodi].sort(function (a, b) {
+                    var validRows = grouped[prodi].filter(function (item) {
+                        return item.data_lengkap;
+                    });
+                    var invalidRows = grouped[prodi].filter(function (item) {
+                        return !item.data_lengkap;
+                    });
+                    validRows.sort(function (a, b) {
                         return Number(b.skor_akhir) - Number(a.skor_akhir) ||
                             Number(b.bobot_akhir) - Number(a.bobot_akhir) ||
                             String(a.username).localeCompare(String(b.username));
                     });
                     var batas = Number(quota[prodi] || 0);
-                    grouped[prodi].forEach(function (item, index) {
+                    validRows.forEach(function (item, index) {
                         item.ranking = index + 1;
                         item.kuota = batas;
                         item.status = batas > 0 && index < batas ? 'LULUS' :
                             (batas > 0 && index < batas + 3 ? 'CADANGAN' : 'TIDAK LULUS');
                         rows.push(item);
                     });
+                    invalidRows.forEach(function (item) {
+                        item.ranking = '-';
+                        item.kuota = batas;
+                        item.status = 'DATA TIDAK LENGKAP';
+                        rows.push(item);
+                    });
                 });
+                updateSummary(rows);
                 table.clear().rows.add(rows).draw();
                 pesan('Ranking berhasil dimuat. Periksa kuota sebelum menetapkan hasil resmi.', 'success');
             }).fail(function () { pesan('Ranking gagal dimuat.', 'danger'); });
