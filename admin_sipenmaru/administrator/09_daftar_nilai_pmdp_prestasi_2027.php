@@ -192,7 +192,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
     if ($length < 1) {
         $length = 10;
     }
-    $length = min($length, 100);
+    $length = min($length, isset($_GET['ranking']) ? 5000 : 100);
 
     $where = "status = 'Sudah Membayar'";
     $prodi = isset($_GET['prodi']) ? trim((string) $_GET['prodi']) : '';
