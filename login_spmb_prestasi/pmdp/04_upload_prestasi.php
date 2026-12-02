@@ -26,6 +26,18 @@ function portalPrestasiEditPayload($row) {
     ];
     return htmlspecialchars(json_encode($payload, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG), ENT_QUOTES, 'UTF-8');
 }
+
+function portalPrestasiProof($filename) {
+    $safeFilename = basename((string) $filename);
+    if ($safeFilename === '') {
+        return '<span class="prestasi-proof-missing">Bukti tidak tersedia</span>';
+    }
+
+    $url = 'prestasi/' . rawurlencode($safeFilename);
+    $escapedUrl = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+    $escapedName = htmlspecialchars($safeFilename, ENT_QUOTES, 'UTF-8');
+    return '<a class="prestasi-proof-link" href="' . $escapedUrl . '" target="_blank" rel="noopener" aria-label="Buka bukti prestasi ' . $escapedName . '"><img src="' . $escapedUrl . '" alt="Bukti prestasi ' . $escapedName . '" loading="lazy"></a>';
+}
 ?>
 
 <!-- TAMBAHKAN SWEETALERT2 CDN -->
@@ -120,7 +132,7 @@ if (mysqli_num_rows($qt) > 0) {
     <td><?= htmlspecialchars($r['nama']); ?></td>
     <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td>
     <td><?= $r['tgl']; ?></td>
-    <td class="prestasi-proof-cell"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></td>
+    <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
     <td><?= htmlspecialchars($r['ket']); ?></td>
     <td>
       <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
@@ -169,7 +181,7 @@ if (mysqli_num_rows($qt) > 0) {
     <td><?= htmlspecialchars($r['nama'] ?? 'Juara Kelas / Sekolah'); ?></td>
     <td><?= $tingkatText[$r['tingkat']] ?? 'Sekolah'; ?></td>
     <td><?= $r['tgl']; ?></td>
-    <td class="prestasi-proof-cell"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></td>
+    <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
     <td><?= htmlspecialchars($r['ket']); ?></td>
     <td>
       <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
@@ -213,7 +225,7 @@ if (mysqli_num_rows($qt)>0) {
   <td><?= $no++; ?></td>
   <!-- <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td> -->
   <td><?= $r['tgl']; ?></td>
-  <td class="prestasi-proof-cell"><a href="prestasi/<?= $r['bukti_n']; ?>" target="_blank"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></a></td>
+  <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
   <td><?= htmlspecialchars($r['juz']); ?></td>
   <td>
     <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
@@ -252,7 +264,7 @@ if (mysqli_num_rows($qt)>0) {
   <td><?= $no++; ?></td>
   <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td>
   <td><?= $r['tgl']; ?></td>
-  <td class="prestasi-proof-cell"><a href="prestasi/<?= $r['bukti_n']; ?>" target="_blank"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></a></td>
+  <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
   <td>
     <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
       <i class="fa fa-pencil"></i> Edit
@@ -292,7 +304,7 @@ if (mysqli_num_rows($qt)>0) {
   <td><?= htmlspecialchars($r['bahasa']); ?></td>
   <td><?= htmlspecialchars($r['ket']); ?></td>
   <td><?= $r['tgl']; ?></td>
-  <td class="prestasi-proof-cell"><a href="prestasi/<?= $r['bukti_n']; ?>" target="_blank"><img src="prestasi/<?= $r['bukti_n']; ?>" width="130"></a></td>
+  <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
   <td>
     <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
       <i class="fa fa-pencil"></i> Edit

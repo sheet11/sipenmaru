@@ -1,65 +1,95 @@
-<?php 
-	error_reporting(0);
-	include "session.php"; 
-?>
 <?php
-		$date = date("Y-m-d");
-		require_once("../config/koneksi.php");
-			// Untuk foto
-		$nama_file = $_FILES['gambar']['name'];
-		$ukuran_file = $_FILES['gambar']['size'];
-		$tipe_file = $_FILES['gambar']['type'];
-		$tmp_file = $_FILES['gambar']['tmp_name'];
-		$nama = $_SESSION['username'];
-		
-		// Folder tempat menyimpan gambarnya
-		$path = "surat/$nama-".$nama_file;
-	
-	if(empty($nama_file))
-	{
-		$qr = mysqli_query($kon,"update tb_formulir3 set tanggal_login = '$date'									
-												  	where id_formulir= '$_POST[id_formulir]'");
-		if($qr)
-		{
-			echo "<script>alert('Data berhasil diperbarui, dengan tanpa merubah gambar Formulir.');window.location='07_upload_akreditasi.php'</script>";
-		}
-		else
-		{
-			echo "<script>alert('Mohon maaf, data gagal diperbarui.');window.location='07_upload_akreditasi.php'</script>";
-		}
-	}
-	else
-	{
-		if($tipe_file == "image/jpeg" || $tipe_file == "image/png" || $tipe_file == "image/jpg" || $tipe_file == "application/pdf")
-		{
-			if($ukuran_file <= 500000)
-			{
-				if(move_uploaded_file($tmp_file, $path))
-				{
-					$qr = mysqli_query($kon,"update tb_formulir3 set 	sertifikat_akreditasi = '$nama-$nama_file'		
-												  	where id_formulir= '$_POST[id_formulir]'");
-					if($qr)
-					{
-						echo "<script>alert('Data berhasil diperbarui.');window.location='07_upload_akreditasi.php'</script>";
-					}
-					else
-					{
-						echo "<script>alert('Mohon maaf, data gagal diperbarui.');window.location='07_upload_akreditasi.php'</script>";
-					}
-				}
-				else
-				{
-					echo "<script>alert('Mohon maaf, Gambar gagal diupload.');window.location='07_upload_akreditasi.php'</script>";
-				}
-			}
-			else
-			{
-				echo "<script>alert('Mohon maaf, Gambar tidak boleh melebihi 500 kb.');window.location='07_upload_akreditasi.php'</script>";
-			}
-		}
-		else
-		{
-			echo "<script>alert('Mohon maaf, type gambar yang diperbolehkan .jpg , .jpeg , .png');window.location='07_upload_akreditasi.php'</script>";
-		}
-	}
-?>	
+error_reporting(0);
+include "session.php";
+require_once "../config/koneksi.php";
+
+function accreditationUploadFinish($message, $status = 'error')
+{
+    $query = http_build_query([
+        'upload_status' => $status,
+        'upload_message' => $message,
+    ]);
+    header('Location: 07_upload_akreditasi.php?' . $query);
+    exit;
+}
+
+$date = date('Y-m-d');
+$username = (string) ($_SESSION['username'] ?? '');
+$formId = isset($_POST['id_formulir']) ? (int) $_POST['id_formulir'] : 0;
+$file = $_FILES['gambar'] ?? null;
+$filename = isset($file['name']) ? basename((string) $file['name']) : '';
+
+if ($formId < 1 || $username === '') {
+    accreditationUploadFinish('Data pendaftar tidak valid. Silakan coba kembali.');
+}
+
+if ($filename === '' || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+    $statement = mysqli_prepare($kon, 'UPDATE tb_formulir3 SET tanggal_login = ? WHERE id_formulir = ? AND username = ?');
+    if ($statement) {
+        mysqli_stmt_bind_param($statement, 'sis', $date, $formId, $username);
+        $saved = mysqli_stmt_execute($statement);
+        mysqli_stmt_close($statement);
+    } else {
+        $saved = false;
+    }
+
+    accreditationUploadFinish(
+        $saved ? 'Data berhasil diperbarui tanpa mengganti sertifikat.' : 'Data gagal diperbarui. Silakan coba kembali.',
+        $saved ? 'success' : 'error'
+    );
+}
+
+if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+    accreditationUploadFinish('File gagal diterima server. Silakan pilih ulang file dan coba kembali.');
+}
+if (($file['size'] ?? 0) > 500000) {
+    accreditationUploadFinish('Ukuran file tidak boleh melebihi 500 KB.');
+}
+
+$extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+$allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
+$temporaryPath = (string) ($file['tmp_name'] ?? '');
+$mimeType = $temporaryPath !== '' && is_file($temporaryPath) ? mime_content_type($temporaryPath) : false;
+$allowedMimeTypes = [
+    'jpg' => ['image/jpeg'],
+    'jpeg' => ['image/jpeg'],
+    'png' => ['image/png'],
+    'pdf' => ['application/pdf'],
+];
+if (!in_array($extension, $allowedExtensions, true) || !$mimeType || !in_array($mimeType, $allowedMimeTypes[$extension] ?? [], true)) {
+    accreditationUploadFinish('Format file yang diperbolehkan: JPG, JPEG, PNG, atau PDF.');
+}
+
+$uploadDirectory = __DIR__ . '/surat';
+if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
+    accreditationUploadFinish('Folder penyimpanan sertifikat tidak dapat dibuat. Hubungi administrator.');
+}
+if (!is_writable($uploadDirectory)) {
+    accreditationUploadFinish('Folder penyimpanan sertifikat tidak dapat ditulis. Hubungi administrator.');
+}
+
+$safeUsername = preg_replace('/[^a-zA-Z0-9_-]/', '', $username);
+$storedFilename = $safeUsername . '-' . bin2hex(random_bytes(12)) . '.' . $extension;
+$destination = $uploadDirectory . DIRECTORY_SEPARATOR . $storedFilename;
+if (!move_uploaded_file($temporaryPath, $destination)) {
+    accreditationUploadFinish('File gagal diunggah. Periksa izin folder penyimpanan lalu coba kembali.');
+}
+
+$statement = mysqli_prepare($kon, 'UPDATE tb_formulir3 SET sertifikat_akreditasi = ?, tanggal_login = ? WHERE id_formulir = ? AND username = ?');
+if ($statement) {
+    mysqli_stmt_bind_param($statement, 'ssis', $storedFilename, $date, $formId, $username);
+    $saved = mysqli_stmt_execute($statement);
+    mysqli_stmt_close($statement);
+} else {
+    $saved = false;
+}
+
+if (!$saved && is_file($destination)) {
+    unlink($destination);
+}
+
+accreditationUploadFinish(
+    $saved ? 'Sertifikat akreditasi berhasil diperbarui.' : 'Sertifikat akreditasi gagal diperbarui. Silakan coba kembali.',
+    $saved ? 'success' : 'error'
+);
+?>

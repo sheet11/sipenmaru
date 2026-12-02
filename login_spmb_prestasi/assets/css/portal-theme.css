@@ -508,6 +508,21 @@
 }
 .portal-user .grade-selected-file.has-file { color: var(--portal-ink); font-weight: 700; }
 .portal-user .grade-upload-help { display: block; margin-top: 8px; color: var(--portal-muted); font-size: 12px; }
+.portal-user .recommendation-upload-current {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -5px 0 18px;
+    padding: 11px 13px;
+    border: 1px solid #cfe5d9;
+    border-radius: 8px;
+    color: #176044;
+    background: #eff7f2;
+    font-size: 13px;
+}
+.portal-user .recommendation-upload-current .fa { margin-right: 2px; }
+.portal-user .recommendation-upload-current a { color: var(--portal-brand-dark); font-weight: 700; text-decoration: underline; }
 .portal-user .grade-upload-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .portal-user .grade-upload-actions .btn { min-height: 42px; padding: 10px 14px; }
 .portal-user .grade-upload-actions .fa { margin-right: 6px; }
@@ -647,7 +662,9 @@
 .portal-user .prestasi-data-table > tbody > tr:hover { background: #edf6f1; }
 .portal-user .prestasi-data-table .prestasi-proof-cell { padding: 8px; text-align: center; vertical-align: middle; }
 .portal-user .prestasi-data-table img { display: block; width: 108px !important; max-width: 100%; height: 82px; margin: 0 auto; border: 1px solid #dce8e2; border-radius: 7px; background: #f2f6f4; object-fit: contain; }
-.portal-user .prestasi-data-table .prestasi-proof-cell a { display: block; }
+.portal-user .prestasi-data-table .prestasi-proof-link { display: inline-block; border-radius: 7px; cursor: zoom-in; }
+.portal-user .prestasi-data-table .prestasi-proof-link:focus-visible { outline: 3px solid rgba(23,107,87,.35); outline-offset: 3px; }
+.portal-user .prestasi-proof-missing { color: var(--portal-muted); font-size: 12px; }
 .portal-user .prestasi-data-table .btn { min-height: 34px; padding: 7px 10px; white-space: nowrap; }
 .portal-user .prestasi-data-table .prestasi-edit-btn { color: #fff; background: var(--portal-brand); }
 .portal-user .prestasi-data-table .prestasi-edit-btn:hover,
@@ -989,6 +1006,7 @@
     .portal-user .grade-input-actions .btn { width: 100%; min-height: 44px; padding: 9px 8px; font-size: 12px; }
     .portal-user .grade-upload-page { margin: 0 auto; padding: 16px; }
     .portal-user .grade-upload-page-heading { align-items: flex-start; gap: 11px; margin-bottom: 18px; }
+    .portal-user .recommendation-upload-current { align-items: flex-start; gap: 5px; padding: 10px 11px; font-size: 12px; }
     .portal-user .grade-upload-heading-icon { flex-basis: 42px; width: 42px; height: 42px; }
     .portal-user .grade-upload-page-heading h2 { font-size: 18px !important; }
     .portal-user .grade-file-dropzone { min-height: 165px; padding: 18px 12px; }

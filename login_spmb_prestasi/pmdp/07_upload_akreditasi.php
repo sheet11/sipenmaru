@@ -31,6 +31,30 @@ function showPeringatan(linkTujuan) {
     });
 }
 </script>
+<?php if (isset($_GET['upload_status'], $_GET['upload_message']) && in_array($_GET['upload_status'], ['success', 'error'], true)) { ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var status = <?php echo json_encode($_GET['upload_status'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    var message = <?php echo json_encode($_GET['upload_message'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    var success = status === 'success';
+
+    Swal.fire({
+        icon: success ? 'success' : 'error',
+        iconColor: success ? '#176b57' : '#b7424c',
+        title: success ? 'Berhasil' : 'Gagal',
+        text: message,
+        confirmButtonText: 'Mengerti',
+        buttonsStyling: false,
+        customClass: {
+            popup: 'portal-swal-popup',
+            title: 'portal-swal-title',
+            htmlContainer: 'portal-swal-content',
+            confirmButton: success ? 'portal-swal-confirm' : 'portal-swal-danger'
+        }
+    });
+});
+</script>
+<?php } ?>
 
 <div id="page-wrapper">
     <div id="page-inner">
