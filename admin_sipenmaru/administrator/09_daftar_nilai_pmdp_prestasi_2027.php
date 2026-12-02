@@ -1,9 +1,263 @@
-<?php 
-    include"01_nav.php";
-    error_reporting(0);
+<?php
+function hitungRataSemester($nilai)
+{
+    $mataPelajaran = array(
+        'agama',
+        'kewarganegaraan',
+        'bahasa_indonesia',
+        'bahasa_inggris',
+        'matematika',
+        'fisika',
+        'biologi',
+        'kimia',
+        'sejarah',
+        'geografi',
+        'ekonomi',
+        'sosiologi',
+        'senibudaya',
+        'pend_jasmani',
+        'teknologi_informasi',
+        'keterampilan',
+        'mulok'
+    );
+    $totalPeng = 0;
+    $countPeng = 0;
 
-    function hitungRataSemester($nilai)
-    {
+    foreach ($mataPelajaran as $mata) {
+        $kolomNilai = 'peng_' . $mata;
+        $nilaiPeng = isset($nilai[$kolomNilai]) ? $nilai[$kolomNilai] : 0;
+        $totalPeng += $nilaiPeng;
+
+        if (!empty($nilaiPeng)) {
+            $countPeng++;
+        }
+    }
+
+    return $countPeng > 0 ? (float) number_format($totalPeng / $countPeng, 1, '.', '') : 0;
+}
+
+function hitungRataNilai($nilai)
+{
+    $jumlah = 0;
+    $jumlahNilai = 0;
+
+    foreach ($nilai as $angka) {
+        if ($angka !== null && $angka !== '' && is_numeric($angka)) {
+            $jumlah += $angka;
+            $jumlahNilai++;
+        }
+    }
+
+    return $jumlahNilai > 0 ? $jumlah / $jumlahNilai : 0;
+}
+
+function hitungSkorPrestasiExcel($daftarPrestasi)
+{
+    $skorAkademik = array(
+        'Juara Umum' => 40,
+        'Juara 1' => 30,
+        'Juara 2' => 20,
+        'Juara 3' => 10
+    );
+    $skorNonAkademik = array(
+        1 => 35,
+        2 => 20,
+        3 => 17.5,
+        4 => 12.5,
+        5 => 10,
+        7 => 5
+    );
+    $nilaiAkademik = 0;
+    $nilaiNonAkademik = 0;
+    $nilaiBahasaTahfiz = 0;
+
+    foreach ($daftarPrestasi as $prestasi) {
+        $jenis = $prestasi['jenis_prestasi'];
+
+        if ($jenis === 'Prestasi Akademik (Juara Kelas)') {
+            $nilaiAkademik += isset($skorAkademik[$prestasi['ket']]) ? $skorAkademik[$prestasi['ket']] : 0;
+        } elseif ($jenis === 'Prestasi Non Akademik') {
+            $tingkat = (int) $prestasi['tingkat'];
+            $nilaiNonAkademik += isset($skorNonAkademik[$tingkat]) ? $skorNonAkademik[$tingkat] : 0;
+        } elseif ($jenis === 'Kemampuan Berbahasa Asing') {
+            $bahasa = $prestasi['bahasa'];
+            $level = strtoupper(trim((string) $prestasi['ket']));
+
+            if ($bahasa === 'Inggris') {
+                $toefl = (int) $level;
+                if ($toefl > 500) {
+                    $nilaiBahasaTahfiz += 50;
+                } elseif ($toefl >= 451) {
+                    $nilaiBahasaTahfiz += 30;
+                } elseif ($toefl >= 400) {
+                    $nilaiBahasaTahfiz += 20;
+                }
+            } elseif ($bahasa === 'Jerman') {
+                if ($level === 'C1' || $level === 'C2') {
+                    $nilaiBahasaTahfiz += 50;
+                } elseif ($level === 'B1' || $level === 'B2') {
+                    $nilaiBahasaTahfiz += 30;
+                } elseif ($level === 'A1' || $level === 'A2') {
+                    $nilaiBahasaTahfiz += 20;
+                }
+            } elseif ($bahasa === 'Jepang') {
+                if ($level === 'N1') {
+                    $nilaiBahasaTahfiz += 50;
+                } elseif ($level === 'N3' || $level === 'N2') {
+                    $nilaiBahasaTahfiz += 30;
+                } elseif ($level === 'N5' || $level === 'N4') {
+                    $nilaiBahasaTahfiz += 20;
+                }
+            }
+        } elseif ($jenis === 'Tahfiz') {
+            $juz = trim((string) $prestasi['juz']);
+            if ($juz === '>5 Juz') {
+                $nilaiBahasaTahfiz += 50;
+            } elseif ($juz === '5 Juz') {
+                $nilaiBahasaTahfiz += 30;
+            } elseif ($juz === '1-3 Juz') {
+                $nilaiBahasaTahfiz += 20;
+            }
+        }
+    }
+
+    return array(
+        'akademik' => $nilaiAkademik,
+        'non_akademik' => $nilaiNonAkademik,
+        'bahasa_tahfiz' => $nilaiBahasaTahfiz
+    );
+}
+
+function kirimResponsDataTable($payload, $status = 200)
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($payload);
+    exit;
+}
+
+function queryDataTable($kon, $sql, $draw)
+{
+    $hasil = mysqli_query($kon, $sql);
+    if ($hasil === false) {
+        error_log('Gagal menjalankan query penilaian PMDP 2027: ' . mysqli_error($kon));
+        kirimResponsDataTable(array(
+            'draw' => $draw,
+            'recordsTotal' => 0,
+            'recordsFiltered' => 0,
+            'data' => array(),
+            'error' => 'Data penilaian gagal dimuat. Silakan coba kembali.'
+        ), 500);
+    }
+
+    return $hasil;
+}
+
+if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
+    session_start();
+    error_reporting(0);
+    ini_set('display_errors', '0');
+    header('Content-Type: application/json; charset=utf-8');
+
+    $draw = isset($_GET['draw']) ? (int) $_GET['draw'] : 0;
+    $responseKosong = array(
+        'draw' => $draw,
+        'recordsTotal' => 0,
+        'recordsFiltered' => 0,
+        'data' => array()
+    );
+
+    if (!isset($_SESSION['level']) || $_SESSION['level'] !== 'administrator') {
+        $responseKosong['error'] = 'Sesi administrator tidak ditemukan. Silakan masuk kembali.';
+        kirimResponsDataTable($responseKosong, 403);
+    }
+
+    ob_start();
+    require_once '../config/koneksi.php';
+    $outputKoneksi = ob_get_clean();
+    error_reporting(0);
+    ini_set('display_errors', '0');
+    if ($outputKoneksi !== '') {
+        error_log('Output saat membuka koneksi PMDP 2027: ' . trim($outputKoneksi));
+    }
+
+    if (!isset($kon) || !$kon) {
+        error_log('Koneksi basis data PMDP 2027 tidak tersedia.');
+        $responseKosong['error'] = 'Koneksi basis data gagal. Silakan coba kembali.';
+        kirimResponsDataTable($responseKosong, 500);
+    }
+
+    $start = isset($_GET['start']) ? max(0, (int) $_GET['start']) : 0;
+    $length = isset($_GET['length']) ? (int) $_GET['length'] : 10;
+    if ($length < 1) {
+        $length = 10;
+    }
+    $length = min($length, 100);
+
+    $where = "status = 'Sudah Membayar'";
+    $prodi = isset($_GET['prodi']) ? trim((string) $_GET['prodi']) : '';
+    if ($prodi !== '') {
+        $where .= " AND pilihan_prodi = '" . mysqli_real_escape_string($kon, $prodi) . "'";
+    }
+
+    $search = '';
+    if (isset($_GET['search']) && is_array($_GET['search']) && isset($_GET['search']['value'])) {
+        $search = trim(substr((string) $_GET['search']['value'], 0, 100));
+    }
+    if ($search !== '') {
+        $searchEscaped = mysqli_real_escape_string($kon, $search);
+        $where .= " AND (username LIKE '%" . $searchEscaped . "%'"
+            . " OR nama_lengkap LIKE '%" . $searchEscaped . "%'"
+            . " OR pilihan_prodi LIKE '%" . $searchEscaped . "%')";
+    }
+
+    $sortColumns = array(
+        1 => 'username',
+        2 => 'nama_lengkap',
+        3 => 'pilihan_prodi'
+    );
+    $sortIndex = isset($_GET['order'][0]['column']) ? (int) $_GET['order'][0]['column'] : 1;
+    $sortColumn = isset($sortColumns[$sortIndex]) ? $sortColumns[$sortIndex] : 'username';
+    $sortDirection = isset($_GET['order'][0]['dir']) && strtolower($_GET['order'][0]['dir']) === 'desc' ? 'DESC' : 'ASC';
+    $sortNilaiAkhir = in_array($sortIndex, array(26, 27), true);
+
+    $jumlahTotalResult = queryDataTable(
+        $kon,
+        "SELECT COUNT(*) AS jumlah FROM tb_formulir3 WHERE status = 'Sudah Membayar'",
+        $draw
+    );
+    $jumlahTotal = (int) mysqli_fetch_assoc($jumlahTotalResult)['jumlah'];
+
+    $jumlahFilterResult = queryDataTable(
+        $kon,
+        "SELECT COUNT(*) AS jumlah FROM tb_formulir3 WHERE $where",
+        $draw
+    );
+    $jumlahFilter = (int) mysqli_fetch_assoc($jumlahFilterResult)['jumlah'];
+
+    $calonResult = queryDataTable(
+        $kon,
+        "SELECT username, nama_lengkap, pilihan_prodi, akreditasi"
+            . " FROM tb_formulir3 WHERE $where"
+            . ($sortNilaiAkhir ? '' : " ORDER BY $sortColumn $sortDirection LIMIT $start, $length"),
+        $draw
+    );
+    $calon = array();
+    $usernames = array();
+    while ($baris = mysqli_fetch_assoc($calonResult)) {
+        $calon[] = $baris;
+        $usernames[] = $baris['username'];
+    }
+
+    $nilaiPerUser = array();
+    $prestasiPerUser = array();
+    if (!empty($usernames)) {
+        $usernameSql = array();
+        foreach ($usernames as $username) {
+            $usernameSql[] = "'" . mysqli_real_escape_string($kon, $username) . "'";
+        }
+        $daftarUsername = implode(',', $usernameSql);
+
         $mataPelajaran = array(
             'agama',
             'kewarganegaraan',
@@ -23,485 +277,646 @@
             'keterampilan',
             'mulok'
         );
-        $totalPeng = 0;
-        $countPeng = 0;
-
+        $kolomNilai = array();
         foreach ($mataPelajaran as $mata) {
-            $nilaiPeng = $nilai['peng_' . $mata];
-            $totalPeng += $nilaiPeng;
-
-            if (!empty($nilaiPeng)) {
-                $countPeng++;
-            }
+            $kolomNilai[] = 'peng_' . $mata;
         }
 
-        $rataPeng = number_format($totalPeng / $countPeng, 1, '.', '');
-        return $rataPeng;
-    }
-
-    function hitungRataNilai($nilai)
-    {
-        $jumlah = 0;
-        $jumlahNilai = 0;
-
-        foreach ($nilai as $angka) {
-            if ($angka !== null && $angka !== '' && is_numeric($angka)) {
-                $jumlah += $angka;
-                $jumlahNilai++;
-            }
-        }
-
-        return $jumlahNilai > 0 ? $jumlah / $jumlahNilai : 0;
-    }
-
-    function hitungSkorPrestasiExcel($kon, $username)
-    {
-        $skorAkademik = array(
-            'Juara Umum' => 40,
-            'Juara 1' => 30,
-            'Juara 2' => 20,
-            'Juara 3' => 10
-        );
-        $skorNonAkademik = array(
-            1 => 35,
-            2 => 20,
-            3 => 17.5,
-            4 => 12.5,
-            5 => 10,
-            7 => 5
-        );
-        $nilaiAkademik = 0;
-        $nilaiNonAkademik = 0;
-        $nilaiBahasaTahfiz = 0;
-
-        $query = mysqli_query(
+        $nilaiResult = queryDataTable(
             $kon,
-            "SELECT jenis_prestasi, tingkat, ket, bahasa, juz FROM tb_prestasi WHERE username='$username'"
+            'SELECT username, semester, ' . implode(', ', $kolomNilai)
+                . " FROM tb_nilai WHERE username IN ($daftarUsername) AND semester IN (1, 2, 3, 4, 5)",
+            $draw
         );
-
-        while ($prestasi = mysqli_fetch_assoc($query)) {
-            $jenis = $prestasi['jenis_prestasi'];
-
-            if ($jenis === 'Prestasi Akademik (Juara Kelas)') {
-                $nilaiAkademik += isset($skorAkademik[$prestasi['ket']]) ? $skorAkademik[$prestasi['ket']] : 0;
-            } elseif ($jenis === 'Prestasi Non Akademik') {
-                $tingkat = (int) $prestasi['tingkat'];
-                $nilaiNonAkademik += isset($skorNonAkademik[$tingkat]) ? $skorNonAkademik[$tingkat] : 0;
-            } elseif ($jenis === 'Kemampuan Berbahasa Asing') {
-                $bahasa = $prestasi['bahasa'];
-                $level = strtoupper(trim((string) $prestasi['ket']));
-
-                if ($bahasa === 'Inggris') {
-                    $toefl = (int) $level;
-                    if ($toefl > 500) {
-                        $nilaiBahasaTahfiz += 50;
-                    } elseif ($toefl >= 451) {
-                        $nilaiBahasaTahfiz += 30;
-                    } elseif ($toefl >= 400) {
-                        $nilaiBahasaTahfiz += 20;
-                    }
-                } elseif ($bahasa === 'Jerman') {
-                    if ($level === 'C1' || $level === 'C2') {
-                        $nilaiBahasaTahfiz += 50;
-                    } elseif ($level === 'B1' || $level === 'B2') {
-                        $nilaiBahasaTahfiz += 30;
-                    } elseif ($level === 'A1' || $level === 'A2') {
-                        $nilaiBahasaTahfiz += 20;
-                    }
-                } elseif ($bahasa === 'Jepang') {
-                    if ($level === 'N1') {
-                        $nilaiBahasaTahfiz += 50;
-                    } elseif ($level === 'N3' || $level === 'N2') {
-                        $nilaiBahasaTahfiz += 30;
-                    } elseif ($level === 'N5' || $level === 'N4') {
-                        $nilaiBahasaTahfiz += 20;
-                    }
-                }
-            } elseif ($jenis === 'Tahfiz') {
-                $juz = trim((string) $prestasi['juz']);
-                if ($juz === '>5 Juz') {
-                    $nilaiBahasaTahfiz += 50;
-                } elseif ($juz === '5 Juz') {
-                    $nilaiBahasaTahfiz += 30;
-                } elseif ($juz === '1-3 Juz') {
-                    $nilaiBahasaTahfiz += 20;
-                }
+        while ($barisNilai = mysqli_fetch_assoc($nilaiResult)) {
+            $username = $barisNilai['username'];
+            $semester = (int) $barisNilai['semester'];
+            if (!isset($nilaiPerUser[$username][$semester])) {
+                $nilaiPerUser[$username][$semester] = $barisNilai;
             }
         }
 
-        return array(
-            'akademik' => $nilaiAkademik,
-            'non_akademik' => $nilaiNonAkademik,
-            'bahasa_tahfiz' => $nilaiBahasaTahfiz
+        $prestasiResult = queryDataTable(
+            $kon,
+            "SELECT username, jenis_prestasi, tingkat, ket, bahasa, juz"
+                . " FROM tb_prestasi WHERE username IN ($daftarUsername)",
+            $draw
+        );
+        while ($barisPrestasi = mysqli_fetch_assoc($prestasiResult)) {
+            $prestasiPerUser[$barisPrestasi['username']][] = $barisPrestasi;
+        }
+    }
+
+    $data = array();
+    foreach ($calon as $index => $barisCalon) {
+        $username = $barisCalon['username'];
+        $nilaiSemester = array();
+        $rataSemester = array();
+
+        for ($semester = 1; $semester <= 5; $semester++) {
+            $nilai = isset($nilaiPerUser[$username][$semester]) ? $nilaiPerUser[$username][$semester] : array();
+            $nilaiSemester[] = $nilai;
+            $rataSemester[] = hitungRataSemester($nilai);
+        }
+
+        $jumlahRataSemester = array_sum($rataSemester);
+        $rerataRapor = hitungRataNilai($rataSemester);
+        $bobotRapor = 15 / 100 * min(100, $rerataRapor);
+
+        $nilaiMatematika = array();
+        $nilaiIndonesia = array();
+        $nilaiInggris = array();
+        foreach ($nilaiSemester as $nilai) {
+            $nilaiMatematika[] = isset($nilai['peng_matematika']) ? $nilai['peng_matematika'] : null;
+            $nilaiIndonesia[] = isset($nilai['peng_bahasa_indonesia']) ? $nilai['peng_bahasa_indonesia'] : null;
+            $nilaiInggris[] = isset($nilai['peng_bahasa_inggris']) ? $nilai['peng_bahasa_inggris'] : null;
+        }
+        $rerataMatematika = hitungRataNilai($nilaiMatematika);
+        $bobotMatematika = 10 / 100 * min(100, $rerataMatematika);
+        $rerataIndonesia = hitungRataNilai($nilaiIndonesia);
+        $bobotIndonesia = 10 / 100 * min(100, $rerataIndonesia);
+        $rerataInggris = hitungRataNilai($nilaiInggris);
+        $bobotInggris = 10 / 100 * min(100, $rerataInggris);
+
+        if ($barisCalon['akreditasi'] === 'A') {
+            $nilaiAkreditasi = 100;
+        } elseif ($barisCalon['akreditasi'] === 'B') {
+            $nilaiAkreditasi = 50;
+        } elseif ($barisCalon['akreditasi'] === 'C') {
+            $nilaiAkreditasi = 25;
+        } else {
+            $nilaiAkreditasi = 0;
+        }
+        $bobotAkreditasi = 10 / 100 * min(100, $nilaiAkreditasi);
+
+        $prestasi = isset($prestasiPerUser[$username]) ? $prestasiPerUser[$username] : array();
+        $skorPrestasi = hitungSkorPrestasiExcel($prestasi);
+        $bobotPrestasiAkademik = 10 / 100 * min(100, $skorPrestasi['akademik']);
+        $bobotPrestasiNonAkademik = 25 / 100 * min(100, $skorPrestasi['non_akademik']);
+        $bobotBahasaTahfiz = 10 / 100 * min(100, $skorPrestasi['bahasa_tahfiz']);
+
+        $bobotAkhir = $bobotRapor + $bobotMatematika + $bobotIndonesia + $bobotInggris
+            + $bobotAkreditasi + $bobotPrestasiAkademik + $bobotPrestasiNonAkademik + $bobotBahasaTahfiz;
+        $skorAkhir = $rerataRapor + $rerataMatematika + $rerataIndonesia + $rerataInggris
+            + $nilaiAkreditasi + $skorPrestasi['akademik'] + $skorPrestasi['non_akademik']
+            + $skorPrestasi['bahasa_tahfiz'];
+
+        $data[] = array(
+            'nomor' => $start + $index + 1,
+            'username' => htmlspecialchars((string) $barisCalon['username'], ENT_QUOTES, 'UTF-8'),
+            'nama_lengkap' => htmlspecialchars((string) $barisCalon['nama_lengkap'], ENT_QUOTES, 'UTF-8'),
+            'pilihan_prodi' => htmlspecialchars((string) $barisCalon['pilihan_prodi'], ENT_QUOTES, 'UTF-8'),
+            'semester_1' => $rataSemester[0],
+            'semester_2' => $rataSemester[1],
+            'semester_3' => $rataSemester[2],
+            'semester_4' => $rataSemester[3],
+            'semester_5' => $rataSemester[4],
+            'jumlah' => $jumlahRataSemester,
+            'rerata_rapor' => $rerataRapor,
+            'bobot_rapor' => $bobotRapor,
+            'rerata_matematika' => $rerataMatematika,
+            'bobot_matematika' => $bobotMatematika,
+            'rerata_indonesia' => $rerataIndonesia,
+            'bobot_indonesia' => $bobotIndonesia,
+            'rerata_inggris' => $rerataInggris,
+            'bobot_inggris' => $bobotInggris,
+            'nilai_akreditasi' => $nilaiAkreditasi,
+            'bobot_akreditasi' => $bobotAkreditasi,
+            'skor_prestasi_akademik' => $skorPrestasi['akademik'],
+            'bobot_prestasi_akademik' => $bobotPrestasiAkademik,
+            'skor_prestasi_non_akademik' => $skorPrestasi['non_akademik'],
+            'bobot_prestasi_non_akademik' => $bobotPrestasiNonAkademik,
+            'skor_bahasa_tahfiz' => $skorPrestasi['bahasa_tahfiz'],
+            'bobot_bahasa_tahfiz' => $bobotBahasaTahfiz,
+            'bobot_akhir' => $bobotAkhir,
+            'skor_akhir' => $skorAkhir
         );
     }
+
+    /*
+     * Bobot Akhir dan Skor Akhir adalah hasil perhitungan PHP, bukan kolom
+     * database. Karena itu, pengurutannya dilakukan setelah semua data
+     * terhitung agar hasil order benar-benar sesuai angka yang tampil.
+     */
+    if ($sortNilaiAkhir) {
+        $kolomUrut = $sortIndex === 26 ? 'bobot_akhir' : 'skor_akhir';
+        usort($data, function ($a, $b) use ($kolomUrut, $sortDirection) {
+            $hasil = (float) $a[$kolomUrut] <=> (float) $b[$kolomUrut];
+            return $sortDirection === 'DESC' ? -$hasil : $hasil;
+        });
+
+        $data = array_slice($data, $start, $length);
+        foreach ($data as $index => &$barisData) {
+            $barisData['nomor'] = $start + $index + 1;
+        }
+        unset($barisData);
+    }
+
+    kirimResponsDataTable(array(
+        'draw' => $draw,
+        'recordsTotal' => $jumlahTotal,
+        'recordsFiltered' => $jumlahFilter,
+        'data' => $data
+    ));
+}
+
+include '01_nav.php';
+
+$prodiResult = mysqli_query(
+    $kon,
+    "SELECT DISTINCT pilihan_prodi FROM tb_formulir3"
+        . " WHERE status = 'Sudah Membayar' AND pilihan_prodi IS NOT NULL AND pilihan_prodi != ''"
+        . " ORDER BY pilihan_prodi ASC"
+);
+if ($prodiResult === false) {
+    error_log('Gagal memuat daftar prodi PMDP 2027: ' . mysqli_error($kon));
+}
 ?>
+<link rel="stylesheet" href="../assets/css/dataTables.bootstrap.css">
+<style>
+    .pmdp-toolbar {
+        align-items: flex-end;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    .pmdp-filter {
+        max-width: 360px;
+        width: 100%;
+    }
+
+    #pmdp-table {
+        table-layout: fixed;
+        width: 100% !important;
+    }
+
+    #pmdp-table thead th {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+        vertical-align: middle;
+    }
+
+    #pmdp-table tbody td {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+        text-align: right;
+    }
+
+    #pmdp-table tbody td:nth-child(-n+4) {
+        text-align: left;
+    }
+
+    #pmdp-table th:nth-child(1),
+    #pmdp-table td:nth-child(1) {
+        width: 6%;
+    }
+
+    #pmdp-table th:nth-child(2),
+    #pmdp-table td:nth-child(2) {
+        width: 12%;
+    }
+
+    #pmdp-table th:nth-child(3),
+    #pmdp-table td:nth-child(3) {
+        width: 25%;
+    }
+
+    #pmdp-table th:nth-child(4),
+    #pmdp-table td:nth-child(4) {
+        width: 25%;
+    }
+
+    #pmdp-table tbody td:nth-child(1) {
+        text-align: center;
+    }
+
+    #pmdp-table tbody td:nth-last-child(-n+2) {
+        background-color: #edf7ed;
+        font-weight: bold;
+    }
+
+    .pmdp-help {
+        color: #777;
+        margin: 0;
+    }
+
+    .pmdp-legend {
+        background: #f7f9fb;
+        border-left: 4px solid #3c8dbc;
+        color: #555;
+        margin: 12px 0 15px;
+        padding: 10px 12px;
+    }
+
+    .pmdp-legend strong {
+        color: #333;
+    }
+
+    .pmdp-toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    @media (max-width: 767px) {
+        .pmdp-filter {
+        margin-bottom: 12px;
+        max-width: none;
+        }
+    }
+</style>
 
 <aside class="right-side">
     <section class="content-header">
-        <div class="container-fluid" style="margin:10px; overflow:auto;">
-            <table style="width:100%;">
-                <tr class="info">
-                    <td align="left" colspan="6"><b>
-                            <h4>Daftar Calon Mahasiswa Baru Jalur PMDP
-                        </b></h4>
-                    </td>
+        <h1>Penilaian PMDP <small>Jalur Prestasi 2027</small></h1>
+    </section>
 
-                </tr>
-                <tr>
-                    <td width="20%"><label>Pencarian Berdasarkan</label></td>
-                    <form method="post" action="" enctype="multipart/form-data">
-                        <td width="25%">
-                            <select name="cariid" class="form-control">
-                                <option value="username">ID </option>
-                                <option value="nama_lengkap">Nama Lengkap</option>
-                                <option value="status">Status</option>
-                                <option value="pilihan_prodi">Prodi</option>
-                                <option value="no_hp">No HP</option>
-                            </select>
-                        </td>
-                        <td width="15%"></td>
-                        <td>
-                            <div class="form-group input-group" style="margin-top:15px;">
-                                <span class="input-group-btn">
-                                    <input type="text" name="cari" placeholder="Input ID/Scanner Barcode"
-                                        class="form-control">
-                                    <button class="btn btn-default" type="submit" name="submit"><i
-                                            class="fa fa-search"></i></button>
-                                </span>
-                            </div>
-                        </td>
-                        <td width="5%">
-                        </td>
-                    </form>
+    <section class="content">
+        <div class="box box-primary">
+            <div class="box-header with-border">
+                <h3 class="box-title">Daftar nilai calon mahasiswa</h3>
+                <div class="box-tools pull-right">
+                    <a class="btn btn-success btn-sm" href="09_cetak_excel_calon_mahasiswa_pmdp.php" target="_blank">
+                        <i class="fa fa-file-excel-o"></i> Cetak Excel (format lama)
+                    </a>
+                </div>
+            </div>
+            <div class="box-body">
+                <p class="pmdp-help">
+                    Nilai ditampilkan untuk pendaftar berstatus Sudah Membayar. Tabel dan perhitungan dimuat bertahap
+                    dari server.
+                </p>
+                <div class="pmdp-legend">
+                    <strong>Cara membaca tabel:</strong>
+                    <span>Rerata = nilai rata-rata, Bobot = nilai setelah dikalikan persentase,
+                        dan <strong>Skor Akhir</strong> adalah total nilai seleksi.</span>
+                </div>
 
-                    <td>
-                        <a href="09_daftar_nilai_pmdp.php" class="btn btn-primary">ALL</a>
-                    </td>
-                </tr>
-                <tr>
-                    <td><a class="btn btn-info"> Jumlah PMDP: <?php
-                                                                    require_once("../config/koneksi.php");
-                                                                    $query = mysqli_query ($kon,"SELECT * from tb_formulir3 where status='Sudah Membayar' ");
-                                                                    $jumlah = mysqli_num_rows ($query); ?>
-                            <?php echo $jumlah; ?> </a></td>
-                </tr>
-                <tr>
-                    <td>&nbsp;</td>
-                </tr>
-                <tr>
-                    <td>
-                        <?php
-                    if(isset($_POST['submit']))
-                    {
-                        $cariid = $_POST['cariid'];
-                        $cari = $_POST['cari'];
-                    ?>
-                        <a class="btn btn-info"
-                            href="09_cetak_excel_calon_mahasiswa_pmdp.php?cariid=<?php echo $cariid; ?>&cari=<?php echo $cari; ?>">Cetak
-                            Excel</a>
-                        <?php
-                    }
-                    elseif(!empty($_GET['username']))
-                    {
-                    ?>
-                        <a class="btn btn-info"
-                            href="09_cetak_excel_calon_mahasiswa_pmdp.php?username=<?php echo $_GET['username']; ?>">Cetak
-                            Excel</a>
-                        <?php
-                    }
-                    else
-                    {
-                    ?>
-                        <a class="btn btn-info" href="09_cetak_excel_calon_mahasiswa_pmdp.php">Cetak Excel</a>
-                        <?php
-                    }
-                    ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td>&nbsp;</td>
-                </tr>
-            </table>
-            <div class="table-responsive">
-                <table style="width:100%;" class="table table-bordered table-responsive">
-                    <tr class="info">
-                        <th>No.</th>
-                        <th>ID </th>
-                        <th>Nama</th>
-                        <th>Prodi</th>
-                        <th>I</th>
-                        <th>II</th>
-                        <th>III</th>
-                        <th>IV</th>
-                        <th>V</th>
-                        <th>Jumlah</th>
-                        <th>Skor Rerata Pengetahuan</th>
-                        <th bgcolor="orange">Bobot Rapor 15%</th>
-                        <th>Rerata Matematika</th>
-                        <th bgcolor="orange">Bobot Matematika 10%</th>
-                        <th>Rerata B.Indonesia</th>
-                        <th bgcolor="orange">Bobot B.Indonesia 10%</th>
-                        <th>Rerata B.Inggris</th>
-                        <th bgcolor="orange">Bobot B.Inggris 10%</th>
-                        <th>Skor Akreditasi</th>
-                        <th bgcolor="orange">Bobot Akreditasi 10%</th>
-                        <th>Skor Prestasi Akademik (Juara Kelas)</th>
-                        <th bgcolor="orange">Bobot Prestasi Akademik 10%</th>
-                        <th>Skor Prestasi Non Akademik</th>
-                        <th bgcolor="orange">Bobot Prestasi Non Akademik 25%</th>
-                        <th>Skor Bahasa Asing &amp; Tahfiz</th>
-                        <th bgcolor="orange">Bobot Bahasa Asing &amp; Tahfiz 10%</th>
-                        <th bgcolor="green">Bobot Akhir</th>
-                        <th bgcolor="green">Skor Akhir</th>
-                    </tr>
-                    <?php 
-           
-                if(isset($_POST['submit'])){
-                    $cariid = $_POST['cariid'];
-                    $cari = $_POST['cari'];
-                    $query=mysqli_query($kon,"select * from tb_formulir3 where status='Sudah Membayar' and $cariid = '$cari' or $cariid = '0' "); 
-                    $i = $posisi+1;      
-                while($a=mysqli_fetch_array($query)){
-                    $satu   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '1'"));
-                    $dua    = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '2'"));
-                    $tiga   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '3'"));
-                    $empat  = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '4'"));
-                    $lima   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '5'"));
-                    $enam   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '6'"));
-                    
-                    $totalrata1 = hitungRataSemester($satu);
-                    $totalrata2 = hitungRataSemester($dua);
-                    $totalrata3 = hitungRataSemester($tiga);
-                    $totalrata4 = hitungRataSemester($empat);
-                    $totalrata5 = hitungRataSemester($lima);
-                    $jumlah = $totalrata1 + $totalrata2 + $totalrata3 + $totalrata4 + $totalrata5;
-                    $rerata = hitungRataNilai(array($totalrata1, $totalrata2, $totalrata3, $totalrata4, $totalrata5));
+                <?php if ($prodiResult === false) { ?>
+                <div class="alert alert-danger" role="alert">Daftar program studi gagal dimuat.</div>
+                <?php } ?>
+                <div id="pmdp-error" class="alert alert-danger" role="alert" style="display:none;"></div>
 
-                    //bobot nilai rata2 : 15%
-                    $reratabobot=15/100 * min(100, $rerata);
+                <div class="pmdp-toolbar">
+                    <div class="pmdp-filter">
+                        <label for="filter-prodi">Filter program studi</label>
+                        <select id="filter-prodi" class="form-control">
+                            <option value="">Semua program studi</option>
+                            <?php
+                            if ($prodiResult !== false) {
+                                while ($prodi = mysqli_fetch_assoc($prodiResult)) {
+                                    $namaProdi = htmlspecialchars((string) $prodi['pilihan_prodi'], ENT_QUOTES, 'UTF-8');
+                                    echo '<option value="' . $namaProdi . '">' . $namaProdi . '</option>';
+                                }
+                            }
+                            ?>
+                        </select>
+                    </div>
+                    <div class="pmdp-toolbar-actions">
+                        <button type="button" class="btn btn-info" id="toggle-detail">
+                            <i class="fa fa-list"></i> Tampilkan rincian
+                        </button>
+                        <button type="button" class="btn btn-success" id="toggle-final">
+                            <i class="fa fa-check-circle"></i> Hanya bobot &amp; skor akhir
+                        </button>
+                        <button type="button" class="btn btn-default" id="reset-filter">
+                            <i class="fa fa-refresh"></i> Atur ulang filter
+                        </button>
+                    </div>
+                </div>
 
-
-            echo"
-                <tr>
-                    <td>$i</td>
-                    <td>$a[username]</td>
-                    <td>$a[nama_lengkap]</td>
-                    <td>$a[pilihan_prodi]</td>
-                    <td>$totalrata1</td>
-                    <td>$totalrata2</td>
-                    <td>$totalrata3</td>
-                    <td>$totalrata4</td>
-                    <td>$totalrata5</td>
-                    <td>$jumlah</td>
-                    <td>$rerata</td>
-                    <td>$reratabobot</td>";
-                                        $nilaiMatematika = hitungRataNilai(array($satu['peng_matematika'], $dua['peng_matematika'], $tiga['peng_matematika'], $empat['peng_matematika'], $lima['peng_matematika']));
-                                        $bobotMatematika = 10/100 * min(100, $nilaiMatematika);
-                                        $nilaiIndonesia = hitungRataNilai(array($satu['peng_bahasa_indonesia'], $dua['peng_bahasa_indonesia'], $tiga['peng_bahasa_indonesia'], $empat['peng_bahasa_indonesia'], $lima['peng_bahasa_indonesia']));
-                                        $bobotIndonesia = 10/100 * min(100, $nilaiIndonesia);
-                                        $nilaiInggris = hitungRataNilai(array($satu['peng_bahasa_inggris'], $dua['peng_bahasa_inggris'], $tiga['peng_bahasa_inggris'], $empat['peng_bahasa_inggris'], $lima['peng_bahasa_inggris']));
-                                        $bobotInggris = 10/100 * min(100, $nilaiInggris);
-                                        if($a['akreditasi']=='A'){ $nilaiAkreditasi=100; }
-                                        elseif($a['akreditasi']=='B'){ $nilaiAkreditasi=50; }
-                                        elseif($a['akreditasi']=='C'){ $nilaiAkreditasi=25; }
-                                        else { $nilaiAkreditasi=0; }
-                                        $bobotAkreditasi = 10/100 * min(100, $nilaiAkreditasi);
-                                        $skorPrestasi = hitungSkorPrestasiExcel($kon, $a['username']);
-                                        $skorPrestasiAkademik = $skorPrestasi['akademik'];
-                                        $bobotPrestasiAkademik = 10/100 * min(100, $skorPrestasiAkademik);
-                                        $skorPrestasiNonAkademik = $skorPrestasi['non_akademik'];
-                                        $bobotPrestasiNonAkademik = 25/100 * min(100, $skorPrestasiNonAkademik);
-                                        $skorBahasaTahfiz = $skorPrestasi['bahasa_tahfiz'];
-                                        $bobotBahasaTahfiz = 10/100 * min(100, $skorBahasaTahfiz);
-                                        $totalnilai = $reratabobot + $bobotMatematika + $bobotIndonesia + $bobotInggris + $bobotAkreditasi + $bobotPrestasiAkademik + $bobotPrestasiNonAkademik + $bobotBahasaTahfiz;
-                                        $skorAkhir = $rerata + $nilaiMatematika + $nilaiIndonesia + $nilaiInggris + $nilaiAkreditasi + $skorPrestasiAkademik + $skorPrestasiNonAkademik + $skorBahasaTahfiz;
-                                        echo "<td>$nilaiMatematika</td>";
-                                        echo "<td>$bobotMatematika</td>";
-                                        echo "<td>$nilaiIndonesia</td>";
-                                        echo "<td>$bobotIndonesia</td>";
-                                        echo "<td>$nilaiInggris</td>";
-                                        echo "<td>$bobotInggris</td>";
-                                        echo "<td>$nilaiAkreditasi</td>";
-                                        echo "<td>$bobotAkreditasi</td>";
-                                        echo "<td>$skorPrestasiAkademik</td>";
-                                        echo "<td>$bobotPrestasiAkademik</td>";
-                                        echo "<td>$skorPrestasiNonAkademik</td>";
-                                        echo "<td>$bobotPrestasiNonAkademik</td>";
-                                        echo "<td>$skorBahasaTahfiz</td>";
-                                        echo "<td>$bobotBahasaTahfiz</td>";
-                                        echo "<td>$totalnilai</td>";
-                                        echo "<td>$skorAkhir</td>";
-                
-            echo "</tr>";
-                $i++;
-            }
-                }
-                elseif(!empty($_GET['username'])){
-                    $query=mysqli_query($kon,"select * from tb_formulir3  where status='Sudah Membayar' and username='$_GET[username]'"); 
-                    $i = $posisi+1;      
-                while($a=mysqli_fetch_array($query)){
-                    $satu   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '1'"));
-                    $dua    = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '2'"));
-                    $tiga   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '3'"));
-                    $empat  = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '4'"));
-                    $lima   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '5'"));
-                    $enam   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '6'"));
-                    
-                    $totalrata1 = hitungRataSemester($satu);
-                    $totalrata2 = hitungRataSemester($dua);
-                    $totalrata3 = hitungRataSemester($tiga);
-                    $totalrata4 = hitungRataSemester($empat);
-                    $totalrata5 = hitungRataSemester($lima);
-                    $jumlah = $totalrata1 + $totalrata2 + $totalrata3 + $totalrata4 + $totalrata5;
-                    $rerata = hitungRataNilai(array($totalrata1, $totalrata2, $totalrata3, $totalrata4, $totalrata5));
-                    $reratabobot=15/100 * min(100, $rerata);
-            echo"
-                <tr>
-                    <td>$i</td>
-                    <td>$a[username]</td>
-                    <td>$a[nama_lengkap]</td>
-                    <td>$a[pilihan_prodi]</td>
-                    <td>$totalrata1</td>
-                    <td>$totalrata2</td>
-                    <td>$totalrata3</td>
-                    <td>$totalrata4</td>
-                    <td>$totalrata5</td>
-                    <td>$jumlah</td>
-                    <td>$rerata</td>
-                    <td>$reratabobot</td>";
-                    $nilaiMatematika = hitungRataNilai(array($satu['peng_matematika'], $dua['peng_matematika'], $tiga['peng_matematika'], $empat['peng_matematika'], $lima['peng_matematika']));
-                    $bobotMatematika = 10/100 * min(100, $nilaiMatematika);
-                    $nilaiIndonesia = hitungRataNilai(array($satu['peng_bahasa_indonesia'], $dua['peng_bahasa_indonesia'], $tiga['peng_bahasa_indonesia'], $empat['peng_bahasa_indonesia'], $lima['peng_bahasa_indonesia']));
-                    $bobotIndonesia = 10/100 * min(100, $nilaiIndonesia);
-                    $nilaiInggris = hitungRataNilai(array($satu['peng_bahasa_inggris'], $dua['peng_bahasa_inggris'], $tiga['peng_bahasa_inggris'], $empat['peng_bahasa_inggris'], $lima['peng_bahasa_inggris']));
-                    $bobotInggris = 10/100 * min(100, $nilaiInggris);
-                    if($a['akreditasi']=='A'){ $nilaiAkreditasi=100; }
-                    elseif($a['akreditasi']=='B'){ $nilaiAkreditasi=50; }
-                    elseif($a['akreditasi']=='C'){ $nilaiAkreditasi=25; }
-                    else { $nilaiAkreditasi=0; }
-                    $bobotAkreditasi = 10/100 * min(100, $nilaiAkreditasi);
-                    $skorPrestasi = hitungSkorPrestasiExcel($kon, $a['username']);
-                    $skorPrestasiAkademik = $skorPrestasi['akademik'];
-                    $bobotPrestasiAkademik = 10/100 * min(100, $skorPrestasiAkademik);
-                    $skorPrestasiNonAkademik = $skorPrestasi['non_akademik'];
-                    $bobotPrestasiNonAkademik = 25/100 * min(100, $skorPrestasiNonAkademik);
-                    $skorBahasaTahfiz = $skorPrestasi['bahasa_tahfiz'];
-                    $bobotBahasaTahfiz = 10/100 * min(100, $skorBahasaTahfiz);
-                    $totalnilai = $reratabobot + $bobotMatematika + $bobotIndonesia + $bobotInggris + $bobotAkreditasi + $bobotPrestasiAkademik + $bobotPrestasiNonAkademik + $bobotBahasaTahfiz;
-                    $skorAkhir = $rerata + $nilaiMatematika + $nilaiIndonesia + $nilaiInggris + $nilaiAkreditasi + $skorPrestasiAkademik + $skorPrestasiNonAkademik + $skorBahasaTahfiz;
-                    echo "<td>$nilaiMatematika</td>";
-                    echo "<td>$bobotMatematika</td>";
-                    echo "<td>$nilaiIndonesia</td>";
-                    echo "<td>$bobotIndonesia</td>";
-                    echo "<td>$nilaiInggris</td>";
-                    echo "<td>$bobotInggris</td>";
-                    echo "<td>$nilaiAkreditasi</td>";
-                    echo "<td>$bobotAkreditasi</td>";
-                    echo "<td>$skorPrestasiAkademik</td>";
-                    echo "<td>$bobotPrestasiAkademik</td>";
-                    echo "<td>$skorPrestasiNonAkademik</td>";
-                    echo "<td>$bobotPrestasiNonAkademik</td>";
-                    echo "<td>$skorBahasaTahfiz</td>";
-                    echo "<td>$bobotBahasaTahfiz</td>";
-                    echo "<td>$totalnilai</td>";
-                    echo "<td>$skorAkhir</td>";
-
-                echo "</tr>";
-                $i++;
-                }
-                }
-
-                else{
-                    $p      = new Paging;
-                    $batas  = 10;
-                    $posisi = $p->cariPosisi($batas);               
-                    $query=mysqli_query($kon,"select * from tb_formulir3 where status='Sudah Membayar' order by username asc  LIMIT $posisi,$batas");
-                
-                    $i = $posisi+1;     
-                while($a=mysqli_fetch_array($query)){
-                    $satu   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '1'"));
-                    $dua    = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '2'"));
-                    $tiga   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '3'"));
-                    $empat  = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '4'"));
-                    $lima   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '5'"));
-                    $enam   = mysqli_fetch_array(mysqli_query($kon,"select * from tb_nilai where username='$a[username]' AND semester = '6'"));
-                    
-                    $totalrata1 = hitungRataSemester($satu);
-                    $totalrata2 = hitungRataSemester($dua);
-                    $totalrata3 = hitungRataSemester($tiga);
-                    $totalrata4 = hitungRataSemester($empat);
-                    $totalrata5 = hitungRataSemester($lima);
-                    $jumlah = $totalrata1 + $totalrata2 + $totalrata3 + $totalrata4 + $totalrata5;
-                    $rerata = hitungRataNilai(array($totalrata1, $totalrata2, $totalrata3, $totalrata4, $totalrata5));
-                    $reratabobot=15/100 * min(100, $rerata);
-            echo"
-                <tr>
-                    <td>$i</td>
-                    <td>$a[username]</td>
-                    <td>$a[nama_lengkap]</td>
-                    <td>$a[pilihan_prodi]</td>
-                    <td>$totalrata1</td>
-                    <td>$totalrata2</td>
-                    <td>$totalrata3</td>
-                    <td>$totalrata4</td>
-                    <td>$totalrata5</td>
-                    <td>$jumlah</td>
-                    <td>$rerata</td>
-                    <td>$reratabobot</td>";
-
-                    $nilaiMatematika = hitungRataNilai(array($satu['peng_matematika'], $dua['peng_matematika'], $tiga['peng_matematika'], $empat['peng_matematika'], $lima['peng_matematika']));
-                    $bobotMatematika = 10/100 * min(100, $nilaiMatematika);
-                    $nilaiIndonesia = hitungRataNilai(array($satu['peng_bahasa_indonesia'], $dua['peng_bahasa_indonesia'], $tiga['peng_bahasa_indonesia'], $empat['peng_bahasa_indonesia'], $lima['peng_bahasa_indonesia']));
-                    $bobotIndonesia = 10/100 * min(100, $nilaiIndonesia);
-                    $nilaiInggris = hitungRataNilai(array($satu['peng_bahasa_inggris'], $dua['peng_bahasa_inggris'], $tiga['peng_bahasa_inggris'], $empat['peng_bahasa_inggris'], $lima['peng_bahasa_inggris']));
-                    $bobotInggris = 10/100 * min(100, $nilaiInggris);
-                    if($a['akreditasi']=='A'){ $nilaiAkreditasi=100; }
-                    elseif($a['akreditasi']=='B'){ $nilaiAkreditasi=50; }
-                    elseif($a['akreditasi']=='C'){ $nilaiAkreditasi=25; }
-                    else { $nilaiAkreditasi=0; }
-                    $bobotAkreditasi = 10/100 * min(100, $nilaiAkreditasi);
-                    $skorPrestasi = hitungSkorPrestasiExcel($kon, $a['username']);
-                    $skorPrestasiAkademik = $skorPrestasi['akademik'];
-                    $bobotPrestasiAkademik = 10/100 * min(100, $skorPrestasiAkademik);
-                    $skorPrestasiNonAkademik = $skorPrestasi['non_akademik'];
-                    $bobotPrestasiNonAkademik = 25/100 * min(100, $skorPrestasiNonAkademik);
-                    $skorBahasaTahfiz = $skorPrestasi['bahasa_tahfiz'];
-                    $bobotBahasaTahfiz = 10/100 * min(100, $skorBahasaTahfiz);
-                    $totalnilai = $reratabobot + $bobotMatematika + $bobotIndonesia + $bobotInggris + $bobotAkreditasi + $bobotPrestasiAkademik + $bobotPrestasiNonAkademik + $bobotBahasaTahfiz;
-                    $skorAkhir = $rerata + $nilaiMatematika + $nilaiIndonesia + $nilaiInggris + $nilaiAkreditasi + $skorPrestasiAkademik + $skorPrestasiNonAkademik + $skorBahasaTahfiz;
-                    echo "<td>$nilaiMatematika</td>";
-                    echo "<td>$bobotMatematika</td>";
-                    echo "<td>$nilaiIndonesia</td>";
-                    echo "<td>$bobotIndonesia</td>";
-                    echo "<td>$nilaiInggris</td>";
-                    echo "<td>$bobotInggris</td>";
-                    echo "<td>$nilaiAkreditasi</td>";
-                    echo "<td>$bobotAkreditasi</td>";
-                    echo "<td>$skorPrestasiAkademik</td>";
-                    echo "<td>$bobotPrestasiAkademik</td>";
-                    echo "<td>$skorPrestasiNonAkademik</td>";
-                    echo "<td>$bobotPrestasiNonAkademik</td>";
-                    echo "<td>$skorBahasaTahfiz</td>";
-                    echo "<td>$bobotBahasaTahfiz</td>";
-                    echo "<td>$totalnilai</td>";
-                    echo "<td>$skorAkhir</td>";
-
-
-                    echo "</tr>";
-                $i++;
-            }
-            
-
-    $jmldata = mysqli_num_rows(mysqli_query($kon,"SELECT * FROM tb_formulir3 where status='Sudah Membayar' "));
-      
-    $jmlhalaman  = $p->jumlahHalaman($jmldata, $batas);
-    $linkHalaman = $p->navHalaman($_GET['halaman'], $jmlhalaman);
-
-echo "</table><div class=\"paginationw\">$linkHalaman</div>";
-}
-            ?>
-
+                <div class="pmdp-table-container">
+                    <table id="pmdp-table" class="table table-bordered table-striped table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>ID</th>
+                                <th>Nama</th>
+                                <th>Program Studi</th>
+                                <th>Rapor Smt I</th>
+                                <th>Rapor Smt II</th>
+                                <th>Rapor Smt III</th>
+                                <th>Rapor Smt IV</th>
+                                <th>Rapor Smt V</th>
+                                <th>Jumlah Rapor</th>
+                                <th>Rerata Rapor</th>
+                                <th>Bobot Rapor 15%</th>
+                                <th>Rerata Matematika</th>
+                                <th>Bobot Matematika 10%</th>
+                                <th>Rerata B. Indonesia</th>
+                                <th>Bobot B. Indonesia 10%</th>
+                                <th>Rerata B. Inggris</th>
+                                <th>Bobot B. Inggris 10%</th>
+                                <th>Skor Akreditasi</th>
+                                <th>Bobot Akreditasi 10%</th>
+                                <th>Skor Prestasi Akademik</th>
+                                <th>Bobot Akademik 10%</th>
+                                <th>Skor Prestasi Non Akademik</th>
+                                <th>Bobot Non Akademik 25%</th>
+                                <th>Skor Bahasa Asing &amp; Tahfiz</th>
+                                <th>Bobot Bahasa &amp; Tahfiz 10%</th>
+                                <th>Bobot Akhir</th>
+                                <th>Skor Akhir</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </div>
         </div>
-        </div>
+    </section>
+</aside>
+
+<script src="../assets/js/jquery.dataTables.min.js"></script>
+<script src="../assets/js/dataTables.bootstrap.js"></script>
+<script>
+    (function () {
+        if (typeof jQuery === 'undefined' || !jQuery.fn || !jQuery.fn.DataTable || !jQuery.fn.dataTable.ext) {
+            var errorElement = document.getElementById('pmdp-error');
+            if (errorElement) {
+                errorElement.textContent =
+                    'Komponen tabel gagal dimuat. Muat ulang halaman atau hubungi administrator.';
+                errorElement.style.display = 'block';
+            }
+            return;
+        }
+
+        var $ = jQuery;
+        var $table = $('#pmdp-table');
+        var $error = $('#pmdp-error');
+
+        $.fn.dataTable.ext.errMode = 'none';
+
+        var table;
+        var detailColumns = [
+            4, 5, 6, 7, 8, 9, 11, 13, 15, 17, 19, 21, 23, 25
+        ];
+        var detailVisible = false;
+        var finalOnly = true;
+        var defaultColumns = [
+            0, 1, 2, 3, 10, 12, 14, 16, 18, 20, 22, 24, 26, 27
+        ];
+        var finalColumns = [0, 1, 2, 3, 26, 27];
+        try {
+            table = $table.DataTable({
+                processing: true,
+                serverSide: true,
+                deferRender: true,
+                scrollX: false,
+                pageLength: 10,
+                lengthMenu: [10, 25, 50, 100],
+                searchDelay: 400,
+                order: [
+                    [1, 'asc']
+                ],
+                ajax: {
+                    url: '09_daftar_nilai_pmdp_prestasi_2027.php?ajax=datatable',
+                    type: 'GET',
+                    data: function (request) {
+                        request.prodi = $('#filter-prodi').val();
+                    },
+                    error: function (xhr) {
+                        var message = xhr.status === 403 ?
+                            'Sesi administrator berakhir. Silakan masuk kembali.' :
+                            'Data gagal dimuat. Periksa koneksi lalu coba kembali.';
+                        $error.text(message).show();
+                    }
+                },
+                columnDefs: [{
+                    targets: [
+                        4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+                        16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
+                    ],
+                    render: function (data, type) {
+                        if (type !== 'display') {
+                            return data;
+                        }
+                        var value = Number(data);
+                        return isFinite(value) ? value.toFixed(2) : data;
+                    }
+                }],
+                columns: [{
+                        data: 'nomor',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'username'
+                    },
+                    {
+                        data: 'nama_lengkap'
+                    },
+                    {
+                        data: 'pilihan_prodi'
+                    },
+                    {
+                        data: 'semester_1',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'semester_2',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'semester_3',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'semester_4',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'semester_5',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'jumlah',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'rerata_rapor',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'bobot_rapor',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'rerata_matematika',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'bobot_matematika',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'rerata_indonesia',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'bobot_indonesia',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'rerata_inggris',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'bobot_inggris',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'nilai_akreditasi',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'bobot_akreditasi',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'skor_prestasi_akademik',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'bobot_prestasi_akademik',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'skor_prestasi_non_akademik',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'bobot_prestasi_non_akademik',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'skor_bahasa_tahfiz',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'bobot_bahasa_tahfiz',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'bobot_akhir'
+                    },
+                    {
+                        data: 'skor_akhir'
+                    }
+                ],
+                language: {
+                    processing: 'Memuat data...',
+                    lengthMenu: 'Tampilkan _MENU_ data',
+                    zeroRecords: 'Data tidak ditemukan',
+                    emptyTable: 'Belum ada data pendaftar.',
+                    info: 'Menampilkan _START_-_END_ dari _TOTAL_ pendaftar',
+                    infoEmpty: 'Menampilkan 0 pendaftar',
+                    infoFiltered: '(disaring dari _MAX_ pendaftar)',
+                    search: 'Cari:',
+                    paginate: {
+                        first: 'Awal',
+                        last: 'Akhir',
+                        next: 'Berikutnya',
+                        previous: 'Sebelumnya'
+                    }
+                }
+            });
+            table.columns().visible(false, false);
+            table.columns(finalColumns).visible(true, false);
+            table.columns.adjust();
+            $('#toggle-detail')
+                .removeClass('btn-warning')
+                .addClass('btn-info')
+                .html('<i class="fa fa-list"></i> Tampilkan rincian');
+            $('#toggle-final')
+                .removeClass('btn-success')
+                .addClass('btn-warning')
+                .html('<i class="fa fa-columns"></i> Tampilkan semua nilai');
+        } catch (error) {
+            console.error('Gagal menginisialisasi tabel penilaian PMDP:', error);
+            $error.text('Tabel gagal dijalankan: ' + error.message).show();
+            return;
+        }
+
+        $table.on('xhr.dt', function (event, settings, json) {
+            if (json && json.error) {
+                $error.text(json.error).show();
+            } else if (json) {
+                $error.hide();
+            }
+        });
+
+        $('#filter-prodi').on('change', function () {
+            $error.hide();
+            table.ajax.reload();
+        });
+
+        $('#toggle-detail').on('click', function () {
+            finalOnly = false;
+            detailVisible = !detailVisible;
+            table.columns().visible(false, false);
+            table.columns(detailVisible ? defaultColumns.concat(detailColumns) : defaultColumns)
+                .visible(true, false);
+            table.columns.adjust();
+            $('#toggle-final')
+                .removeClass('btn-warning')
+                .addClass('btn-success')
+                .html('<i class="fa fa-check-circle"></i> Hanya bobot &amp; skor akhir');
+            $(this)
+                .toggleClass('btn-info', !detailVisible)
+                .toggleClass('btn-warning', detailVisible)
+                .html(detailVisible ?
+                    '<i class="fa fa-compress"></i> Tampilan ringkas' :
+                    '<i class="fa fa-list"></i> Tampilkan rincian');
+        });
+
+        $('#toggle-final').on('click', function () {
+            finalOnly = !finalOnly;
+            detailVisible = false;
+            table.columns().visible(false, false);
+            table.columns(finalOnly ? finalColumns : defaultColumns).visible(true, false);
+            table.columns.adjust();
+            $('#toggle-detail')
+                .removeClass('btn-warning')
+                .addClass('btn-info')
+                .html('<i class="fa fa-list"></i> Tampilkan rincian');
+            $(this)
+                .toggleClass('btn-success', !finalOnly)
+                .toggleClass('btn-warning', finalOnly)
+                .html(finalOnly ?
+                    '<i class="fa fa-columns"></i> Tampilkan semua nilai' :
+                    '<i class="fa fa-check-circle"></i> Hanya bobot &amp; skor akhir');
+        });
+
+        $('#reset-filter').on('click', function () {
+            $('#filter-prodi').val('');
+            table.search('');
+            $error.hide();
+            table.ajax.reload();
+        });
+    })();
+</script>
