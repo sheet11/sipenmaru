@@ -38,5 +38,10 @@ if ($row && $row['level'] == "MANDIRI 2 PILIHAN") {
 		header("location:mandiri_2_pilihan/index.php");
 	}
 } else {
-	echo "ID atau Pin salah, coba ulangi lagi...";
+	if (session_status() !== PHP_SESSION_ACTIVE) {
+		session_start();
+	}
+	$_SESSION['login_error'] = 'ID pendaftar atau password tidak sesuai. Silakan coba kembali.';
+	header('Location: index.php');
+	exit;
 }

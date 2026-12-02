@@ -43,6 +43,21 @@ try {
         }
     }
 
+    $birthDateValue = trim((string) $_POST['tanggal_lahir']);
+    $birthDate = DateTimeImmutable::createFromFormat('!Y-m-d', $birthDateValue);
+    $birthDateErrors = DateTimeImmutable::getLastErrors();
+    if (!$birthDate || $birthDate->format('Y-m-d') !== $birthDateValue || ($birthDateErrors && ($birthDateErrors['warning_count'] > 0 || $birthDateErrors['error_count'] > 0))) {
+        throw new Exception('Tanggal lahir tidak valid.');
+    }
+
+    $today = new DateTimeImmutable('today');
+    if ($birthDate > $today) {
+        throw new Exception('Tanggal lahir tidak boleh di masa depan.');
+    }
+    if ($birthDate->diff($today)->y > 25) {
+        throw new Exception('Pendaftar harus berusia maksimal 25 tahun.');
+    }
+
     if (strlen($_POST['nik']) !== 16 || !ctype_digit($_POST['nik'])) {
         throw new Exception('NIK harus 16 digit angka');
     }

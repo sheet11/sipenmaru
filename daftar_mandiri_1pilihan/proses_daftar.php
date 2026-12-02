@@ -41,8 +41,34 @@ try {
         }
     }
 
+    if ($_POST['asal'] === 'dalam') {
+        foreach (array('kab_bkl', 'kec_bkl') as $field) {
+            if (empty($_POST[$field])) {
+                throw new Exception("Field $field tidak boleh kosong");
+            }
+        }
+    } elseif ($_POST['asal'] === 'luar') {
+        foreach (array('prov_luar', 'kab_luar', 'kec_luar') as $field) {
+            if (empty($_POST[$field])) {
+                throw new Exception("Field $field tidak boleh kosong");
+            }
+        }
+    } else {
+        throw new Exception('Asal daerah tidak valid');
+    }
+
     if (strlen($_POST['nik']) !== 16 || !ctype_digit($_POST['nik'])) {
         throw new Exception('NIK harus 16 digit angka');
+    }
+
+    if (filter_var(trim($_POST['email']), FILTER_VALIDATE_EMAIL) === false) {
+        throw new Exception('Format email tidak valid');
+    }
+
+    foreach (array('no_hp', 'no_hp_ortu') as $phone_field) {
+        if (!ctype_digit((string) $_POST[$phone_field])) {
+            throw new Exception('Nomor HP hanya boleh berisi angka');
+        }
     }
 
     // Proses upload file pas_foto

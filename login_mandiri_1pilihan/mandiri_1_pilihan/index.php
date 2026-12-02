@@ -5,15 +5,34 @@ error_reporting(0);
 include "../config/koneksi.php"; 
 ?>
 
-<body>
     <div id="page-wrapper">
         <div id="page-inner">
-            <div class="row">
-                <div class="col-md-12">
-                    <h2>Poltekkes Kemenkes Bengkulu</h2>
-                    <h5>Selamat Datang <b><?php echo $_SESSION['nama_lengkap'];?> </b> Di Halaman Sistem Informasi
-                        Pendaftaran Mahasiswa Baru Online Jalur <b><?php echo $_SESSION['level'];?></b></h5>
-                    <br>
+            <div class="dashboard-profile-card">
+                <div class="dashboard-profile-heading">
+                    <span class="dashboard-profile-icon"><i class="fa fa-user" aria-hidden="true"></i></span>
+                    <div class="dashboard-profile-title">
+                        <span>Portal pendaftaran mandiri</span>
+                        <h3>Selamat datang, <?php echo htmlspecialchars((string) ($_SESSION['nama_lengkap'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></h3>
+                    </div>
+                    <span class="dashboard-payment-status">Jalur Mandiri</span>
+                </div>
+                <div class="dashboard-profile-details">
+                    <div class="dashboard-profile-detail"><span>Program Studi</span><strong><?php echo htmlspecialchars((string) ($_SESSION['prodi'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                    <div class="dashboard-profile-detail"><span>Jenis Pendaftaran</span><strong><?php echo htmlspecialchars((string) ($_SESSION['level'] ?? 'MANDIRI 1 PILIHAN'), ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                </div>
+                <div class="dashboard-resource-section">
+                    <h4>Akses cepat</h4>
+                    <div class="dashboard-resource-actions">
+                        <a href="01_formulir.php" class="btn btn-success"><i class="fa fa-file-text-o" aria-hidden="true"></i> Formulir</a>
+                        <a href="03_upload_berkas.php" class="btn grade-action-secondary"><i class="fa fa-upload" aria-hidden="true"></i> Upload Berkas</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="portal-note" style="margin-top:18px">
+                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                <span>Lengkapi formulir dan berkas sesuai petunjuk pada setiap menu untuk melanjutkan proses pendaftaran.</span>
+            </div>
 
                     <!-- <div style="margin-top: 20px; padding: 15px; border: 1px solid #ccc; background-color: #f9f9f9; border-radius: 5px;">
                         <strong>📢 Pengumuman:</strong>
@@ -41,8 +60,6 @@ include "../config/koneksi.php";
                     <!--<h2>Briefing Ujian SIMAMI</h2>-->
                     <!--<h4>Briefing untuk ujian akan di lanksanakan daring melalui zoom pada tanggal 9 Desember, senin jam 14.00 wib<br>silahkan bergabung di link berikut ini  <a href="https://us06web.zoom.us/j/88482562886?pwd=tlctQwgIB2H2qjRmXnHntLimQbBgTW.1">> Link <</a></h4>-->
                     <!--<h4></h4>-->
-                </div>
-            </div>
 
 
         </div>

@@ -10,12 +10,17 @@
 ?>
 
 <div id="page-wrapper">
-    <div class="container-fluid" style="margin:30px;">
-    	<h5>Catatan : <br>*Mohon mengisi data yang mirip dengan mata kuliah perguruan asal calon sesuai kolom yang sudah tertera, sesudah lengkap baru kemudian calon menyimpan data menggunakan tombol simpan di bawah</h5>
-		<form method="post" action="" enctype="multipart/form-data">	
-			<table width="100%" class="table table-bordered">
+	<div id="page-inner">
+	    <div class="container-fluid grade-edit-container">
+	        <div class="grade-input-heading">
+	            <div><span class="grade-input-eyebrow">Asesmen RPL</span><h2>Tambah Data Nilai</h2><p>Masukkan data mata kuliah perguruan asal yang setara.</p></div>
+	        </div>
+		<h5>Catatan : <br>*Mohon mengisi data yang mirip dengan mata kuliah perguruan asal calon sesuai kolom yang sudah tertera, sesudah lengkap baru kemudian calon menyimpan data menggunakan tombol simpan di bawah</h5>
+		<form method="post" action="" enctype="multipart/form-data">
+			<div class="table-responsive">
+			<table width="100%" class="table table-bordered grade-edit-table">
 				<tr>
-					<td colspan="9" class="success"><b><h5>Tambah Data Nilai</b></h5></td>
+					<td colspan="9" class="success"><b>Matakuliah Asesmen</b></td>
 				</tr>
 				<tr>
 					<th colspan="4">Matakuliah Perguruan Asal</th>
@@ -59,15 +64,17 @@
 				<?php 
 				}
 				?>
-				<tr>
+				<tr class="grade-edit-actions">
 					<td>&nbsp;</td>
-					<td colspan="8"><input type="submit" name="submit" value="Simpan" class="btn btn-danger">
-						<input type="reset" name="submit" value="Hapus" class="btn btn-success"></td>
+					<td colspan="8"><input type="submit" name="submit" value="Simpan" class="btn btn-success">
+						<input type="reset" name="submit" value="Hapus" class="btn grade-action-secondary"></td>
 				</tr>
 
-		</table>      
+			</table>
+			</div>
 	</form>
 
+	</div>
 	</div>
 </div>
 

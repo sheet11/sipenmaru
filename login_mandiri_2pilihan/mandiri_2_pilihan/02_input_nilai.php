@@ -5,11 +5,13 @@
 ?>
 
 <div id="page-wrapper">
-    <div class="container-fluid" style="margin:30px;">
-		<form method="post" action="" enctype="multipart/form-data">	
-			<table width="100%" class="table table-bordered">
+	<div id="page-inner">
+	<div class="container-fluid grade-edit-container">
+		<form method="post" action="" enctype="multipart/form-data">
+			<div class="grade-input-heading"><div><span class="grade-input-eyebrow">Nilai akademik</span><h2>Tambah Nilai Semester</h2><p>Masukkan nilai pengetahuan dan keterampilan sesuai rapor.</p></div></div>
+			<div class="table-responsive"><table width="100%" class="table table-bordered grade-edit-table">
 				<tr>
-					<td colspan="4" class="success"><b><h5>Tambah Data Nilai</b></h5></td>
+					<td colspan="4" class="success"><b>Data Nilai Semester</b></td>
 				</tr>
 				<tr>
 					<td>Semester</td>
@@ -131,15 +133,16 @@
 					<td><input type="number" name="prak_mulok" required="yes" class="form-control"> </td>
 				</tr>
 
-				<tr>
+				<tr class="grade-edit-actions">
 					<td>&nbsp;</td>
-					<td><input type="submit" name="submit" value="Simpan" class="btn btn-danger">
-						<input type="reset" name="submit" value="Hapus" class="btn btn-success"></td>
+					<td><input type="submit" name="submit" value="Simpan" class="btn btn-success">
+						<input type="reset" name="submit" value="Hapus" class="btn grade-action-secondary"></td>
 				</tr>
 
-		</table>      
+			</table></div>
 	</form>
 
+	</div>
 	</div>
 </div>
 

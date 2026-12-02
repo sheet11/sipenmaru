@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
   <meta charset="utf-8">
@@ -9,14 +9,16 @@
   <!-- CSS -->
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css">
-  <link rel="stylesheet" href="wizard.css">
+  <link rel="stylesheet" href="wizard.css?v=20261202-contact-validation">
 </head>
 
 <?php
 include "koneksi.php";
+$ambil = null;
 // Fallback (jika tidak berhasil membuat reservasi) — ambil formulir tanpa reservasi
-if (!$ambil) {
-  $ambil = mysqli_fetch_array(mysqli_query($kon, "SELECT id_formulir, username, password FROM tb_formulir5 WHERE status='Belum Lengkap' and tahun_pendaftaran = YEAR(CURDATE()) ORDER BY id_formulir ASC LIMIT 1"));
+$formulir_query = mysqli_query($kon, "SELECT id_formulir, username, password FROM tb_formulir5 WHERE status='Belum Lengkap' and tahun_pendaftaran = YEAR(CURDATE()) ORDER BY id_formulir ASC LIMIT 1");
+if ($formulir_query) {
+  $ambil = mysqli_fetch_assoc($formulir_query) ?: null;
 }
 ?>
 <style>
@@ -38,29 +40,26 @@ if (!$ambil) {
 $date = date("Y-m-d");
 $date = date('Y-m-d', strtotime($date));
 //echo $paymentDate; // echos today! 
-$query = mysqli_query($kon, "SELECT * FROM periode WHERE nama_periode='SPMB 1 Pilihan'");
+$query = mysqli_query($kon, "SELECT * FROM periode WHERE nama_periode='SPMB 1 Pilihan' LIMIT 1");
 
-if ($query) {
-  $a = mysqli_fetch_array($query);
-}
-$id_periode = $a['id_periode'];
-$nama_periode = $a['nama_periode'];
-$buka = $a['tanggal_buka'];
-$tutup = $a['tanggal_tutup'];
-$status = $a['status_periode'];
+$a = ($query) ? mysqli_fetch_assoc($query) : null;
+$buka = $a['tanggal_buka'] ?? '';
+$tutup = $a['tanggal_tutup'] ?? '';
+$status = $a['status_periode'] ?? '';
 if ($status == "Buka") {
-  if (($date >= $buka) && ($date <= $tutup)) { ?>
+  if (($date >= $buka) && ($date <= $tutup)) {
+    if ($ambil) { ?>
 
     <body style="text-align: center;">
       <div class="container">
         <div class="row">
           <div class="col-md-10 col-md-offset-1">
-            <form action="proses_daftar.php" method="post" enctype="multipart/form-data" class="f1">
+            <form action="proses_daftar.php" method="post" enctype="multipart/form-data" class="f1" novalidate>
               <input type="hidden" name="id" value="<?php echo $ambil['id_formulir']; ?>">
               <input type="hidden" name="username" value="<?php echo $ambil['username']; ?>">
               <h3>Pendaftaran SPMB Jalur Mandiri 1 Pilihan</h3>
               <p>Poltekkes Kemenkes Bengkulu</p>
-              <h4 class="text-danger"><b>*Pendaftar minimal lulusan D3/D4/S1</b></h4>
+              <p class="f1-eligibility-note">*Pendaftar minimal lulusan D3/D4/S1</p>
               <div class="f1-steps">
                 <div class="f1-progress">
                   <div class="f1-progress-line" data-now-value="25" data-number-of-steps="4" style="width: 25%;"></div>
@@ -196,7 +195,7 @@ if ($status == "Buka") {
                 </div>
                 <div class="form-group">
                   <label>Nomor Induk Keluarga(NIK) <span class="text-danger" style="font-size: large;">*</span></label>
-                  <input type="text" name="nik" placeholder="NIK Harus 16 Digit angka" maxlength="16" class="form-control"
+                  <input type="text" name="nik" placeholder="NIK Harus 16 Digit angka" maxlength="16" pattern="[0-9]{16}" inputmode="numeric" class="form-control"
                     required>
                 </div>
                 <div class="row">
@@ -253,7 +252,7 @@ if ($status == "Buka") {
                   <label>Penghasilan Orang Tua Ayah + Ibu / Penghasilan Pribadi (Perbulan)<span class="text-danger"
                       style="font-size: large;">*</span></label>
                   <select name='penghasilan_orang_tua' class='form-control'>
-                    <option>-- Pilih Penghasilan Orang Tua --</option>
+                    <option value="">-- Pilih Penghasilan Orang Tua --</option>
                     <?php include "koneksi.php";
                     $query = mysqli_query($kon, "SELECT * FROM tb_penghasilan_orangtua");
                     while ($row = mysqli_fetch_array($query)) {
@@ -361,15 +360,16 @@ if ($status == "Buka") {
                 <h4>Info Kontak</h4>
                 <div class="form-group">
                   <label>Email<span class="text-danger" style="font-size: large;">*</span></label>
-                  <input type="text" name="email" placeholder="Input Email Aktif anda" class="form-control">
+                  <input type="email" name="email" placeholder="Input Email Aktif anda" autocomplete="email" class="form-control" aria-describedby="email-help">
+                  <span id="email-help" class="help-block">Masukkan alamat email yang valid, contoh: nama@email.com.</span>
                 </div>
                 <div class="form-group">
                   <label>Nomor HP Aktif(WA)<span class="text-danger" style="font-size: large;">*</span></label>
-                  <input type="text" name="no_hp" placeholder="Input Nomor HP anda" class="form-control">
+                  <input type="text" name="no_hp" placeholder="Input Nomor HP anda" class="form-control" inputmode="numeric" pattern="[0-9]+" maxlength="15" data-digits-only autocomplete="tel-national">
                 </div>
                 <div class="form-group">
                   <label>Nomor HP Orang Tua/Wali yang bisa dihubungi<span class="text-danger" style="font-size: large;">*</span></label>
-                  <input type="text" name="no_hp_ortu" placeholder="Input Nomor HP Orang Tua anda" class="form-control">
+                  <input type="text" name="no_hp_ortu" placeholder="Input Nomor HP Orang Tua anda" class="form-control" inputmode="numeric" pattern="[0-9]+" maxlength="15" data-digits-only>
                 </div>
                 <div class="f1-buttons">
                   <button type="button" class="btn btn-warning btn-previous"><i class="fa fa-arrow-left"></i>
@@ -382,6 +382,15 @@ if ($status == "Buka") {
         </div>
       </div>
     <?php } else { ?>
+      <div class="container" style="max-width:720px; margin-top:40px;">
+        <div class="alert alert-warning" role="alert">
+          <h3 style="margin-top:0;">Formulir pendaftaran belum tersedia</h3>
+          <p>Kuota formulir pendaftaran Mandiri 1 Pilihan untuk periode ini sedang tidak tersedia. Silakan coba kembali nanti atau hubungi panitia.</p>
+          <a href="/" class="btn btn-default">Kembali ke Beranda</a>
+        </div>
+      </div>
+    <?php }
+  } else { ?>
       <div class="container" style="max-width:720px; margin-top:40px;">
         <div class="panel panel-default" style="border-radius:10px; overflow:hidden;">
           <div class="panel-heading" style="padding:18px 20px;">
@@ -448,13 +457,21 @@ if ($status == "Buka") {
   <!-- Javascript -->
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-  <script src="wizard.js"></script>
+  <script src="wizard.js?v=20261202-contact-validation"></script>
   <script>
+    if (document.querySelector('.f1')) {
     // ========================================
     // PROGRAM STUDI SELECTION LOGIC
     // ========================================
-    const asalSekolahSelect = document.getElementById('asal_sekolah');
     const programStudiSelect = document.getElementById('program_studi');
+
+    document.querySelectorAll('[data-digits-only]').forEach(function(input) {
+      input.addEventListener('input', function() {
+        const maxLength = Number(this.getAttribute('maxlength')) || Infinity;
+        const digitsOnly = this.value.replace(/\D/g, '').slice(0, maxLength);
+        if (this.value !== digitsOnly) this.value = digitsOnly;
+      });
+    });
 
     // Daftar program studi berdasarkan jenis sekolah / jurusan SMK
     const programStudiList = {
@@ -764,6 +781,7 @@ if ($status == "Buka") {
     asalSelect.addEventListener('change', () => {
       setDaerahAsal('');
     });
+    }
   </script>
     </body>
 

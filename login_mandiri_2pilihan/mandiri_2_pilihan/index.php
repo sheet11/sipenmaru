@@ -1,42 +1,37 @@
 <?php
-	$page = "Home";
-?>
-<?php
+$page = "Home";
 include "01_nav.php";
 error_reporting(0);
-include "../config/koneksi.php"; 
+include_once "../config/koneksi.php";
+$username = mysqli_real_escape_string($kon, (string) ($_SESSION['username'] ?? ''));
+$applicantQuery = mysqli_query($kon, "SELECT nama_lengkap, pilihan_prodi, pilihan_prodi2 FROM tb_formulir4 WHERE username='$username' LIMIT 1");
+$applicant = $applicantQuery ? mysqli_fetch_assoc($applicantQuery) : null;
 ?>
-
-<body>
-    <div id="page-wrapper">
-        <div id="page-inner">
-            <div class="row">
-                <div class="col-md-12">
-                    <h2>Poltekkes Kemenkes Bengkulu</h2>
-                    <h5>Selamat Datang <b><?php echo $_SESSION['nama_lengkap'];?> </b> Di Halaman Seleksi Penerimaan
-                        Mahasiswa Baru <b><?php echo $_SESSION['level'];?></b></h5>
-                    <br>
-                    <!-- <div style="margin-top: 20px; padding: 15px; border: 1px solid #ccc; background-color: #f9f9f9; border-radius: 5px;">
-                        <strong>📢 Pengumuman:</strong>
-                            <p>Tanggal Ujian Sudah Dekat, Dimohon untuk peserta segera mencetak Kartu Ujian sebagai persyaratan ujian nanti.</p>
-                        </div> -->
-                    <!-- <?php 
-                        $data = mysqli_query($kon,"SELECT * FROM tb_formulir4 WHERE username='$_SESSION[username]'");
-                        $a = mysqli_fetch_array($data);
-                        
-                        if($a['status_kelulusan_2'] == 'Lulus' || $a['status_kelulusan_2'] == 'Tidak Lulus'){ ?>
-                        <h1><a href="cetak_pengumuman_tahap2.php">Lihat Kelulusan</a></h1>
-                        <?php }elseif($a['status_lulus'] == 'Lulus' || $a['status_lulus'] == 'Tidak Lulus'){ ?> 
-                        <h1><a href="cetak_pengumuman.php">Lihat Kelulusan</a></h1>
-                        <?php }else{} ?> -->
+<div id="page-wrapper">
+    <div id="page-inner">
+        <section class="dashboard-profile-card">
+            <div class="dashboard-profile-heading">
+                <span class="dashboard-profile-icon"><i class="fa fa-user" aria-hidden="true"></i></span>
+                <div class="dashboard-profile-title">
+                    <span>Portal pendaftaran mandiri</span>
+                    <h3>Selamat datang, <?php echo htmlspecialchars((string) ($_SESSION['nama_lengkap'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></h3>
+                </div>
+                <span class="dashboard-payment-status">2 Pilihan</span>
+            </div>
+            <div class="dashboard-profile-details">
+                <div class="dashboard-profile-detail"><span>Pilihan Program Studi 1</span><strong><?php echo htmlspecialchars((string) ($applicant['pilihan_prodi'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                <div class="dashboard-profile-detail"><span>Pilihan Program Studi 2</span><strong><?php echo htmlspecialchars((string) ($applicant['pilihan_prodi2'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></strong></div>
+            </div>
+            <div class="dashboard-resource-section">
+                <h4>Akses cepat</h4>
+                <div class="dashboard-resource-actions">
+                    <a href="01_formulir.php" class="btn btn-success"><i class="fa fa-file-text-o" aria-hidden="true"></i> Formulir</a>
                 </div>
             </div>
-
-
-        </div>
-        <div>
-            <!--<a href="cetak_pengumuman.php">Lihat Kelulusan</a>-->
-        </div>
+        </section>
+        <aside class="portal-note" style="margin-top:18px">
+            <i class="fa fa-info-circle" aria-hidden="true"></i>
+            <span>Periksa kembali kedua pilihan program studi dan data pendaftaran Anda pada menu Formulir.</span>
+        </aside>
     </div>
-    </div>
-</body>
+</div>

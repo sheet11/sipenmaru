@@ -12,14 +12,14 @@ $a = mysqli_fetch_array($query);
 
 <div id="page-wrapper">
 	<div id="page-inner">
-		<div class="container-fluid" style="margin:30px;">
+		<div class="container-fluid profile-edit-container">
 			<form method="post" action="01_prosesedit_formulir.php" enctype="multipart/form-data">
-				<table width="100%" class="table table-hover">
+				<table width="100%" class="table table-hover profile-edit-table">
 					<input type="hidden" name="id_formulir" value="<?php echo "$a[id_formulir]"; ?>">
 					<tr>
 						<td colspan="3">
-							<h2>Selamat Datang</h2>
-							<h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
+							<h2>Edit Formulir Pendaftaran</h2>
+							<h5>Periksa dan perbarui informasi pada formulir pendaftaran Anda.</h5>
 							<hr>
 							</hr>
 						</td>
@@ -41,7 +41,7 @@ $a = mysqli_fetch_array($query);
 					<tr>
 						<td>Pilihan Prodi</td>
 						<td>:</td>
-						<td><select name='pilihan_prodi' class='form-control'>";
+						<td><select name='pilihan_prodi' class='form-control'>
 								<option value="<?php echo $a['pilihan_prodi']; ?>"><?php echo $a['pilihan_prodi']; ?></option>
 								<?php include "koneksi.php";
 								$query = mysqli_query($kon, "SELECT * FROM tb_prodi where aktif=3 order by nama_prodi asc");
@@ -49,7 +49,6 @@ $a = mysqli_fetch_array($query);
 									echo "<option value='$row[nama_prodi]'>$row[nama_prodi]</option>";
 								}
 								?>
-								echo"
 							</select></td>
 					</tr>
 
@@ -63,7 +62,7 @@ $a = mysqli_fetch_array($query);
 						<td>Jenis Kelamin</td>
 						<td>:</td>
 						<td>
-							<select name='jenis_kelamin' class='form-control' required>";
+							<select name='jenis_kelamin' class='form-control' required>
 								<option value="<?php echo $a['jenis_kelamin']; ?>"><?php echo $a['jenis_kelamin']; ?></option>
 								<?php include "../config/koneksi.php";
 								$query = mysqli_query($kon, "SELECT * FROM tb_jenis_kelamin ");
@@ -73,7 +72,6 @@ $a = mysqli_fetch_array($query);
 				        	";
 								}
 								?>
-								echo"
 							</select>
 						</td>
 					</tr>
@@ -81,7 +79,7 @@ $a = mysqli_fetch_array($query);
 					<tr>
 						<td>Agama</td>
 						<td>:</td>
-						<td><select name='agama' class='form-control' required>";
+						<td><select name='agama' class='form-control' required>
 								<option value="<?php echo $a['agama']; ?>"><?php echo $a['agama']; ?></option>
 								<?php include "../config/koneksi.php";
 								$query = mysqli_query($kon, "SELECT * FROM tb_agama");
@@ -91,7 +89,6 @@ $a = mysqli_fetch_array($query);
 				        	";
 								}
 								?>
-								echo"
 							</select></td>
 					</tr>
 
@@ -159,7 +156,7 @@ $a = mysqli_fetch_array($query);
 					<tr>
 						<td>Pekerjaan Orang Tua</td>
 						<td>:</td>
-						<td><select name='pekerjaan_orang_tua' class='form-control'>";
+						<td><select name='pekerjaan_orang_tua' class='form-control'>
 								<option value="<?php echo $a['pekerjaan_orang_tua']; ?>"><?php echo $a['pekerjaan_orang_tua']; ?></option>
 								<?php include "../config/koneksi.php";
 								$query = mysqli_query($kon, "SELECT * FROM tb_pekerjaan_orangtua");
@@ -169,14 +166,13 @@ $a = mysqli_fetch_array($query);
 				        	";
 								}
 								?>
-								echo"
 							</select></td>
 					</tr>
 
 					<tr>
 						<td>Penghasilan Orang Tua</td>
 						<td>:</td>
-						<td><select name='penghasilan_orang_tua' class='form-control'>";
+						<td><select name='penghasilan_orang_tua' class='form-control'>
 								<option value="<?php echo $a['penghasilan_orang_tua']; ?>"><?php echo $a['penghasilan_orang_tua']; ?></option>
 								<?php include "../config/koneksi.php";
 								$query = mysqli_query($kon, "SELECT * FROM tb_penghasilan_orangtua");
@@ -186,7 +182,6 @@ $a = mysqli_fetch_array($query);
 				        	";
 								}
 								?>
-								echo"
 							</select></td>
 					</tr>
 
@@ -223,7 +218,7 @@ $a = mysqli_fetch_array($query);
 					<tr>
 						<td>Asal PT</td>
 						<td>:</td>
-						<td><select name='asal_sekolah' class='form-control' required>";
+						<td><select name='asal_sekolah' class='form-control' required>
 								<option value="<?php echo $a['asal_sekolah']; ?>"><?php echo $a['asal_sekolah']; ?></option>
 								<?php include "../config/koneksi.php";
 								$query = mysqli_query($kon, "SELECT * FROM tb_asal_sekolah WHERE status_sekolah='1'");
@@ -233,14 +228,13 @@ $a = mysqli_fetch_array($query);
 				        	";
 								}
 								?>
-								echo"
 							</select></td>
 					</tr>
 
 					<tr>
 						<td>Keterangan PT</td>
 						<td>:</td>
-						<td><select name='keterangan_sekolah' class='form-control' required>";
+						<td><select name='keterangan_sekolah' class='form-control' required>
 								<option value="<?php echo $a['keterangan_sekolah']; ?>"><?php echo $a['keterangan_sekolah']; ?></option>
 								<?php include "../config/koneksi.php";
 								$query = mysqli_query($kon, "SELECT * FROM tb_keterangan_sekolah");
@@ -250,7 +244,6 @@ $a = mysqli_fetch_array($query);
 				        	";
 								}
 								?>
-								echo"
 							</select></td>
 					</tr>
 
@@ -269,8 +262,8 @@ $a = mysqli_fetch_array($query);
 					<tr>
 						<td colspan="2">&nbsp;</td>
 						<td>
-							<input type="submit" name="submit" value="Simpan" class="btn btn-danger">
-							<input type="reset" name="submit" value="Hapus" class="btn btn-success">
+							<input type="submit" name="submit" value="Simpan" class="btn btn-success">
+							<input type="reset" name="submit" value="Hapus" class="btn grade-action-secondary">
 						</td>
 					</tr>
 				</table>

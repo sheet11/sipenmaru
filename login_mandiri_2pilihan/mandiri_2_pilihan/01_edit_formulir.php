@@ -2,299 +2,139 @@
 include "01_nav.php";
 include "../assets/js/date.php";
 error_reporting(0);
-?>
+require_once "../config/koneksi.php";
 
-<?php
-require_once("../config/koneksi.php");
-$query = mysqli_query($kon, "select * from tb_formulir4 where id_formulir='$_GET[id_formulir]'");
-$a = mysqli_fetch_array($query);
-?>
+$formId = (int) ($_GET['id_formulir'] ?? 0);
+$applicantQuery = mysqli_query($kon, "SELECT * FROM tb_formulir4 WHERE id_formulir='$formId' LIMIT 1");
+$applicant = $applicantQuery ? mysqli_fetch_assoc($applicantQuery) : null;
+$escape = static function ($value) {
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+};
+$loadOptions = static function ($sql, $valueKey, $labelKey) use ($kon) {
+    $options = [];
+    $result = mysqli_query($kon, $sql);
+    if ($result) {
+        while ($row = mysqli_fetch_assoc($result)) {
+            $options[] = ['value' => $row[$valueKey] ?? '', 'label' => $row[$labelKey] ?? ''];
+        }
+    }
+    return $options;
+};
+$programOptions = $loadOptions("SELECT * FROM tb_prodi WHERE aktif=4 ORDER BY nama_prodi DESC", 'nama_prodi', 'nama_prodi');
+$genderOptions = $loadOptions("SELECT * FROM tb_jenis_kelamin", 'nama_jenis_kelamin', 'nama_jenis_kelamin');
+$religionOptions = $loadOptions("SELECT * FROM tb_agama", 'nama_agama', 'nama_agama');
+$jobOptions = $loadOptions("SELECT * FROM tb_pekerjaan_orangtua", 'nama_pekerjaan_orangtua', 'nama_pekerjaan_orangtua');
+$incomeOptions = $loadOptions("SELECT * FROM tb_penghasilan_orangtua", 'jumlah_penghasilan_orangtua', 'keterangan');
+$schoolOptions = $loadOptions("SELECT * FROM tb_asal_sekolah WHERE status_sekolah='2' ORDER BY asal_sekolah DESC", 'asal_sekolah', 'asal_sekolah');
+$schoolNoteOptions = $loadOptions("SELECT * FROM tb_keterangan_sekolah", 'keterangan_sekolah', 'keterangan_sekolah');
 
+$renderSelectOptions = static function ($options, $selectedValue, $escape) {
+    $selectedValue = (string) ($selectedValue ?? '');
+    $hasCurrent = false;
+    foreach ($options as $option) {
+        if ((string) $option['value'] === $selectedValue) {
+            $hasCurrent = true;
+            break;
+        }
+    }
+    if (!$hasCurrent) {
+        if ($selectedValue === '') {
+            echo '<option value="" selected>Pilih salah satu</option>';
+        } else {
+            echo '<option value="' . $escape($selectedValue) . '" selected>' . $escape($selectedValue) . '</option>';
+        }
+    }
+    foreach ($options as $option) {
+        $value = (string) $option['value'];
+        $label = (string) $option['label'];
+        echo '<option value="' . $escape($value) . '"' . ($value === $selectedValue ? ' selected' : '') . '>' . $escape($label) . '</option>';
+    }
+};
+?>
 <div id="page-wrapper">
-	<div id="page-inner">
-		<div class="container-fluid" style="margin:30px;">
-			<form method="post" action="01_prosesedit_formulir.php" enctype="multipart/form-data">
-				<table width="100%" class="table table-hover">
-					<input type="hidden" name="id_formulir" value="<?php echo "$a[id_formulir]"; ?>">
-					<tr>
-						<td colspan="3">
-							<h2>Selamat Datang</h2>
-							<h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
-							<hr>
-							</hr>
-						</td>
-					</tr>
+    <div id="page-inner">
+        <?php if (!$applicant) { ?>
+            <div class="grade-semester-empty">Data formulir tidak ditemukan.</div>
+        <?php } else { ?>
+            <section class="profile-edit-container profile-form-card">
+                <header class="profile-form-heading">
+                    <span class="profile-view-icon"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></span>
+                    <div>
+                        <span class="profile-view-eyebrow">Perbarui data pendaftaran</span>
+                        <h2>Edit Formulir Pendaftaran</h2>
+                        <p>Periksa kembali data pada kedua pilihan Anda sebelum menyimpan perubahan.</p>
+                    </div>
+                    <span class="profile-view-id">ID <?php echo $escape($applicant['username']); ?></span>
+                </header>
 
-					<tr>
-						<td width="15%">ID/Nomor Kartu Ujian</td>
-						<td width="2%">:</td>
-						<td><input type="text" maxlength="20" value="<?php echo $a['username']; ?>" disabled class="form-control"></td>
-					</tr>
+                <form method="post" action="01_prosesedit_formulir.php" enctype="multipart/form-data" class="profile-form">
+                    <input type="hidden" name="id_formulir" value="<?php echo (int) $applicant['id_formulir']; ?>">
 
-					<tr>
-						<td>Nama Lengkap</td>
-						<td>:</td>
-						<td><input type="text" value="<?php echo $a['nama_lengkap']; ?>" disabled class="form-control"></td>
-					</tr>
+                    <section class="profile-form-section">
+                        <h3><i class="fa fa-user-o" aria-hidden="true"></i> Identitas dan pilihan program studi</h3>
+                        <div class="profile-form-grid">
+                            <div class="profile-form-field"><label for="profile-username">ID / Nomor Kartu Ujian</label><input id="profile-username" type="text" maxlength="20" value="<?php echo $escape($applicant['username']); ?>" disabled class="form-control"></div>
+                            <div class="profile-form-field"><label for="profile-name">Nama Lengkap</label><input id="profile-name" type="text" value="<?php echo $escape($applicant['nama_lengkap']); ?>" disabled class="form-control"></div>
+                            <div class="profile-form-field"><label for="profile-program-1">Pilihan Program Studi 1</label><select id="profile-program-1" name="pilihan_prodi" class="form-control"><?php $renderSelectOptions($programOptions, $applicant['pilihan_prodi'], $escape); ?></select></div>
+                            <div class="profile-form-field"><label for="profile-program-2">Pilihan Program Studi 2</label><select id="profile-program-2" name="pilihan_prodi2" class="form-control"><?php $renderSelectOptions($programOptions, $applicant['pilihan_prodi2'], $escape); ?></select></div>
+                        </div>
+                    </section>
 
-					<tr>
-						<td>Pilihan Prodi 1</td>
-						<td>:</td>
-						<td><select name='pilihan_prodi' class='form-control'>";
-								<option value="<?php echo $a['pilihan_prodi']; ?> ">
-									<?php echo $a['pilihan_prodi']; ?></option>
-								<?php include "../config/koneksi.php";
-								$query = mysqli_query($kon, "SELECT * FROM tb_prodi where aktif=4 order by nama_prodi desc ");
-								while ($row = mysqli_fetch_array($query)) {
-									echo "
-				        	<option value='$row[nama_prodi]'>$row[nama_prodi]</option>
-				        	";
-								}
-								?>
-								echo"
-							</select></td>
-					</tr>
+                    <section class="profile-form-section">
+                        <h3><i class="fa fa-address-card-o" aria-hidden="true"></i> Data pribadi</h3>
+                        <div class="profile-form-grid">
+                            <div class="profile-form-field profile-form-field-wide"><label for="profile-address">Alamat</label><textarea id="profile-address" name="alamat" class="form-control" required><?php echo $escape($applicant['alamat']); ?></textarea></div>
+                            <div class="profile-form-field"><label for="profile-gender">Jenis Kelamin</label><select id="profile-gender" name="jenis_kelamin" class="form-control" required><?php $renderSelectOptions($genderOptions, $applicant['jenis_kelamin'], $escape); ?></select></div>
+                            <div class="profile-form-field"><label for="profile-religion">Agama</label><select id="profile-religion" name="agama" class="form-control" required><?php $renderSelectOptions($religionOptions, $applicant['agama'], $escape); ?></select></div>
+                            <div class="profile-form-field"><label for="profile-phone">No. Handphone</label><input id="profile-phone" type="number" name="no_hp" value="<?php echo $escape($applicant['no_hp']); ?>" class="form-control" required></div>
+                            <div class="profile-form-field"><label for="profile-birthplace">Tempat Lahir</label><input id="profile-birthplace" type="text" name="tempat_lahir" value="<?php echo $escape($applicant['tempat_lahir']); ?>" class="form-control" required></div>
+                            <div class="profile-form-field"><label for="profile-birthdate">Tanggal Lahir</label><input id="profile-birthdate" type="date" name="tanggal_lahir" value="<?php echo $escape($applicant['tanggal_lahir']); ?>" class="form-control" required></div>
+                            <div class="profile-form-field"><label for="profile-weight">Berat Badan (kg)</label><input id="profile-weight" type="number" name="berat_badan" value="<?php echo $escape($applicant['berat_badan']); ?>" class="form-control" required></div>
+                            <div class="profile-form-field"><label for="profile-height">Tinggi Badan (cm)</label><input id="profile-height" type="number" name="tinggi_badan" value="<?php echo $escape($applicant['tinggi_badan']); ?>" class="form-control" required></div>
+                            <div class="profile-form-field"><label for="profile-blood">Golongan Darah</label><select id="profile-blood" name="golongan_darah" class="form-control" required>
+                                <?php foreach (['AB', 'A', 'B', 'O'] as $bloodType) { ?><option value="<?php echo $bloodType; ?>"<?php echo ($applicant['golongan_darah'] ?? '') === $bloodType ? ' selected' : ''; ?>><?php echo $bloodType; ?></option><?php } ?>
+                            </select></div>
+                            <div class="profile-form-field"><label for="profile-nik">Nomor Induk Keluarga (NIK)</label><input id="profile-nik" type="number" name="nik" value="<?php echo $escape($applicant['nik']); ?>" class="form-control" required></div>
+                        </div>
+                    </section>
 
-					<tr>
-						<td>Pilihan Prodi 2</td>
-						<td>:</td>
-						<td><select name='pilihan_prodi2' class='form-control'>";
-								<option value="<?php echo $a['pilihan_prodi2']; ?>">
-									<?php echo $a['pilihan_prodi2']; ?></option>
-								<?php include "../config/koneksi.php";
-								$query = mysqli_query($kon, "SELECT * FROM tb_prodi where aktif=4 order by nama_prodi desc");
-								while ($row = mysqli_fetch_array($query)) {
-									echo "
-				        	<option value='$row[nama_prodi]'>$row[nama_prodi]</option>
-				        	";
-								}
-								?>
-								echo"
-							</select></td>
-					</tr>
+                    <section class="profile-form-section">
+                        <h3><i class="fa fa-users" aria-hidden="true"></i> Data orang tua</h3>
+                        <div class="profile-form-grid">
+                            <div class="profile-form-field"><label for="profile-parent">Nama Orang Tua</label><input id="profile-parent" type="text" name="nama_orang_tua" value="<?php echo $escape($applicant['nama_orang_tua']); ?>" class="form-control" required></div>
+                            <div class="profile-form-field"><label for="profile-job">Pekerjaan Orang Tua</label><select id="profile-job" name="pekerjaan_orang_tua" class="form-control"><?php $renderSelectOptions($jobOptions, $applicant['pekerjaan_orang_tua'], $escape); ?></select></div>
+                            <div class="profile-form-field"><label for="profile-income">Penghasilan Orang Tua</label><select id="profile-income" name="penghasilan_orang_tua" class="form-control"><?php $renderSelectOptions($incomeOptions, $applicant['penghasilan_orang_tua'], $escape); ?></select></div>
+                            <div class="profile-form-field"><label for="profile-bpjs">No. Kartu BPJS</label><input id="profile-bpjs" type="number" name="kartu_bpjs" value="<?php echo $escape($applicant['kartu_bpjs']); ?>" class="form-control" required></div>
+                        </div>
+                    </section>
 
-					<tr>
-						<td>Alamat</td>
-						<td>:</td>
-						<td><textarea name="alamat" class="form-control" required><?php echo $a['alamat']; ?></textarea></td>
-					</tr>
+                    <section class="profile-form-section">
+                        <h3><i class="fa fa-graduation-cap" aria-hidden="true"></i> Asal pendidikan</h3>
+                        <div class="profile-form-grid">
+                            <div class="profile-form-field"><label for="profile-school-name">Nama Sekolah</label><input id="profile-school-name" type="text" name="nama_sekolah" value="<?php echo $escape($applicant['nama_sekolah']); ?>" class="form-control" required></div>
+                            <div class="profile-form-field"><label for="profile-accreditation">Akreditasi Sekolah</label><select id="profile-accreditation" name="akreditasi" class="form-control" required>
+                                <?php foreach (['0' => 'Tidak Terakreditasi', 'A' => 'Terakreditasi A', 'B' => 'Terakreditasi B', 'C' => 'Terakreditasi C'] as $value => $label) { ?><option value="<?php echo $value; ?>"<?php echo (string) ($applicant['akreditasi'] ?? '') === $value ? ' selected' : ''; ?>><?php echo $label; ?></option><?php } ?>
+                            </select></div>
+                            <div class="profile-form-field"><label for="profile-school-origin">Asal Sekolah</label><select id="profile-school-origin" name="asal_sekolah" class="form-control" required><?php $renderSelectOptions($schoolOptions, $applicant['asal_sekolah'], $escape); ?></select></div>
+                            <div class="profile-form-field"><label for="profile-school-note">Keterangan Sekolah</label><select id="profile-school-note" name="keterangan_sekolah" class="form-control" required><?php $renderSelectOptions($schoolNoteOptions, $applicant['keterangan_sekolah'], $escape); ?></select></div>
+                            <div class="profile-form-field profile-form-field-wide"><label for="profile-region">Daerah Asal</label><input id="profile-region" type="text" name="daerah_asal" value="<?php echo $escape($applicant['daerah_asal']); ?>" class="form-control" required></div>
+                        </div>
+                    </section>
 
-					<tr>
-						<td>Jenis Kelamin</td>
-						<td>:</td>
-						<td>
-							<select name='jenis_kelamin' class='form-control' required>";
-								<option value="<?php echo $a['jenis_kelamin']; ?>"><?php echo $a['jenis_kelamin']; ?></option>
-								<?php include "../config/koneksi.php";
-								$query = mysqli_query($kon, "SELECT * FROM tb_jenis_kelamin ");
-								while ($row = mysqli_fetch_array($query)) {
-									echo "
-				        	<option value='$row[nama_jenis_kelamin]'>$row[nama_jenis_kelamin]</option>
-				        	";
-								}
-								?>
-								echo"
-							</select>
-						</td>
-					</tr>
+                    <section class="profile-form-section profile-form-photo-section">
+                        <h3><i class="fa fa-camera" aria-hidden="true"></i> Foto pendaftar</h3>
+                        <?php $currentPhoto = basename((string) ($applicant['nama_foto'] ?? '')); ?>
+                        <?php if ($currentPhoto !== '') { ?><div class="profile-current-photo"><img src="../assets/img/<?php echo rawurlencode($currentPhoto); ?>" alt="Foto saat ini"><span>Foto saat ini</span></div><?php } ?>
+                        <div class="profile-form-field"><label for="profile-photo">Ganti Foto (opsional)</label><input id="profile-photo" type="file" name="gambar" class="form-control"><small class="profile-form-help">Pilih file jika ingin mengganti foto yang tersimpan.</small></div>
+                    </section>
 
-					<tr>
-						<td>Agama</td>
-						<td>:</td>
-						<td><select name='agama' class='form-control' required>";
-								<option value="<?php echo $a['agama']; ?>"><?php echo $a['agama']; ?></option>
-								<?php include "../config/koneksi.php";
-								$query = mysqli_query($kon, "SELECT * FROM tb_agama");
-								while ($row = mysqli_fetch_array($query)) {
-									echo "
-				        	<option value='$row[nama_agama]'>$row[nama_agama]</option>
-				        	";
-								}
-								?>
-								echo"
-							</select></td>
-					</tr>
-
-					<tr>
-						<td>No Handphone</td>
-						<td>:</td>
-						<td><input type="number" name="no_hp" value="<?php echo $a['no_hp']; ?>" class="form-control" required></td>
-					</tr>
-
-					<tr>
-						<td>Tempat Lahir</td>
-						<td>:</td>
-						<td><input type="text" name="tempat_lahir" value="<?php echo $a['tempat_lahir']; ?>" class="form-control" required></td>
-					</tr>
-
-					<tr>
-						<td>Tanggal Lahir</td>
-						<td>:</td>
-						<td><input type="date" name="tanggal_lahir" id="tgls" value="<?php echo $a['tanggal_lahir']; ?>" class="form-control" required></td>
-					</tr>
-
-					<tr>
-						<td>Berat Badan</td>
-						<td>:</td>
-						<td><input type="number" name="berat_badan" value="<?php echo $a['berat_badan']; ?>" class="form-control" required></td>
-					</tr>
-
-					<tr>
-						<td>Tinggi Badan</td>
-						<td>:</td>
-						<td><input type="number" name="tinggi_badan" value="<?php echo $a['tinggi_badan']; ?>" class="form-control" required></td>
-					</tr>
-
-					<tr>
-						<td>Golongan Darah</td>
-						<td>:</td>
-						<td><select name="golongan_darah" class="form-control" required>
-								<option value="AB" <?php if ($a['golongan_darah'] == 'AB') {
-														echo "selected";
-													} ?>>AB</option>
-								<option value="A" <?php if ($a['golongan_darah'] == 'A') {
-														echo "selected";
-													} ?>>A</option>
-								<option value="B" <?php if ($a['golongan_darah'] == 'B') {
-														echo "selected";
-													} ?>>B</option>
-								<option value="O" <?php if ($a['golongan_darah'] == 'O') {
-														echo "selected";
-													} ?>>O</option>
-							</select></td>
-					</tr>
-
-					<tr>
-						<td>Nomor Induk Keluarga (NIK)</td>
-						<td>:</td>
-						<td><input type="number" name="nik" value="<?php echo $a['nik']; ?>" class="form-control" required></td>
-					</tr>
-
-					<tr>
-						<td>Nama Orang Tua</td>
-						<td>:</td>
-						<td><input type="text" name="nama_orang_tua" value="<?php echo $a['nama_orang_tua']; ?>" class="form-control" required></td>
-					</tr>
-
-					<tr>
-						<td>Pekerjaan Orang Tua</td>
-						<td>:</td>
-						<td><select name='pekerjaan_orang_tua' class='form-control'>";
-								<option value="<?php echo $a['pekerjaan_orang_tua']; ?>"><?php echo $a['pekerjaan_orang_tua']; ?></option>
-								<?php include "../config/koneksi.php";
-								$query = mysqli_query($kon, "SELECT * FROM tb_pekerjaan_orangtua");
-								while ($row = mysqli_fetch_array($query)) {
-									echo "
-				        	<option value='$row[nama_pekerjaan_orangtua]'>$row[nama_pekerjaan_orangtua]</option>
-				        	";
-								}
-								?>
-								echo"
-							</select></td>
-					</tr>
-
-					<tr>
-						<td>Penghasilan Orang Tua</td>
-						<td>:</td>
-						<td><select name='penghasilan_orang_tua' class='form-control'>";
-								<option value="<?php echo $a['penghasilan_orang_tua']; ?>"><?php echo $a['penghasilan_orang_tua']; ?></option>
-								<?php include "../config/koneksi.php";
-								$query = mysqli_query($kon, "SELECT * FROM tb_penghasilan_orangtua");
-								while ($row = mysqli_fetch_array($query)) {
-									echo "
-				        	<option value='$row[jumlah_penghasilan_orangtua]'>$row[keterangan]</option>
-				        	";
-								}
-								?>
-								echo"
-							</select></td>
-					</tr>
-
-					<tr>
-						<td>NO Kartu BPJS</td>
-						<td>:</td>
-						<td><input type="number" name="kartu_bpjs" value="<?php echo $a['kartu_bpjs']; ?>" class="form-control" required></td>
-					</tr>
-
-					<tr>
-						<td>Nama Sekolah</td>
-						<td>:</td>
-						<td><input type="text" name="nama_sekolah" value="<?php echo $a['nama_sekolah']; ?>" class="form-control" required></td>
-					</tr>
-					<tr>
-						<td>Akreditasi Sekolah</td>
-						<td>:</td>
-						<td><select name="akreditasi" class="form-control" required>
-								<option value="0" <?php if ($a['akreditasi'] == '0') {
-														echo "selected";
-													} ?>>Tidak Terakreditasi</option>
-								<option value="A" <?php if ($a['akreditasi'] == 'A') {
-														echo "selected";
-													} ?>>Terakreditasi A</option>
-								<option value="B" <?php if ($a['akreditasi'] == 'B') {
-														echo "selected";
-													} ?>>Terakreditasi B</option>
-								<option value="C" <?php if ($a['akreditasi'] == 'C') {
-														echo "selected";
-													} ?>>Terakreditasi C</option>
-							</select></td>
-					</tr>
-
-					<tr>
-						<td>Asal Sekolah</td>
-						<td>:</td>
-						<td><select name='asal_sekolah' class='form-control' required>";
-								<option value="<?php echo $a['asal_sekolah']; ?>"><?php echo $a['asal_sekolah']; ?></option>
-								<?php include "../config/koneksi.php";
-								$query = mysqli_query($kon, "SELECT * FROM tb_asal_sekolah WHERE status_sekolah='2' order by asal_sekolah desc");
-								while ($row = mysqli_fetch_array($query)) {
-									echo "
-				        	<option value='$row[asal_sekolah]'>$row[asal_sekolah]</option>
-				        	";
-								}
-								?>
-								echo"
-							</select></td>
-					</tr>
-
-					<tr>
-						<td>Keterangan Sekolah</td>
-						<td>:</td>
-						<td><select name='keterangan_sekolah' class='form-control' required>";
-								<option value="<?php echo $a['keterangan_sekolah']; ?>"><?php echo $a['keterangan_sekolah']; ?></option>
-								<?php include "../config/koneksi.php";
-								$query = mysqli_query($kon, "SELECT * FROM tb_keterangan_sekolah");
-								while ($row = mysqli_fetch_array($query)) {
-									echo "
-				        	<option value='$row[keterangan_sekolah]'>$row[keterangan_sekolah]</option>
-				        	";
-								}
-								?>
-								echo"
-							</select></td>
-					</tr>
-
-					<tr>
-						<td>Daerah Asal</td>
-						<td>:</td>
-						<td><input type="text" name="daerah_asal" value="<?php echo $a['daerah_asal']; ?>" class="form-control" required></td>
-					</tr>
-
-					<tr>
-						<td>Foto</td>
-						<td>: </td>
-						<td><input type="file" name="gambar" class="form-control"></td>
-					</tr>
-
-					<tr>
-						<td colspan="2">&nbsp;</td>
-						<td>
-							<input type="submit" name="submit" value="Simpan" class="btn btn-danger">
-							<input type="reset" name="submit" value="Hapus" class="btn btn-success">
-						</td>
-					</tr>
-				</table>
-			</form>
-		</div>
-	</div>
+                    <div class="profile-form-actions">
+                        <a href="01_formulir.php" class="btn grade-action-secondary"><i class="fa fa-arrow-left" aria-hidden="true"></i> Batal</a>
+                        <button type="reset" class="btn grade-action-secondary"><i class="fa fa-undo" aria-hidden="true"></i> Hapus Perubahan</button>
+                        <button type="submit" name="submit" value="Simpan" class="btn btn-success"><i class="fa fa-save" aria-hidden="true"></i> Simpan Perubahan</button>
+                    </div>
+                </form>
+            </section>
+        <?php } ?>
+    </div>
 </div>

@@ -12,13 +12,13 @@
 	
 <div id="page-wrapper">
 	<div id="page-inner">
-	    <div class="container-fluid" style="margin:30px;">
-			<form method="post" action="01_prosesedit_formulir(1).php" enctype="multipart/form-data">	
-				<table width="100%" class="table table-hover">
+	    <div class="container-fluid profile-edit-container">
+			<form method="post" action="01_prosesedit_formulir(1).php" enctype="multipart/form-data">
+				<table width="100%" class="table table-hover profile-edit-table">
 					<input type="hidden" name="id_formulir" value="<?php echo "$a[id_formulir]"; ?>">
 					<tr>
-						<td colspan="3"><h2>Selamat Datang</h2>   
-		    							<h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
+						<td colspan="3"><h2>Edit Formulir Pendaftaran</h2>
+							<h5>Periksa dan perbarui informasi pada formulir pendaftaran Anda.</h5>
 										<hr></hr></td> 
 					</tr>
 

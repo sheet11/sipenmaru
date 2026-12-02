@@ -11,9 +11,11 @@
 ?>
 	
 <div id="page-wrapper">
-    <div class="container-fluid" style="margin:30px;">
-		<form method="post" action="02_prosesedit_nilai.php" enctype="multipart/form-data">	
-			<table width="100%" class="table table-hover">
+	<div id="page-inner">
+	<div class="container-fluid grade-edit-container">
+		<form method="post" action="02_prosesedit_nilai.php" enctype="multipart/form-data">
+			<div class="grade-input-heading"><div><span class="grade-input-eyebrow">Nilai akademik</span><h2>Edit Nilai Semester</h2><p>Perbarui nilai pengetahuan dan keterampilan semester Anda.</p></div></div>
+			<div class="table-responsive"><table width="100%" class="table table-hover grade-edit-table">
 				<input type="hidden" name="id_nilai" value="<?php echo "$a[id_nilai]"; ?>">
 				<tr>
 					<td colspan="3"><h2>Selamat Datang</h2>   
@@ -141,14 +143,15 @@
 					<td><input type="number" name="prak_mulok" class="form-control" value="<?php echo $a['prak_mulok']; ?>"> </td>
 				</tr>
 
-				<tr>
+				<tr class="grade-edit-actions">
 					<td>&nbsp;</td>
 					<td >
-						<input type="submit" name="submit" value="Simpan" class="btn btn-danger">
-						<input type="reset" name="submit" value="Hapus" class="btn btn-success">
+						<input type="submit" name="submit" value="Simpan" class="btn btn-success">
+						<input type="reset" name="submit" value="Hapus" class="btn grade-action-secondary">
 					</td>
 				</tr>
-			</table>
+			</table></div>
 		</form>
+	</div>
 	</div>
 </div>

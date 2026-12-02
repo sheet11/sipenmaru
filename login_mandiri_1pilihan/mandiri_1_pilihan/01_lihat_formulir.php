@@ -1,173 +1,95 @@
-<?php 
-	include "01_nav.php";
-	include "../assets/js/date.php";
-	error_reporting(0); 
-?>
-
 <?php
-	require_once("../config/koneksi.php");
-	$query=mysqli_query($kon,"select * from tb_formulir5 where id_formulir='$_GET[id_formulir]'");
-	$a=mysqli_fetch_array($query);
+include "01_nav.php";
+error_reporting(0);
+include_once "../config/koneksi.php";
+$formId = (int) ($_GET['id_formulir'] ?? 0);
+$query = mysqli_query($kon, "SELECT * FROM tb_formulir5 WHERE id_formulir='$formId'");
+$applicant = $query ? mysqli_fetch_assoc($query) : null;
+$escape = static function ($value) {
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+};
 ?>
-	
 <div id="page-wrapper">
-	<div id="page-inner">
-	    <div class="container-fluid" style="margin:30px;">
-				<table width="100%" class="table table-hover">
-					<tr>
-						<td colspan="3"><h2>Formulir</h2>   
-										<hr></hr></td> 
-					</tr>
+    <div id="page-inner">
+        <?php if (!$applicant) { ?>
+            <div class="grade-semester-empty">Data formulir tidak ditemukan.</div>
+        <?php } else {
+            $photo = basename((string) ($applicant['nama_foto'] ?? ''));
+        ?>
+            <section class="profile-view-card">
+                <header class="profile-view-heading">
+                    <span class="profile-view-icon"><i class="fa fa-file-text-o" aria-hidden="true"></i></span>
+                    <div>
+                        <span class="profile-view-eyebrow">Data pendaftaran</span>
+                        <h2>Formulir Pendaftaran</h2>
+                        <p>Ringkasan data yang telah Anda masukkan.</p>
+                    </div>
+                    <span class="profile-view-id">ID <?php echo $escape($applicant['username']); ?></span>
+                </header>
 
-					<tr>
-						<td width="15%">ID/Nomor Kartu Ujian</td>
-						<td width="2%">:</td>
-						<td><?php echo $a['username']; ?></td>
-					</tr>
+                <section class="profile-view-section">
+                    <h3><i class="fa fa-user-o" aria-hidden="true"></i> Identitas dan pilihan</h3>
+                    <div class="profile-view-grid">
+                        <div class="profile-view-item"><span>Nama Lengkap</span><strong><?php echo $escape($applicant['nama_lengkap']); ?></strong></div>
+                        <div class="profile-view-item"><span>Program Studi</span><strong><?php echo $escape($applicant['pilihan_prodi']); ?></strong></div>
+                        <div class="profile-view-item profile-view-item-wide"><span>ID / Nomor Kartu Ujian</span><strong><?php echo $escape($applicant['username']); ?></strong></div>
+                    </div>
+                </section>
 
-		    
-				    <tr>
-						<td>Nama Lengkap</td>
-						<td>:</td>
-						<td><?php echo $a['nama_lengkap']; ?></td>
-					</tr>
+                <section class="profile-view-section">
+                    <h3><i class="fa fa-address-card-o" aria-hidden="true"></i> Data pribadi</h3>
+                    <div class="profile-view-grid">
+                        <div class="profile-view-item profile-view-item-wide"><span>Alamat</span><strong><?php echo $escape($applicant['alamat']); ?></strong></div>
+                        <div class="profile-view-item"><span>Jenis Kelamin</span><strong><?php echo $escape($applicant['jenis_kelamin']); ?></strong></div>
+                        <div class="profile-view-item"><span>Agama</span><strong><?php echo $escape($applicant['agama']); ?></strong></div>
+                        <div class="profile-view-item"><span>No. Handphone</span><strong><?php echo $escape($applicant['no_hp']); ?></strong></div>
+                        <div class="profile-view-item"><span>Tempat Lahir</span><strong><?php echo $escape($applicant['tempat_lahir']); ?></strong></div>
+                        <div class="profile-view-item"><span>Tanggal Lahir</span><strong><?php echo $escape($applicant['tanggal_lahir']); ?></strong></div>
+                        <div class="profile-view-item"><span>Berat Badan</span><strong><?php echo $escape($applicant['berat_badan']); ?> kg</strong></div>
+                        <div class="profile-view-item"><span>Tinggi Badan</span><strong><?php echo $escape($applicant['tinggi_badan']); ?> cm</strong></div>
+                        <div class="profile-view-item"><span>Golongan Darah</span><strong><?php echo $escape($applicant['golongan_darah']); ?></strong></div>
+                        <div class="profile-view-item"><span>NIK</span><strong><?php echo $escape($applicant['nik']); ?></strong></div>
+                    </div>
+                </section>
 
-					<tr>
-						<td>Pilihan Prodi</td>
-						<td>:</td>
-						<td><?php echo $a['pilihan_prodi']; ?>
-					</tr>
+                <section class="profile-view-section">
+                    <h3><i class="fa fa-users" aria-hidden="true"></i> Data orang tua</h3>
+                    <div class="profile-view-grid">
+                        <div class="profile-view-item"><span>Nama Orang Tua</span><strong><?php echo $escape($applicant['nama_orang_tua']); ?></strong></div>
+                        <div class="profile-view-item"><span>Pekerjaan Orang Tua</span><strong><?php echo $escape($applicant['pekerjaan_orang_tua']); ?></strong></div>
+                        <div class="profile-view-item"><span>Penghasilan Orang Tua</span><strong><?php echo $escape($applicant['penghasilan_orang_tua']); ?></strong></div>
+                        <div class="profile-view-item"><span>No. Kartu BPJS</span><strong><?php echo $escape($applicant['kartu_bpjs']); ?></strong></div>
+                    </div>
+                </section>
 
-					<tr>
-						<td>Alamat</td>
-						<td>:</td>
-						<td><?php echo $a['alamat']; ?></td>
-					</tr>
-				    
-				    <tr>
-				        <td>Jenis Kelamin</td>
-				        <td>:</td>
-				        <td>
-				        	<?php echo $a['jenis_kelamin']; ?>
-				        </td>
-				    </tr>
+                <section class="profile-view-section">
+                    <h3><i class="fa fa-graduation-cap" aria-hidden="true"></i> Asal pendidikan</h3>
+                    <div class="profile-view-grid">
+                        <div class="profile-view-item"><span>Nama Perguruan Tinggi Asal</span><strong><?php echo $escape($applicant['nama_sekolah']); ?></strong></div>
+                        <div class="profile-view-item"><span>Akreditasi</span><strong><?php echo $escape($applicant['akreditasi']); ?></strong></div>
+                        <div class="profile-view-item"><span>Asal Perguruan Tinggi</span><strong><?php echo $escape($applicant['asal_sekolah']); ?></strong></div>
+                        <div class="profile-view-item"><span>Keterangan</span><strong><?php echo $escape($applicant['keterangan_sekolah']); ?></strong></div>
+                        <div class="profile-view-item profile-view-item-wide"><span>Daerah Asal</span><strong><?php echo $escape($applicant['daerah_asal']); ?></strong></div>
+                    </div>
+                </section>
 
-					<tr>
-						<td>Agama</td>
-						<td>:</td>
-						<td><?php echo $a['agama']; ?></option>
-					</tr>
-		    
-					<tr>
-						<td>No Handphone</td>
-						<td>:</td>
-						<td><?php echo $a['no_hp']; ?></td>
-					</tr>
+                <section class="profile-view-section profile-view-photo-section">
+                    <h3><i class="fa fa-camera" aria-hidden="true"></i> Foto pendaftar</h3>
+                    <?php if ($photo !== '') { ?>
+                        <a class="profile-view-photo" href="../assets/img/<?php echo rawurlencode($photo); ?>" target="_blank" rel="noopener">
+                            <img src="../assets/img/<?php echo rawurlencode($photo); ?>" alt="Foto <?php echo $escape($applicant['nama_lengkap']); ?>">
+                            <span><i class="fa fa-search-plus" aria-hidden="true"></i> Lihat foto</span>
+                        </a>
+                    <?php } else { ?>
+                        <div class="profile-view-photo-empty"><i class="fa fa-image" aria-hidden="true"></i> Foto belum diunggah.</div>
+                    <?php } ?>
+                </section>
 
-				    <tr>
-						<td>Tempat Lahir</td>
-						<td>:</td>
-						<td><?php echo $a['tempat_lahir']; ?></td>
-					</tr>   
-
-					<tr>
-						<td>Tanggal Lahir</td>
-						<td>:</td>
-						<td><?php echo $a['tanggal_lahir']; ?></td>
-					</tr>
-
-					<tr>
-						<td>Berat Badan</td>
-						<td>:</td>
-						<td><?php echo $a['berat_badan']; ?></td>
-					</tr>
-
-					<tr>
-						<td>Tinggi Badan</td>
-						<td>:</td>
-						<td><?php echo $a['tinggi_badan']; ?></td>
-					</tr>
-
-					<tr>
-						<td>Golongan Darah</td>
-						<td>:</td>
-						<td><?php echo $a['golongan_darah']; ?></td>
-					</tr>
-					
-					<tr>
-						<td>Nomor Induk Keluarga (NIK)</td>
-						<td>:</td>
-						<td><?php echo $a['nik']; ?></td>
-					</tr>
-
-					<tr>
-						<td>Nama Orang Tua</td>
-						<td>:</td>
-						<td><?php echo $a['nama_orang_tua']; ?></td>
-					</tr>
-
-					<tr>
-						<td>Pekerjaan Orang Tua</td>
-						<td>:</td>
-						<td><?php echo $a['pekerjaan_orang_tua']; ?>
-					</tr>
-					
-					<tr>
-						<td>Penghasilan Orang Tua</td>
-						<td>:</td>
-						<td><?php echo $a['penghasilan_orang_tua']; ?></td>
-					</tr>
-					
-					<tr>
-						<td>NO Kartu BPJS</td>
-						<td>:</td>
-						<td><?php echo $a['kartu_bpjs']; ?></td>
-					</tr>
-
-					<tr>
-						<td>Nama Sekolah</td>
-						<td>:</td>
-						<td><?php echo $a['nama_sekolah']; ?></td>
-					</tr>
-					<tr>
-						<td>Akreditasi Sekolah</td>
-						<td>:</td>
-						<td><?php echo $a['akreditasi']; ?></td>
-					</tr>
-		    
-				    <tr>
-						<td>Asal Sekolah</td>
-						<td>:</td>
-						<td><?php echo $a['asal_sekolah']; ?></td>
-					</tr>
-
-					<tr>
-						<td>Keterangan Sekolah</td>
-						<td>:</td>
-						<td><?php echo $a['keterangan_sekolah']; ?></td>
-					</tr>
-
-				    <tr>
-				        <td>Daerah Asal</td>
-				        <td>:</td>
-				        <td><?php echo $a['daerah_asal']; ?></td>
-				    </tr>
-
-					<tr>
-						<td>Foto</td>
-						<td>: </td>
-						<<td rowspan=14 width=164 valign="top"><a href="../assets/img/<?php echo $a['nama_foto'];?>" class="fancy">
-              <img src="../assets/img/<?php echo $a['nama_foto'];?>" alt="" width=150 height=175 border="0" /></td>
-					</tr>
-
-					<tr>
-						<td colspan="2">&nbsp;</td>
-						<td >
-							<a href="01_formulir.php" class="btn btn-primary">Kembali</a>
-							<!-- <input type="reset" name="submit" value="Hapus" class="btn btn-success"> -->
-						</td>
-					</tr>
-				</table>
-		</div>
-	</div>
+                <div class="profile-view-actions">
+                    <a href="01_formulir.php" class="btn grade-action-secondary"><i class="fa fa-arrow-left" aria-hidden="true"></i> Kembali ke Formulir</a>
+                    <a href="01_edit_formulir.php?id_formulir=<?php echo (int) $applicant['id_formulir']; ?>" class="btn btn-success"><i class="fa fa-pencil" aria-hidden="true"></i> Edit Formulir</a>
+                </div>
+            </section>
+        <?php } ?>
+    </div>
 </div>

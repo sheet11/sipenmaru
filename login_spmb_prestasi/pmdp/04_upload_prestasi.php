@@ -95,7 +95,35 @@ document.addEventListener('DOMContentLoaded', function() {
     <h5>Kelola dan pantau prestasi yang Anda ajukan.</h5>
     <div>
       <hr>
-      <a class="btn btn-success btn-sm" href="04_input_prestasi.php"><i class="fa fa-plus"></i> Tambah Prestasi</a>
+      <a id="add-prestasi-button" class="btn btn-success btn-sm" href="04_input_prestasi.php"><i class="fa fa-plus"></i> Tambah Prestasi</a>
+      <script>
+      document.addEventListener('DOMContentLoaded', function() {
+          var addPrestasiButton = document.getElementById('add-prestasi-button');
+          if (!addPrestasiButton) return;
+
+          addPrestasiButton.addEventListener('click', function(event) {
+              event.preventDefault();
+              var targetUrl = this.href;
+              var message = 'Prestasi Yang di input Hanya Selama SMA';
+
+              if (window.Swal) {
+                  Swal.fire({
+                      icon: 'info',
+                      title: 'Informasi Prestasi',
+                      text: message,
+                      confirmButtonText: 'Mengerti',
+                      customClass: prestigeAlertClasses('portal-swal-confirm'),
+                      buttonsStyling: false
+                  }).then(function() {
+                      window.location.assign(targetUrl);
+                  });
+              } else {
+                  window.alert(message);
+                  window.location.assign(targetUrl);
+              }
+          });
+      });
+      </script>
       <hr>
 
 <?php

@@ -1,83 +1,50 @@
-<?php 
-	include"01_nav.php";
-	error_reporting(0);
-	include "../config/koneksi.php"; 
+<?php
+include "01_nav.php";
+error_reporting(0);
+include_once "../config/koneksi.php";
+$username = mysqli_real_escape_string($kon, (string) ($_SESSION['username'] ?? ''));
+$query = mysqli_query($kon, "SELECT * FROM tb_prestasi WHERE username='$username' ORDER BY tingkat ASC");
+$hasPrestasi = $query && mysqli_num_rows($query) > 0;
+$tingkatText = [1 => 'Internasional', 2 => 'Nasional', 3 => 'Regional', 4 => 'Provinsi', 5 => 'Kabupaten', 6 => 'Kecamatan'];
 ?>
-
 <div id="page-wrapper">
-	<div id="page-inner">
-		<h2>Selamat Datang</h2>   
-	    <h5>Di Halaman Sistem Informasi Pendaftaran Mahasiswa Baru Online</h5>
-		<div>
-			<hr>
-			<div class="table-responsive">
-				<?php 
-				$jqt=mysqli_num_rows(mysqli_query($kon,"select * from tb_prestasi where username='$_SESSION[username]' order by tingkat asc"));
-				if($jqt==0)
-				{
-					?>
-					<a class="btn btn-success btn-sm" href="04_input_prestasi.php"><i class="fa fa-plus"></i> Tambah Prestasi</a>
-					<?php
-				}
-				?>
-				
-				<table class="table table-bordered table-hover table-striped">
-					<thead>
-						<th>No.</th>
-						<th>Nama Prestasi</th>
-						<th>Tingkat</th>
-						<th>Bukti</th>
-						<th>Tanggal Sertifikat</th>
-						<th>Keterangan</th>
-						<th>Aksi</th>
-					</thead>
-					<?php 
-					$no=1;
-					$qt=mysqli_query($kon,"select * from tb_prestasi where username='$_SESSION[username]' order by tingkat asc");
-					while($q=mysqli_fetch_array($qt))
-					{
-						?>
-						<tr>
-							<td><?php echo $no;?></td>
-							<td><?php echo $q['nama'];?></td>
-							<td><?php 
-							if($q['tingkat']==1)
-                    {
-                        $nprestasi='Internasional';
-                    }
-                    elseif($q['tingkat']==2)
-                    {
-                        $nprestasi='Nasional';
-                    }
-                    elseif($q['tingkat']==3)
-                    {
-                        $nprestasi='Regional';
-                    }
-                    elseif($q['tingkat']==4)
-                    {
-                        $nprestasi='Provinsi';
-                    }
-                    elseif($q['tingkat']==5)
-                    {
-                        $nprestasi='Kabupaten/Kota';
-                    }
-                    elseif($q['tingkat']==6)
-                    {
-                        $nprestasi='Sekolah';
-                    }echo $nprestasi;?></td>
-							<td><a href="prestasi/<?php echo $q['bukti_n'];?>" target="_blank">
-								<img src="prestasi/<?php echo $q['bukti_n'];?>" width="200"></a></td>
-							<td><?php echo $q['tgl'];?></td>
-							<td><?php echo $q['ket'];?></td>
-							<td><a href="04_delete_prestasi.php?id=<?php echo $q['id'];?>" class="btn btn-danger btn-sm" onclick="return confirm('Anda yakin ingin menghapus data ini?')"><i class="fa fa-trash"></i></a></td>
-						</tr>
-
-						<?php
-						$no++;
-					}
-					?>
-				</table>
-			</div>
-		</div>
-	</div>
+    <div id="page-inner">
+        <h2>Prestasi</h2>
+        <h5>Tambahkan dan periksa prestasi yang mendukung pendaftaran Anda.</h5>
+        <hr>
+        <?php if (!$hasPrestasi) { ?>
+            <div class="prestasi-form-actions" style="margin-bottom:18px">
+                <a class="btn btn-success" href="04_input_prestasi.php"><i class="fa fa-plus" aria-hidden="true"></i> Tambah Prestasi</a>
+            </div>
+            <div class="grade-semester-empty">Belum ada prestasi yang ditambahkan.</div>
+        <?php } else { ?>
+            <h2 class="prestasi-section-title">Data Prestasi</h2>
+            <div class="prestasi-table-scroll">
+                <table class="table table-bordered prestasi-data-table prestasi-table-standard">
+                    <colgroup><col style="width:6%"><col style="width:22%"><col style="width:16%"><col style="width:14%"><col style="width:20%"><col style="width:12%"><col style="width:10%"></colgroup>
+                    <thead><tr><th>No</th><th>Nama Prestasi</th><th>Tingkat</th><th>Tanggal</th><th>Bukti</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+                    <tbody>
+                    <?php $number = 1; while ($row = mysqli_fetch_assoc($query)) {
+                        $proof = basename((string) ($row['bukti_n'] ?? ''));
+                        $proofUrl = 'prestasi/' . rawurlencode($proof);
+                    ?>
+                        <tr>
+                            <td><?php echo $number++; ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['nama'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars($tingkatText[(int) $row['tingkat']] ?? '-', ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['tgl'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="prestasi-proof-cell">
+                                <?php if ($proof !== '') { ?>
+                                    <a class="prestasi-proof-link" href="<?php echo htmlspecialchars($proofUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener" aria-label="Buka bukti prestasi"><img src="<?php echo htmlspecialchars($proofUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="Bukti prestasi" loading="lazy"></a>
+                                <?php } else { ?><span class="prestasi-proof-missing">Bukti tidak tersedia</span><?php } ?>
+                            </td>
+                            <td><?php echo htmlspecialchars((string) $row['ket'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><a href="04_delete_prestasi.php?id=<?php echo (int) $row['id']; ?>" class="btn btn-danger btn-sm prestasi-delete-btn" onclick="return confirm('Anda yakin ingin menghapus data ini?')"><i class="fa fa-trash" aria-hidden="true"></i> Hapus</a></td>
+                        </tr>
+                    <?php } ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php } ?>
+    </div>
 </div>

@@ -2,88 +2,64 @@
 include "01_nav.php";
 error_reporting(0);
 include "../config/koneksi.php";
+
+$username = mysqli_real_escape_string($kon, (string) ($_SESSION['username'] ?? ''));
+$query = mysqli_query($kon, "SELECT * FROM tb_formulir5 WHERE username='$username'");
+$hasApplicant = false;
 ?>
 
 <div id="page-wrapper">
-	<div id="page-inner">
-		<h2>Form Upload Berkas</h2>
-		<h5>Detail Berkas Yang perlu di isi</h5>
-		<hr>
-		</hr>
-		<div class="table-responsive">
-			<table class="table table-bordered table-striped">
-				<thead>
-					<tr class="info">
-						<th width="5%">No.</th>
-						<th>ID </th>
-						<th>Nama Lengkap </th>
-						<th>Prodi</th>
-						<th>Akreditasi Prodi </th>
-						<th>Ijazah </th>
-						<th>Tranksrip Nilai </th>
-						<th width="10%">Aksi</th>
-					</tr>
-				</thead>
-				<?php
-				$query = mysqli_query($kon, "select * from tb_formulir5 where username='$_SESSION[username]' ");
+    <div id="page-inner">
+        <h2>Upload Berkas Pendaftaran</h2>
+        <h5>Periksa kelengkapan dokumen persyaratan pendaftaran Anda.</h5>
+        <hr>
 
-				$i =  +1;
-				while ($a = mysqli_fetch_array($query)) {
-					echo "
-				<tr>
-					<td>$i</td>
-					<td>$a[username]</td>
-					<td>$a[nama_lengkap]</td>
-					<td>$a[pilihan_prodi]</td>
-					<td>";
+        <?php if ($query) { ?>
+            <?php while ($applicant = mysqli_fetch_assoc($query)) {
+                $hasApplicant = true;
+                $applicantId = htmlspecialchars((string) $applicant['username'], ENT_QUOTES, 'UTF-8');
+                $fullName = htmlspecialchars((string) $applicant['nama_lengkap'], ENT_QUOTES, 'UTF-8');
+                $program = htmlspecialchars((string) $applicant['pilihan_prodi'], ENT_QUOTES, 'UTF-8');
+                $documentFields = [
+                    ['label' => 'Akreditasi Program Studi', 'filename' => trim((string) ($applicant['photo1'] ?? ''))],
+                    ['label' => 'Ijazah', 'filename' => trim((string) ($applicant['photo2'] ?? ''))],
+                    ['label' => 'Transkrip Nilai', 'filename' => trim((string) ($applicant['photo3'] ?? ''))],
+                ];
+            ?>
+                <section class="recommendation-card">
+                    <div class="recommendation-card-header">
+                        <span class="recommendation-icon"><i class="fa fa-folder-open-o" aria-hidden="true"></i></span>
+                        <div>
+                            <span class="recommendation-eyebrow">Berkas pendaftaran</span>
+                            <h3><?php echo $fullName; ?></h3>
+                        </div>
+                    </div>
+                    <div class="recommendation-card-details">
+                        <div class="recommendation-detail"><span>ID Pendaftar</span><strong><?php echo $applicantId; ?></strong></div>
+                        <div class="recommendation-detail"><span>Program Studi</span><strong><?php echo $program; ?></strong></div>
+                    </div>
+                    <div class="registration-completion-grid upload-berkas-status-grid">
+                        <?php foreach ($documentFields as $document) { ?>
+                            <div class="registration-completion-item">
+                                <span><?php echo htmlspecialchars($document['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <?php if ($document['filename'] !== '') { ?>
+                                    <a href="../assets/berkas/<?php echo rawurlencode(basename($document['filename'])); ?>" target="_blank" rel="noopener" class="recommendation-status is-complete"><i class="fa fa-check-circle" aria-hidden="true"></i> Sudah diunggah — Lihat</a>
+                                <?php } else { ?>
+                                    <span class="recommendation-status is-pending"><i class="fa fa-clock-o" aria-hidden="true"></i> Belum diunggah</span>
+                                <?php } ?>
+                            </div>
+                        <?php } ?>
+                    </div>
+                    <div class="registration-status-actions">
+                        <span class="registration-print-hint"><i class="fa fa-info-circle" aria-hidden="true"></i> Pastikan semua berkas jelas dan dapat dibaca.</span>
+                        <a href="03_upload.php" class="btn btn-success"><i class="fa fa-upload" aria-hidden="true"></i> Upload / Perbarui Berkas</a>
+                    </div>
+                </section>
+            <?php } ?>
+        <?php } ?>
 
-					if ($a['photo1'] == null) {
-						echo "
-							<a class='btn btn-sm btn-danger'><b>Belum di Upload</b></a>
-							";
-					} else {
-						echo "<a href='../assets/berkas/$a[photo1]' alt='Image description' target='_blank' class='btn btn-sm btn-success'><b>Sudah Upload</b></a> ";
-					}
-
-					echo "</td>
-				
-					<td>";
-					if ($a['photo2'] == null) {
-						echo "
-							<a class='btn btn-sm btn-danger'><b>Belum di Upload</b></a>
-							";
-					} else {
-						echo "<a href='../assets/berkas/$a[photo2]' alt='Image description' target='_blank' class='btn btn-sm btn-success'><b>Sudah di Upload</b></a> ";
-					}
-
-					echo "</td>
-					<td>";
-					if ($a['photo3'] == null) {
-						echo "
-							<a class='btn btn-sm btn-danger'><b>Belum di Upload</b></a>
-							";
-					} else {
-						echo "<a href='../assets/berkas/$a[photo3]' alt='Image description' target='_blank' class='btn btn-sm btn-success'><b>Sudah di Upload</b></a> ";
-					}
-
-					echo "</td>
-					<td>
-						<a href='03_upload.php' class='btn btn-sm btn-danger'><b class='fa fa-upload'>Upload Berkas</b></a>
-					</td>
-					</tr>
-					</table>";
-
-
-					$i++;
-				}
-				?>
-				<tr>
-					<td><b>Catatan</b><br>
-						1. Klik Tombol Upload Berkas Untuk Melengkapi Berkas</br>
-					</td>
-				</tr>
-			</table>
-
-
-		</div>
-	</div>
+        <?php if (!$hasApplicant) { ?>
+            <div class="grade-semester-empty">Data pendaftar belum tersedia.</div>
+        <?php } ?>
+    </div>
+</div>

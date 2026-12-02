@@ -40,7 +40,10 @@ if ($row && $row['level'] == "MANDIRI 1 PILIHAN") {
 	}
 
 } else {
-	error_reporting(E_ALL);
-	ini_set('display_errors', 'On');
-	echo "<meta http-equiv='refresh' content=';url=index.php' />Username atau password salah coba ulangi lagi";
+	if (session_status() !== PHP_SESSION_ACTIVE) {
+		session_start();
+	}
+	$_SESSION['login_error'] = 'ID pendaftar atau password tidak sesuai. Silakan coba kembali.';
+	header('Location: index.php');
+	exit;
 }
