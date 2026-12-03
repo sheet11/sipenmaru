@@ -481,7 +481,7 @@ if ($prodiResult === false) {
     }
 
     #pmdp-table {
-        table-layout: fixed;
+        table-layout: auto;
         width: 100%;
     }
 
@@ -494,28 +494,12 @@ if ($prodiResult === false) {
     #pmdp-table thead th {
         font-size: 12px;
         overflow-wrap: anywhere;
-        position: sticky;
-        top: 0;
         vertical-align: middle;
-        z-index: 2;
-    }
-
-    #pmdp-table thead tr:first-child th {
-        background: #d9eaf7;
-        font-size: 13px;
-        position: sticky;
-        text-align: center;
-        top: 0;
-        z-index: 4;
-    }
-
-    #pmdp-table thead tr:nth-child(2) th {
-        top: 34px;
-        z-index: 3;
     }
 
     #pmdp-table.pmdp-detail-view {
         min-width: 2200px;
+        width: max-content !important;
         table-layout: auto;
     }
 
@@ -527,26 +511,6 @@ if ($prodiResult === false) {
 
     #pmdp-table tbody td:nth-child(-n+4) {
         text-align: left;
-    }
-
-    #pmdp-table th:nth-child(1),
-    #pmdp-table td:nth-child(1) {
-        width: 6%;
-    }
-
-    #pmdp-table th:nth-child(2),
-    #pmdp-table td:nth-child(2) {
-        width: 12%;
-    }
-
-    #pmdp-table th:nth-child(3),
-    #pmdp-table td:nth-child(3) {
-        width: 25%;
-    }
-
-    #pmdp-table th:nth-child(4),
-    #pmdp-table td:nth-child(4) {
-        width: 25%;
     }
 
     #pmdp-table tbody td:nth-child(1) {
@@ -725,6 +689,7 @@ if ($prodiResult === false) {
                 processing: true,
                 serverSide: true,
                 deferRender: true,
+                autoWidth: true,
                 scrollX: true,
                 scrollCollapse: true,
                 pageLength: 10,
@@ -758,6 +723,18 @@ if ($prodiResult === false) {
                         var value = Number(data);
                         return isFinite(value) ? value.toFixed(2) : data;
                     }
+                }, {
+                    targets: 0,
+                    width: '60px'
+                }, {
+                    targets: 1,
+                    width: '90px'
+                }, {
+                    targets: 2,
+                    width: '150px'
+                }, {
+                    targets: 3,
+                    width: '260px'
                 }],
                 columns: [{
                         data: 'nomor',
@@ -909,7 +886,7 @@ if ($prodiResult === false) {
             });
             table.columns().visible(false, false);
             table.columns(finalColumns).visible(true, false);
-            table.columns.adjust();
+            table.columns.adjust().draw(false);
             $('#toggle-detail')
                 .removeClass('btn-warning')
                 .addClass('btn-info')
@@ -944,7 +921,7 @@ if ($prodiResult === false) {
             table.columns().visible(false, false);
             table.columns(detailVisible ? defaultColumns.concat(detailColumns) : defaultColumns)
                 .visible(true, false);
-            table.columns.adjust();
+            table.columns.adjust().draw(false);
             $('#toggle-final')
                 .removeClass('btn-warning')
                 .addClass('btn-success')
@@ -963,7 +940,7 @@ if ($prodiResult === false) {
             $table.removeClass('pmdp-detail-view');
             table.columns().visible(false, false);
             table.columns(finalOnly ? finalColumns : defaultColumns).visible(true, false);
-            table.columns.adjust();
+            table.columns.adjust().draw(false);
             $('#toggle-detail')
                 .removeClass('btn-warning')
                 .addClass('btn-info')
