@@ -482,13 +482,41 @@ if ($prodiResult === false) {
 
     #pmdp-table {
         table-layout: fixed;
-        width: 100% !important;
+        width: 100%;
+    }
+
+    .pmdp-table-container {
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: visible;
     }
 
     #pmdp-table thead th {
         font-size: 12px;
         overflow-wrap: anywhere;
+        position: sticky;
+        top: 0;
         vertical-align: middle;
+        z-index: 2;
+    }
+
+    #pmdp-table thead tr:first-child th {
+        background: #d9eaf7;
+        font-size: 13px;
+        position: sticky;
+        text-align: center;
+        top: 0;
+        z-index: 4;
+    }
+
+    #pmdp-table thead tr:nth-child(2) th {
+        top: 34px;
+        z-index: 3;
+    }
+
+    #pmdp-table.pmdp-detail-view {
+        min-width: 2200px;
+        table-layout: auto;
     }
 
     #pmdp-table tbody td {
@@ -697,7 +725,8 @@ if ($prodiResult === false) {
                 processing: true,
                 serverSide: true,
                 deferRender: true,
-                scrollX: false,
+                scrollX: true,
+                scrollCollapse: true,
                 pageLength: 10,
                 lengthMenu: [10, 25, 50, 100],
                 searchDelay: 400,
@@ -911,6 +940,7 @@ if ($prodiResult === false) {
         $('#toggle-detail').on('click', function () {
             finalOnly = false;
             detailVisible = !detailVisible;
+            $table.toggleClass('pmdp-detail-view', detailVisible);
             table.columns().visible(false, false);
             table.columns(detailVisible ? defaultColumns.concat(detailColumns) : defaultColumns)
                 .visible(true, false);
@@ -930,6 +960,7 @@ if ($prodiResult === false) {
         $('#toggle-final').on('click', function () {
             finalOnly = !finalOnly;
             detailVisible = false;
+            $table.removeClass('pmdp-detail-view');
             table.columns().visible(false, false);
             table.columns(finalOnly ? finalColumns : defaultColumns).visible(true, false);
             table.columns.adjust();
