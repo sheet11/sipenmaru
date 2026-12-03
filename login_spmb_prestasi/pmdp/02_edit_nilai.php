@@ -60,7 +60,7 @@ $subjects = [
                         <div class="grade-subject-card">
                             <label for="<?php echo $subject[1]; ?>"><?php echo htmlspecialchars($subject[0], ENT_QUOTES, 'UTF-8'); ?></label>
                             <div class="grade-score-control">
-                                <input id="<?php echo $subject[1]; ?>" type="number" name="<?php echo $field; ?>" class="form-control" value="<?php echo htmlspecialchars((string) ($a[$field] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" inputmode="numeric">
+                                <input id="<?php echo $subject[1]; ?>" type="number" name="<?php echo $field; ?>" class="form-control nilai-edit" value="<?php echo htmlspecialchars((string) ($a[$field] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" min="0" max="100" step="1" inputmode="numeric" required>
                                 <span>/ 100</span>
                             </div>
                         </div>
@@ -72,6 +72,58 @@ $subjects = [
                     <button type="submit" name="submit" class="btn btn-success"><i class="fa fa-save" aria-hidden="true"></i> Simpan Nilai</button>
                 </div>
             </form>
-        </div>
-    </div>
 </div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+(function() {
+    var form = document.querySelector('.grade-input-form');
+    var scoreInputs = document.querySelectorAll('.nilai-edit');
+    var validationMessage = 'Nilai tidak boleh di bawah 75, kecuali 0 jika mata pelajaran tidak ada di rapor.';
+
+    function validateScore(input, showMessage) {
+        var value = input.value.trim();
+        input.setCustomValidity('');
+        if (value === '' || value === '0') return true;
+
+        var score = Number(value);
+        if (!Number.isInteger(score) || score < 75 || score > 100) {
+            input.setCustomValidity(validationMessage);
+            if (showMessage) input.reportValidity();
+            return false;
+        }
+        return true;
+    }
+
+    scoreInputs.forEach(function(input) {
+        input.addEventListener('input', function() {
+            validateScore(input, input.value.trim() !== '');
+        });
+    });
+
+    form.addEventListener('submit', function(event) {
+        var firstInvalid = null;
+        scoreInputs.forEach(function(input) {
+            if (!validateScore(input, false) && !firstInvalid) firstInvalid = input;
+        });
+        if (firstInvalid) {
+            event.preventDefault();
+            firstInvalid.reportValidity();
+            firstInvalid.focus();
+        }
+    });
+
+    var status = new URLSearchParams(window.location.search).get('status');
+    if (status === 'invalid_grade') {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Nilai belum sesuai',
+            text: validationMessage,
+            confirmButtonText: 'Mengerti'
+        });
+        window.history.replaceState({}, document.title, window.location.pathname + '?id_nilai=' + encodeURIComponent(new URLSearchParams(window.location.search).get('id_nilai') || ''));
+    }
+})();
+</script>
