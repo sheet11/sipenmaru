@@ -149,9 +149,6 @@ include "session.php";
                   <li><a href="09_pekerjaan_orangtua.php"><i class="fa fa-circle-o"></i>Pekerjaan Ayah</a></li>
                   <li><a href="09_pekerjaan_orangtua_ibu.php"><i class="fa fa-circle-o"></i>Pekerjaan Ibu</a></li>
 
-                  <li><a href="09_daftar_nilai_pmdp.php"><i class="fa fa-circle-o"></i>Daftar Nilai PMDP</a></li>
-                   <li><a href="09_daftar_nilai_pmdp_prestasi_2027.php"><i class="fa fa-circle-o"></i>Daftar Nilai PMDP Prestasi 2027</a></li>
-                   <li><a href="09_ranking_pmdp_prestasi_2027.php"><i class="fa fa-sort-amount-desc"></i>Ranking PMDP Prestasi 2027</a></li>
                 </ul>
               </li>
               <li class="treeview">
@@ -174,9 +171,19 @@ include "session.php";
                   <li><a href="09_pekerjaan_orangtua.php"><i class="fa fa-circle-o"></i>Pekerjaan Ayah</a></li>
                   <li><a href="09_pekerjaan_orangtua_ibu.php"><i class="fa fa-circle-o"></i>Pekerjaan Ibu</a></li>
 
+                </ul>
+              </li>
+              <li class="treeview">
+                <a href="09_ranking_pmdp_prestasi_2027.php"><i class="fa fa-sort-amount-desc"></i>Laporan Rangking<span
+                    class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span></a>
+                <ul class="treeview-menu">
+                  <li><a href="09_dashboard_ranking_pmdp_prestasi_2027.php"><i class="fa fa-dashboard"></i>Dashboard
+                      Ranking</a></li>
+                  <li><a href="09_ranking_pmdp_prestasi_2027.php"><i class="fa fa-sort-amount-desc"></i>Ranking PMDP
+                      Prestasi</a></li>
+                  <li><a href="09_daftar_nilai_pmdp_prestasi_2027.php"><i class="fa fa-circle-o"></i>Daftar Nilai PMDP
+                      Prestasi</a></li>
                   <li><a href="09_daftar_nilai_pmdp.php"><i class="fa fa-circle-o"></i>Daftar Nilai PMDP</a></li>
-                   <li><a href="09_daftar_nilai_pmdp_prestasi_2027.php"><i class="fa fa-circle-o"></i>Daftar Nilai PMDP Prestasi 2027</a></li>
-                   <li><a href="09_ranking_pmdp_prestasi_2027.php"><i class="fa fa-sort-amount-desc"></i>Ranking PMDP Prestasi 2027</a></li>
                 </ul>
               </li>
             </ul>
@@ -258,8 +265,8 @@ include "session.php";
                     <li><a href="01_laporan_keterangan_sekolah_1pil_mandiri.php"><i
                           class="fa fa-circle-o"></i>Keterangan
                         Sekolah</a></li>
-                    <li><a href="01_laporan1pil_golongan_darah.php"><i
-                          class="fa fa-circle-o"></i>Golongan Darah</a></li>
+                    <li><a href="01_laporan1pil_golongan_darah.php"><i class="fa fa-circle-o"></i>Golongan Darah</a>
+                    </li>
                     <li><a href="01_laporan1pil_pekerjaan.php"><i class="fa fa-circle-o"></i>Pekerjaan Orang Tua</a>
                     </li>
                     <li><a href="01_laporan1pil_penghasilan_ortu.php"><i class="fa fa-circle-o"></i>Penghasilan Orang
@@ -279,8 +286,7 @@ include "session.php";
                 </li>
                 <li><a href="01_laporan_keterangan_sekolah_1pil_mandiri_sb.php"><i class="fa fa-circle-o"></i>Keterangan
                     Sekolah</a></li>
-                <li><a href="01_laporan1pil_golongan_darah_sb.php"><i
-                      class="fa fa-circle-o"></i>Golongan Darah</a></li>
+                <li><a href="01_laporan1pil_golongan_darah_sb.php"><i class="fa fa-circle-o"></i>Golongan Darah</a></li>
                 <li><a href="01_laporan1pil_pekerjaan_sb.php"><i class="fa fa-circle-o"></i>Pekerjaan Orang Tua</a>
                 </li>
                 <li><a href="01_laporan1pil_penghasilan_ortu_sb.php"><i class="fa fa-circle-o"></i>Penghasilan Orang
@@ -309,8 +315,7 @@ include "session.php";
                 </li>
                 <li><a href="01_laporan_keterangan_sekolah_2pil_mandiri.php"><i class="fa fa-circle-o"></i>Keterangan
                     Sekolah</a></li>
-                <li><a href="01_laporan2pil_golongan_darah.php"><i
-                      class="fa fa-circle-o"></i>Golongan Darah</a></li>
+                <li><a href="01_laporan2pil_golongan_darah.php"><i class="fa fa-circle-o"></i>Golongan Darah</a></li>
                 <li><a href="01_laporan2pil_pekerjaan.php"><i class="fa fa-circle-o"></i>Pekerjaan Orang Tua</a></li>
                 <li><a href="01_laporan2pil_penghasilan_ortu.php"><i class="fa fa-circle-o"></i>Penghasilan Orang
                     Tua</a>
@@ -336,8 +341,7 @@ include "session.php";
             </li>
             <li><a href="01_laporan_keterangan_sekolah_2pil_mandiri_sb.php"><i class="fa fa-circle-o"></i>Keterangan
                 Sekolah</a></li>
-            <li><a href="01_laporan2pil_golongan_darah_sb.php"><i
-                  class="fa fa-circle-o"></i>Golongan Darah</a></li>
+            <li><a href="01_laporan2pil_golongan_darah_sb.php"><i class="fa fa-circle-o"></i>Golongan Darah</a></li>
             <li><a href="01_laporan2pil_pekerjaan_sb.php"><i class="fa fa-circle-o"></i>Pekerjaan Orang Tua</a></li>
             <li><a href="01_laporan2pil_penghasilan_ortu_sb.php"><i class="fa fa-circle-o"></i>Penghasilan Orang
                 Tua</a>
@@ -450,7 +454,7 @@ include "session.php";
       }
     </style>
     <script>
-      document.addEventListener("DOMContentLoaded", function() {
+      document.addEventListener("DOMContentLoaded", function () {
         const links = document.querySelectorAll(".sidebar-menu a");
         const currentPage = location.pathname.split("/").pop();
 

@@ -117,6 +117,12 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
                 <button id="muat-ranking" class="btn btn-success">
                     <i class="fa fa-refresh"></i> Muat Ranking
                 </button>
+                <button id="export-ranking" class="btn btn-info">
+                    <i class="fa fa-file-excel-o"></i> Export Ranking
+                </button>
+                <button id="export-ranking-prodi" class="btn btn-primary">
+                    <i class="fa fa-files-o"></i> Export per Prodi
+                </button>
                 <button id="kunci-ranking" class="btn btn-warning">
                     <i class="fa fa-lock"></i> Kunci Ranking
                 </button>
@@ -132,16 +138,6 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
                 </div>
                 <hr>
                 <div id="ranking-pesan"></div>
-                <div id="ringkasan-ranking" class="row" style="margin-bottom:15px;"></div>
-                <div class="table-responsive">
-                    <table id="ringkasan-prodi" class="table table-bordered table-condensed">
-                        <thead><tr>
-                            <th>Program Studi</th><th>Peserta</th><th>Lengkap</th>
-                            <th>Belum Lengkap</th><th>Lulus</th><th>Cadangan</th>
-                        </tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
                 <table id="ranking-table" class="table table-bordered table-striped table-hover" style="width:100%">
                     <thead><tr>
                         <th>Ranking</th><th>ID</th><th>Nama</th><th>Program Studi</th>
@@ -198,57 +194,6 @@ $prodiResult = mysqli_query($kon, "SELECT DISTINCT pilihan_prodi FROM tb_formuli
         $('#ranking-pesan').html('<div class="alert alert-' + type + '">' + text + '</div>');
     }
 
-    function updateSummary(rows) {
-        var summary = {
-            total: rows.length, lengkap: 0, belum: 0, lulus: 0, cadangan: 0, prodi: {}
-        };
-        rows.forEach(function (row) {
-            var namaProdi = row.pilihan_prodi || 'Belum memilih prodi';
-            if (!summary.prodi[namaProdi]) {
-                summary.prodi[namaProdi] = {
-                    peserta: 0, lengkap: 0, belum: 0, lulus: 0, cadangan: 0
-                };
-            }
-            var item = summary.prodi[namaProdi];
-            item.peserta++;
-            if (row.data_lengkap) {
-                summary.lengkap++;
-                item.lengkap++;
-            } else {
-                summary.belum++;
-                item.belum++;
-            }
-            if (row.status === 'LULUS') {
-                summary.lulus++;
-                item.lulus++;
-            } else if (row.status === 'CADANGAN') {
-                summary.cadangan++;
-                item.cadangan++;
-            }
-        });
-        var cards = [
-            ['Total Peserta', summary.total, 'primary'],
-            ['Data Lengkap', summary.lengkap, 'success'],
-            ['Perlu Dilengkapi', summary.belum, 'warning'],
-            ['Lulus', summary.lulus, 'success'],
-            ['Cadangan', summary.cadangan, 'info']
-        ];
-        $('#ringkasan-ranking').html(cards.map(function (card) {
-            return '<div class="col-md-2 col-sm-4 col-xs-6"><div class="small-box bg-' +
-                card[2] + '"><div class="inner"><h3>' + card[1] +
-                '</h3><p>' + card[0] + '</p></div></div></div>';
-        }).join(''));
-        var rowsHtml = '';
-        Object.keys(summary.prodi).sort().forEach(function (prodi) {
-            var item = summary.prodi[prodi];
-            rowsHtml += '<tr><td>' + $('<div>').text(prodi).html() + '</td><td>' +
-                item.peserta + '</td><td>' + item.lengkap + '</td><td>' +
-                item.belum + '</td><td>' + item.lulus + '</td><td>' +
-                item.cadangan + '</td></tr>';
-        });
-        $('#ringkasan-prodi tbody').html(rowsHtml);
-    }
-
     function tampilkanKuota() {
         var html = '';
         $('#kuota-form').empty();
@@ -276,7 +221,6 @@ function loadQuota() {
         if (locked) {
             $.getJSON('09_ranking_pmdp_prestasi_2027.php?action=lock', function (response) {
                 var rows = response.snapshot || [];
-                updateSummary(rows);
                 table.clear().rows.add(rows).draw();
                 pesan('Menampilkan snapshot ranking yang sudah dikunci.', 'warning');
             }).fail(function () {
@@ -318,7 +262,6 @@ function loadQuota() {
                         rows.push(item);
                     });
                 });
-                updateSummary(rows);
                 table.clear().rows.add(rows).draw();
                 pesan('Ranking berhasil dimuat. Periksa kuota sebelum menetapkan hasil resmi.', 'success');
             }).fail(function () { pesan('Ranking gagal dimuat.', 'danger'); });
@@ -371,6 +314,183 @@ function loadQuota() {
         $.when.apply($, requests).done(function () { loadQuota(); loadRanking(); });
     });
     $('#muat-ranking').on('click', loadRanking);
+    $('#export-ranking').on('click', function () {
+        var rows = table.rows({ search: 'applied' }).data().toArray();
+        if (!rows.length) {
+            pesan('Belum ada data ranking untuk diekspor.', 'warning');
+            return;
+        }
+        var headers = ['Ranking', 'ID', 'Nama', 'Program Studi', 'Skor Akhir',
+            'Bobot Akhir', 'Kuota', 'Validasi Data', 'Status'];
+        var html = '<html><head><meta charset="utf-8"></head><body><table border="1"><tr>';
+        headers.forEach(function (header) { html += '<th>' + header + '</th>'; });
+        html += '</tr>';
+        rows.forEach(function (row) {
+            html += '<tr><td>' + row.ranking + '</td><td>' + row.username +
+                '</td><td>' + row.nama_lengkap + '</td><td>' + row.pilihan_prodi +
+                '</td><td>' + Number(row.skor_akhir || 0).toFixed(2) +
+                '</td><td>' + Number(row.bobot_akhir || 0).toFixed(2) +
+                '</td><td>' + row.kuota + '</td><td>' + row.validasi_status +
+                '</td><td>' + row.status + '</td></tr>';
+        });
+        html += '</table></body></html>';
+        var blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel' });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'Ranking_SPMB_Prestasi_2027.xls';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+    });
+    $('#export-ranking-prodi').on('click', function () {
+        var rows = table.rows({ search: 'applied' }).data().toArray();
+        if (!rows.length) {
+            pesan('Belum ada data ranking untuk diekspor.', 'warning');
+            return;
+        }
+        var headers = ['Ranking', 'ID', 'Nama', 'Program Studi', 'Skor Akhir',
+            'Bobot Akhir', 'Kuota', 'Validasi Data', 'Status'];
+        var groups = {};
+        rows.forEach(function (row) {
+            (groups[row.pilihan_prodi || 'Belum Memilih Prodi'] =
+                groups[row.pilihan_prodi || 'Belum Memilih Prodi'] || []).push(row);
+        });
+        function xml(value) {
+            var plain = $('<div>').html(String(value == null ? '' : value)).text();
+            return plain.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+        }
+        function sheetName(name, used) {
+            var clean = name.replace(/[\\\/\?\*\[\]\:]/g, ' ').substring(0, 31) || 'Prodi';
+            var base = clean, index = 2;
+            while (used[clean]) clean = (base.substring(0, 28) + ' ' + index++).substring(0, 31);
+            used[clean] = true;
+            return clean;
+        }
+        function bytes(value) { return new TextEncoder().encode(value); }
+        function numberBytes(value, size) {
+            var result = new Uint8Array(size);
+            var view = new DataView(result.buffer);
+            if (size === 2) view.setUint16(0, value, true);
+            else view.setUint32(0, value >>> 0, true);
+            return result;
+        }
+        function joinBytes(parts) {
+            var size = parts.reduce(function (total, part) { return total + part.length; }, 0);
+            var result = new Uint8Array(size), offset = 0;
+            parts.forEach(function (part) {
+                result.set(part, offset);
+                offset += part.length;
+            });
+            return result;
+        }
+        function crc32(data) {
+            var table = [];
+            for (var n = 0; n < 256; n++) {
+                var c = n;
+                for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+                table[n] = c >>> 0;
+            }
+            var crc = 0xffffffff;
+            for (var i = 0; i < data.length; i++) crc = table[(crc ^ data[i]) & 255] ^ (crc >>> 8);
+            return (crc ^ 0xffffffff) >>> 0;
+        }
+        function makeZip(files) {
+            var local = [], central = [], offset = 0;
+            files.forEach(function (file) {
+                var name = bytes(file.name), data = bytes(file.content), crc = crc32(data);
+                var header = joinBytes([
+                    new Uint8Array([80, 75, 3, 4]), numberBytes(20, 2), numberBytes(0, 2),
+                    numberBytes(0, 2), numberBytes(0, 2), numberBytes(0, 2),
+                    numberBytes(crc, 4), numberBytes(data.length, 4), numberBytes(data.length, 4),
+                    numberBytes(name.length, 2), numberBytes(0, 2)
+                ]);
+                local.push(joinBytes([header, name, data]));
+                var directory = joinBytes([
+                    new Uint8Array([80, 75, 1, 2]), numberBytes(20, 2), numberBytes(20, 2),
+                    numberBytes(0, 2), numberBytes(0, 2), numberBytes(0, 2), numberBytes(0, 2),
+                    numberBytes(crc, 4), numberBytes(data.length, 4), numberBytes(data.length, 4),
+                    numberBytes(name.length, 2), numberBytes(0, 2), numberBytes(0, 2),
+                    numberBytes(0, 2), numberBytes(0, 2), numberBytes(0, 4), numberBytes(offset, 4)
+                ]);
+                central.push(joinBytes([directory, name]));
+                offset += header.length + name.length + data.length;
+            });
+            var centralData = joinBytes(central);
+            var end = joinBytes([
+                new Uint8Array([80, 75, 5, 6]), numberBytes(0, 2), numberBytes(0, 2),
+                numberBytes(files.length, 2), numberBytes(files.length, 2),
+                numberBytes(centralData.length, 4), numberBytes(offset, 4), numberBytes(0, 2)
+            ]);
+            return joinBytes(local.concat([centralData, end]));
+        }
+        var usedNames = {};
+        var sheets = [], relationships = '', sheetList = '', sheetNumber = 0;
+        Object.keys(groups).sort().forEach(function (prodi) {
+            sheetNumber++;
+            var sheetRows = '<row r="1">' + headers.map(function (header, index) {
+                return '<c r="' + String.fromCharCode(65 + index) + '1" t="inlineStr"><is><t>' +
+                    xml(header) + '</t></is></c>';
+            }).join('') + '</Row>';
+            sheetRows = sheetRows.replace('</Row>', '</row>');
+            groups[prodi].forEach(function (row) {
+                var values = [row.ranking, row.username, row.nama_lengkap, row.pilihan_prodi,
+                    Number(row.skor_akhir || 0).toFixed(2), Number(row.bobot_akhir || 0).toFixed(2),
+                    row.kuota, row.validasi_status, row.status];
+                var rowNumber = groups[prodi].indexOf(row) + 2;
+                sheetRows += '<row r="' + rowNumber + '">' + values.map(function (value, index) {
+                    return '<c r="' + String.fromCharCode(65 + index) + rowNumber +
+                        '" t="inlineStr"><is><t>' + xml(value) + '</t></is></c>';
+                }).join('') + '</row>';
+            });
+            sheets.push({
+                name: 'xl/worksheets/sheet' + sheetNumber + '.xml',
+                content: '<?xml version="1.0" encoding="UTF-8"?>' +
+                    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' +
+                    sheetRows + '</sheetData></worksheet>'
+            });
+            var safeSheetName = xml(sheetName(prodi, usedNames));
+            sheetList += '<sheet name="' + safeSheetName + '" sheetId="' + sheetNumber +
+                '" r:id="rId' + sheetNumber + '"/>';
+            relationships += '<Relationship Id="rId' + sheetNumber +
+                '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" ' +
+                'Target="worksheets/sheet' + sheetNumber + '.xml"/>';
+        });
+        var workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+            sheetList + '</sheets></workbook>';
+        var files = [
+            { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8"?>' +
+                '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+                '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+                '<Default Extension="xml" ContentType="application/xml"/>' +
+                '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+                '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+                sheets.map(function (sheet) {
+                    return '<Override PartName="/' + sheet.name + '" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+                }).join('') + '</Types>' },
+            { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+            { name: 'xl/workbook.xml', content: workbook },
+            { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                relationships + '<Relationship Id="rId' + (sheetNumber + 1) +
+                '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+            { name: 'xl/styles.xml', content: '<?xml version="1.0" encoding="UTF-8"?>' +
+                '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Arial"/></font></fonts><fills count="1"><fill><patternFill patternType="none"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="1"><xf/></cellXfs></styleSheet>' }
+        ].concat(sheets);
+        var blob = new Blob([makeZip(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'Ranking_SPMB_Prestasi_2027_per_Prodi.xlsx';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+    });
     $('#kunci-ranking').on('click', function () {
         var jumlahData = table.rows().data().toArray().length;
         if (!jumlahData) {
