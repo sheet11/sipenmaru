@@ -4,6 +4,42 @@
 	include "../config/koneksi.php"; 
 ?>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+	var status = new URLSearchParams(window.location.search).get('status');
+	var notification = null;
+
+	if (status === 'updated') {
+		notification = {
+			icon: 'success',
+			title: 'Berhasil!',
+			text: 'Nilai berhasil diperbarui.'
+		};
+	} else if (status === 'update_error') {
+		notification = {
+			icon: 'error',
+			title: 'Gagal menyimpan',
+			text: 'Nilai gagal diperbarui. Silakan coba kembali.'
+		};
+	}
+
+	if (!notification) return;
+
+	Swal.fire(Object.assign(notification, {
+		confirmButtonText: 'Mengerti',
+		customClass: {
+			popup: 'portal-swal-popup',
+			title: 'portal-swal-title',
+			htmlContainer: 'portal-swal-content',
+			confirmButton: status === 'updated' ? 'portal-swal-confirm' : 'portal-swal-danger'
+		},
+		buttonsStyling: false
+	}));
+	window.history.replaceState({}, document.title, window.location.pathname);
+});
+</script>
+
 <div id="page-wrapper">
 	<div id="page-inner">
 		<h2>Data Nilai</h2>
