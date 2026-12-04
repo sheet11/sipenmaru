@@ -26,7 +26,7 @@ function hitungRataSemester($nilai)
     foreach ($mataPelajaran as $mata) {
         $kolomNilai = 'peng_' . $mata;
         $nilaiPeng = isset($nilai[$kolomNilai]) ? $nilai[$kolomNilai] : 0;
-        $totalPeng += $nilaiPeng;
+        $totalPeng += (float) $nilaiPeng;
 
         if (!empty($nilaiPeng)) {
             $countPeng++;
@@ -43,7 +43,7 @@ function hitungRataNilai($nilai)
 
     foreach ($nilai as $angka) {
         if ($angka !== null && $angka !== '' && is_numeric($angka)) {
-            $jumlah += $angka;
+            $jumlah += (float) $angka;
             $jumlahNilai++;
         }
     }
@@ -154,7 +154,9 @@ function queryDataTable($kon, $sql, $draw)
 }
 
 if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     error_reporting(0);
     ini_set('display_errors', '0');
     header('Content-Type: application/json; charset=utf-8');
