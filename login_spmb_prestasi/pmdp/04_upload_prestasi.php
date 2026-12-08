@@ -104,13 +104,25 @@ document.addEventListener('DOMContentLoaded', function() {
           addPrestasiButton.addEventListener('click', function(event) {
               event.preventDefault();
               var targetUrl = this.href;
-              var message = 'Prestasi Yang di input Hanya Selama SMA';
+              var notificationPoints = [
+                  'Prestasi yang dapat diinput adalah prestasi yang diperoleh selama menempuh pendidikan di jenjang SMA/SMK/MA sederajat.',
+                  'Prestasi akademik dan nonakademik yang diakui adalah prestasi dari kompetisi yang diselenggarakan oleh lembaga kredibel dan akuntabel, baik secara daring maupun luring, dengan mekanisme seleksi, penilaian, dan pemeringkatan yang jelas.',
+                  'Pembobotan mempertimbangkan tingkat kompetisi, jumlah peserta, serta distribusi penghargaan. Kompetisi dengan pemberian penghargaan massal tanpa seleksi yang jelas tidak diperhitungkan.'
+              ];
+              var message = notificationPoints.map(function(point, index) {
+                  return (index + 1) + '. ' + point;
+              }).join('\n\n');
+              var pointsHtml = '<ol style="margin:0; padding-left:1.4em; text-align:left;">' +
+                  notificationPoints.map(function(point) {
+                      return '<li style="margin-bottom:10px;">' + point + '</li>';
+                  }).join('') + '</ol>';
 
               if (window.Swal) {
                   Swal.fire({
                       icon: 'info',
                       title: 'Informasi Prestasi',
-                      text: message,
+                      html: pointsHtml,
+                      width: '640px',
                       confirmButtonText: 'Mengerti',
                       customClass: prestigeAlertClasses('portal-swal-confirm'),
                       buttonsStyling: false
