@@ -161,7 +161,8 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
     ini_set('display_errors', '0');
     header('Content-Type: application/json; charset=utf-8');
 
-    $draw = isset($_GET['draw']) ? (int) $_GET['draw'] : 0;
+    $request = array_merge($_GET, $_POST);
+    $draw = isset($request['draw']) ? (int) $request['draw'] : 0;
     $responseKosong = array(
         'draw' => $draw,
         'recordsTotal' => 0,
@@ -189,22 +190,22 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
         kirimResponsDataTable($responseKosong, 500);
     }
 
-    $start = isset($_GET['start']) ? max(0, (int) $_GET['start']) : 0;
-    $length = isset($_GET['length']) ? (int) $_GET['length'] : 10;
+    $start = isset($request['start']) ? max(0, (int) $request['start']) : 0;
+    $length = isset($request['length']) ? (int) $request['length'] : 10;
     if ($length < 1) {
         $length = 10;
     }
-    $length = min($length, isset($_GET['ranking']) ? 5000 : 100);
+    $length = min($length, isset($request['ranking']) ? 5000 : 100);
 
     $where = "status = 'Sudah Membayar'";
-    $prodi = isset($_GET['prodi']) ? trim((string) $_GET['prodi']) : '';
+    $prodi = isset($request['prodi']) ? trim((string) $request['prodi']) : '';
     if ($prodi !== '') {
         $where .= " AND pilihan_prodi = '" . mysqli_real_escape_string($kon, $prodi) . "'";
     }
 
     $search = '';
-    if (isset($_GET['search']) && is_array($_GET['search']) && isset($_GET['search']['value'])) {
-        $search = trim(substr((string) $_GET['search']['value'], 0, 100));
+    if (isset($request['search']) && is_array($request['search']) && isset($request['search']['value'])) {
+        $search = trim(substr((string) $request['search']['value'], 0, 100));
     }
     if ($search !== '') {
         $searchEscaped = mysqli_real_escape_string($kon, $search);
@@ -218,10 +219,10 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
         2 => 'nama_lengkap',
         3 => 'pilihan_prodi'
     );
-    $sortIndex = isset($_GET['order'][0]['column']) ? (int) $_GET['order'][0]['column'] : 1;
+    $sortIndex = isset($request['order'][0]['column']) ? (int) $request['order'][0]['column'] : 1;
     $sortColumn = isset($sortColumns[$sortIndex]) ? $sortColumns[$sortIndex] : 'username';
-    $sortDirection = isset($_GET['order'][0]['dir']) && strtolower($_GET['order'][0]['dir']) === 'desc' ? 'DESC' : 'ASC';
-    $sortNilaiAkhir = in_array($sortIndex, array(26, 27), true);
+    $sortDirection = isset($request['order'][0]['dir']) && strtolower($request['order'][0]['dir']) === 'desc' ? 'DESC' : 'ASC';
+    $sortNilaiAkhir = in_array($sortIndex, array(41, 42), true);
 
     $jumlahTotalResult = queryDataTable(
         $kon,
@@ -393,7 +394,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
         }
         $dataLengkap = empty($validasi);
 
-        $data[] = array(
+        $barisData = array(
             'nomor' => $start + $index + 1,
             'username' => htmlspecialchars((string) $barisCalon['username'], ENT_QUOTES, 'UTF-8'),
             'nama_lengkap' => htmlspecialchars((string) $barisCalon['nama_lengkap'], ENT_QUOTES, 'UTF-8'),
@@ -426,6 +427,21 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
             'validasi_status' => $dataLengkap ? 'LENGKAP' : 'PERLU DILENGKAPI',
             'validasi_detail' => $dataLengkap ? 'Data lengkap' : implode('; ', $validasi)
         );
+
+        $nilaiSemesterUtama = array(
+            'matematika' => $nilaiMatematika,
+            'indonesia' => $nilaiIndonesia,
+            'inggris' => $nilaiInggris
+        );
+        foreach ($nilaiSemesterUtama as $mataPelajaran => $daftarNilaiSemester) {
+            foreach ($daftarNilaiSemester as $semesterIndex => $nilaiSemesterUtamaItem) {
+                $barisData['nilai_' . $mataPelajaran . '_smt_' . ($semesterIndex + 1)] =
+                    ($nilaiSemesterUtamaItem !== null && $nilaiSemesterUtamaItem !== '')
+                        ? (float) $nilaiSemesterUtamaItem
+                        : null;
+            }
+        }
+        $data[] = $barisData;
     }
 
     /*
@@ -434,7 +450,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
      * terhitung agar hasil order benar-benar sesuai angka yang tampil.
      */
     if ($sortNilaiAkhir) {
-        $kolomUrut = $sortIndex === 26 ? 'bobot_akhir' : 'skor_akhir';
+        $kolomUrut = $sortIndex === 41 ? 'bobot_akhir' : 'skor_akhir';
         usort($data, function ($a, $b) use ($kolomUrut, $sortDirection) {
             $hasil = (float) $a[$kolomUrut] <=> (float) $b[$kolomUrut];
             return $sortDirection === 'DESC' ? -$hasil : $hasil;
@@ -489,14 +505,55 @@ if ($prodiResult === false) {
 
     .pmdp-table-container {
         max-width: 100%;
-        overflow-x: auto;
+        overflow-x: visible;
         overflow-y: visible;
+    }
+
+    #pmdp-table_wrapper .dataTables_scrollBody {
+        border-bottom: 1px solid #cbd5e1;
     }
 
     #pmdp-table thead th {
         font-size: 12px;
         overflow-wrap: anywhere;
         vertical-align: middle;
+    }
+
+    #pmdp-table_wrapper .dataTables_scrollHead thead th:nth-child(-n+4),
+    #pmdp-table_wrapper .dataTables_scrollBody tbody td:nth-child(-n+4) {
+        position: sticky;
+        background-color: #fff;
+    }
+
+    #pmdp-table_wrapper .dataTables_scrollHead thead th:nth-child(-n+4) {
+        z-index: 6;
+        background-color: #f2f4f7;
+    }
+
+    #pmdp-table_wrapper .dataTables_scrollBody tbody td:nth-child(-n+4) {
+        z-index: 3;
+    }
+
+    #pmdp-table_wrapper .dataTables_scrollHead thead th:nth-child(4),
+    #pmdp-table_wrapper .dataTables_scrollBody tbody td:nth-child(4) {
+        box-shadow: 3px 0 5px rgba(40, 55, 70, .14);
+        width: 320px;
+        min-width: 320px;
+    }
+
+    #pmdp-table_wrapper .dataTables_scrollBody tbody tr:nth-child(even) td:nth-child(-n+4) {
+        background-color: #f8f9fa;
+    }
+
+    .pmdp-prodi-cell {
+        display: -webkit-box;
+        line-height: 1.3em;
+        max-height: 2.6em;
+        overflow: hidden;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
 
     #pmdp-table.pmdp-detail-view {
@@ -545,6 +602,29 @@ if ($prodiResult === false) {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
+    }
+
+    .pmdp-column-nav {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0 0 10px;
+        padding: 8px 10px;
+        background: #f7f9fc;
+        border: 1px solid #e1e7ee;
+        border-radius: 3px;
+    }
+
+    .pmdp-column-nav strong {
+        margin-right: 3px;
+        color: #526273;
+        font-size: 12px;
+    }
+
+    .pmdp-column-nav .btn {
+        padding: 4px 8px;
+        font-size: 11px;
     }
 
     @media (max-width: 767px) {
@@ -614,6 +694,17 @@ if ($prodiResult === false) {
                     </div>
                 </div>
 
+                <div class="pmdp-column-nav" aria-label="Navigasi kelompok kolom tabel" style="display:none;">
+                    <strong>Lompat ke:</strong>
+                    <button type="button" class="btn btn-default btn-xs" data-column-target="4">Rapor</button>
+                    <button type="button" class="btn btn-default btn-xs" data-column-target="12">Matematika</button>
+                    <button type="button" class="btn btn-default btn-xs" data-column-target="19">B. Indonesia</button>
+                    <button type="button" class="btn btn-default btn-xs" data-column-target="26">B. Inggris</button>
+                    <button type="button" class="btn btn-default btn-xs" data-column-target="33">Akreditasi</button>
+                    <button type="button" class="btn btn-default btn-xs" data-column-target="35">Prestasi</button>
+                    <button type="button" class="btn btn-default btn-xs" data-column-target="41">Hasil akhir</button>
+                </div>
+
                 <div class="pmdp-table-container">
                     <table id="pmdp-table" class="table table-bordered table-striped table-hover" style="width:100%">
                         <thead>
@@ -630,10 +721,13 @@ if ($prodiResult === false) {
                                 <th>Jumlah Rapor</th>
                                 <th>Rerata Rapor</th>
                                 <th>Bobot Rapor 15%</th>
+                                <th>Matematika Smt I</th><th>Matematika Smt II</th><th>Matematika Smt III</th><th>Matematika Smt IV</th><th>Matematika Smt V</th>
                                 <th>Rerata Matematika</th>
                                 <th>Bobot Matematika 10%</th>
+                                <th>B. Indonesia Smt I</th><th>B. Indonesia Smt II</th><th>B. Indonesia Smt III</th><th>B. Indonesia Smt IV</th><th>B. Indonesia Smt V</th>
                                 <th>Rerata B. Indonesia</th>
                                 <th>Bobot B. Indonesia 10%</th>
+                                <th>B. Inggris Smt I</th><th>B. Inggris Smt II</th><th>B. Inggris Smt III</th><th>B. Inggris Smt IV</th><th>B. Inggris Smt V</th>
                                 <th>Rerata B. Inggris</th>
                                 <th>Bobot B. Inggris 10%</th>
                                 <th>Skor Akreditasi</th>
@@ -678,14 +772,44 @@ if ($prodiResult === false) {
 
         var table;
         var detailColumns = [
-            4, 5, 6, 7, 8, 9, 11, 13, 15, 17, 19, 21, 23, 25
+            4, 5, 6, 7, 8, 9, 11,
+            12, 13, 14, 15, 16, 18,
+            19, 20, 21, 22, 23, 25,
+            26, 27, 28, 29, 30, 32,
+            34, 36, 38, 40
         ];
         var detailVisible = false;
         var finalOnly = true;
         var defaultColumns = [
-            0, 1, 2, 3, 10, 12, 14, 16, 18, 20, 22, 24, 26, 27
+            0, 1, 2, 3, 10, 17, 24, 31, 33, 35, 37, 39, 41, 42
         ];
-        var finalColumns = [0, 1, 2, 3, 26, 27];
+        var finalColumns = [0, 1, 2, 3, 41, 42];
+
+        function syncPinnedIdentityColumns() {
+            var $wrapper = $table.closest('.dataTables_wrapper');
+            var scrollBody = $wrapper.find('.dataTables_scrollBody').get(0);
+            var headerRow = $wrapper.find('.dataTables_scrollHead thead tr:first-child').get(0);
+            if (!scrollBody) return;
+
+            var firstBodyRow = scrollBody.querySelector('tbody tr');
+            if (!firstBodyRow) return;
+
+            var left = 0;
+            for (var columnIndex = 1; columnIndex <= 4; columnIndex++) {
+                var bodyCell = firstBodyRow.querySelector('td:nth-child(' + columnIndex + ')');
+                if (!bodyCell || bodyCell.offsetWidth === 0) continue;
+
+                var width = bodyCell.getBoundingClientRect().width;
+                var leftValue = left + 'px';
+                $wrapper.find('.dataTables_scrollBody tbody td:nth-child(' + columnIndex + ')')
+                    .css('left', leftValue);
+                if (headerRow) {
+                    $(headerRow).find('th:nth-child(' + columnIndex + ')').css('left', leftValue);
+                }
+                left += width;
+            }
+        }
+
         try {
             table = $table.DataTable({
                 processing: true,
@@ -697,12 +821,15 @@ if ($prodiResult === false) {
                 pageLength: 10,
                 lengthMenu: [10, 25, 50, 100],
                 searchDelay: 400,
+                drawCallback: function () {
+                    syncPinnedIdentityColumns();
+                },
                 order: [
                     [1, 'asc']
                 ],
                 ajax: {
                     url: '09_daftar_nilai_pmdp_prestasi_2027.php?ajax=datatable',
-                    type: 'GET',
+                    type: 'POST',
                     data: function (request) {
                         request.prodi = $('#filter-prodi').val();
                     },
@@ -715,28 +842,23 @@ if ($prodiResult === false) {
                 },
                 columnDefs: [{
                     targets: [
-                        4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-                        16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
+                        4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+                        17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
+                        29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42
                     ],
                     render: function (data, type) {
                         if (type !== 'display') {
                             return data;
                         }
+                        if (data === null || data === '') {
+                            return '—';
+                        }
                         var value = Number(data);
                         return isFinite(value) ? value.toFixed(2) : data;
                     }
                 }, {
-                    targets: 0,
-                    width: '60px'
-                }, {
-                    targets: 1,
-                    width: '90px'
-                }, {
-                    targets: 2,
-                    width: '150px'
-                }, {
                     targets: 3,
-                    width: '260px'
+                    width: '320px'
                 }],
                 columns: [{
                         data: 'nomor',
@@ -750,7 +872,23 @@ if ($prodiResult === false) {
                         data: 'nama_lengkap'
                     },
                     {
-                        data: 'pilihan_prodi'
+                        data: 'pilihan_prodi',
+                        render: function (data, type) {
+                            if (type !== 'display') {
+                                return data;
+                            }
+                            var text = data || '';
+                            var safeText = String(text).replace(/[&<>"']/g, function (character) {
+                                return {
+                                    '&': '&amp;',
+                                    '<': '&lt;',
+                                    '>': '&gt;',
+                                    '"': '&quot;',
+                                    "'": '&#39;'
+                                }[character];
+                            });
+                            return '<span class="pmdp-prodi-cell" title="' + safeText + '">' + safeText + '</span>';
+                        }
                     },
                     {
                         data: 'semester_1',
@@ -792,6 +930,11 @@ if ($prodiResult === false) {
                         orderable: false,
                         searchable: false
                     },
+                    { data: 'nilai_matematika_smt_1', orderable: false, searchable: false },
+                    { data: 'nilai_matematika_smt_2', orderable: false, searchable: false },
+                    { data: 'nilai_matematika_smt_3', orderable: false, searchable: false },
+                    { data: 'nilai_matematika_smt_4', orderable: false, searchable: false },
+                    { data: 'nilai_matematika_smt_5', orderable: false, searchable: false },
                     {
                         data: 'rerata_matematika',
                         orderable: false,
@@ -802,6 +945,11 @@ if ($prodiResult === false) {
                         orderable: false,
                         searchable: false
                     },
+                    { data: 'nilai_indonesia_smt_1', orderable: false, searchable: false },
+                    { data: 'nilai_indonesia_smt_2', orderable: false, searchable: false },
+                    { data: 'nilai_indonesia_smt_3', orderable: false, searchable: false },
+                    { data: 'nilai_indonesia_smt_4', orderable: false, searchable: false },
+                    { data: 'nilai_indonesia_smt_5', orderable: false, searchable: false },
                     {
                         data: 'rerata_indonesia',
                         orderable: false,
@@ -812,6 +960,11 @@ if ($prodiResult === false) {
                         orderable: false,
                         searchable: false
                     },
+                    { data: 'nilai_inggris_smt_1', orderable: false, searchable: false },
+                    { data: 'nilai_inggris_smt_2', orderable: false, searchable: false },
+                    { data: 'nilai_inggris_smt_3', orderable: false, searchable: false },
+                    { data: 'nilai_inggris_smt_4', orderable: false, searchable: false },
+                    { data: 'nilai_inggris_smt_5', orderable: false, searchable: false },
                     {
                         data: 'rerata_inggris',
                         orderable: false,
@@ -889,6 +1042,7 @@ if ($prodiResult === false) {
             table.columns().visible(false, false);
             table.columns(finalColumns).visible(true, false);
             table.columns.adjust().draw(false);
+            syncPinnedIdentityColumns();
             $('#toggle-detail')
                 .removeClass('btn-warning')
                 .addClass('btn-info')
@@ -916,6 +1070,31 @@ if ($prodiResult === false) {
             table.ajax.reload();
         });
 
+        $(window).on('resize.pmdpPinnedColumns', function () {
+            table.columns.adjust();
+            syncPinnedIdentityColumns();
+        });
+
+        $('.pmdp-column-nav').on('click', '[data-column-target]', function () {
+            var targetColumn = parseInt($(this).attr('data-column-target'), 10);
+            var scrollBody = $table.closest('.dataTables_wrapper').find('.dataTables_scrollBody').get(0);
+            if (!scrollBody || !isFinite(targetColumn)) return;
+
+            var targetCell = scrollBody.querySelector('tbody tr:first-child td:nth-child(' + (targetColumn + 1) + ')');
+            if (!targetCell) return;
+
+            var identityWidth = 0;
+            var firstBodyRow = scrollBody.querySelector('tbody tr');
+            for (var index = 1; firstBodyRow && index <= 4; index++) {
+                var identityCell = firstBodyRow.querySelector('td:nth-child(' + index + ')');
+                if (identityCell) identityWidth += identityCell.getBoundingClientRect().width;
+            }
+            var cellLeft = targetCell.getBoundingClientRect().left;
+            var scrollLeft = scrollBody.getBoundingClientRect().left;
+            var nextScrollLeft = scrollBody.scrollLeft + cellLeft - scrollLeft - identityWidth - 12;
+            scrollBody.scrollTo({ left: Math.max(0, nextScrollLeft), behavior: 'smooth' });
+        });
+
         $('#toggle-detail').on('click', function () {
             finalOnly = false;
             detailVisible = !detailVisible;
@@ -924,6 +1103,7 @@ if ($prodiResult === false) {
             table.columns(detailVisible ? defaultColumns.concat(detailColumns) : defaultColumns)
                 .visible(true, false);
             table.columns.adjust().draw(false);
+            $('.pmdp-column-nav').toggle(detailVisible);
             $('#toggle-final')
                 .removeClass('btn-warning')
                 .addClass('btn-success')
@@ -943,6 +1123,7 @@ if ($prodiResult === false) {
             table.columns().visible(false, false);
             table.columns(finalOnly ? finalColumns : defaultColumns).visible(true, false);
             table.columns.adjust().draw(false);
+            $('.pmdp-column-nav').hide();
             $('#toggle-detail')
                 .removeClass('btn-warning')
                 .addClass('btn-info')

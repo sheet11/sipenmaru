@@ -228,7 +228,7 @@ function loadQuota() {
             });
             return;
         }
-        $.getJSON('09_daftar_nilai_pmdp_prestasi_2027.php?ajax=datatable&ranking=1&start=0&length=5000&order[0][column]=27&order[0][dir]=desc',
+        $.getJSON('09_daftar_nilai_pmdp_prestasi_2027.php?ajax=datatable&ranking=1&start=0&length=5000&order[0][column]=42&order[0][dir]=desc',
             function (response) {
                 var grouped = {};
                 (response.data || []).forEach(function (item) {

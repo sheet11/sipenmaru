@@ -18,12 +18,14 @@ function excelRataSemester($nilai)
     $jumlah = 0;
     foreach ($mataPelajaran as $mata) {
         $kolom = 'peng_' . $mata;
-        if (isset($nilai[$kolom]) && $nilai[$kolom] !== '' && $nilai[$kolom] !== null) {
-            $total += (float) $nilai[$kolom];
+        $nilaiPeng = isset($nilai[$kolom]) ? $nilai[$kolom] : 0;
+        $total += (float) $nilaiPeng;
+
+        if (!empty($nilaiPeng)) {
             $jumlah++;
         }
     }
-    return $jumlah ? round($total / $jumlah, 2) : 0;
+    return $jumlah ? (float) number_format($total / $jumlah, 1, '.', '') : 0;
 }
 
 function excelRata($nilai)
@@ -82,6 +84,42 @@ $query = mysqli_query(
     "SELECT username, password, nama_lengkap, no_hp, nama_sekolah, pilihan_prodi, akreditasi
      FROM tb_formulir3 WHERE status = 'Sudah Membayar' ORDER BY username ASC"
 );
+$calonSemua = array();
+$nilaiPerUser = array();
+$prestasiPerUser = array();
+$userSql = array();
+while ($barisCalon = mysqli_fetch_assoc($query)) {
+    $calonSemua[] = $barisCalon;
+    $userSql[] = "'" . mysqli_real_escape_string($kon, $barisCalon['username']) . "'";
+}
+
+if (!empty($userSql)) {
+    $daftarUser = implode(',', $userSql);
+    $nilaiQuery = mysqli_query(
+        $kon,
+        "SELECT username, semester, peng_agama, peng_kewarganegaraan, peng_bahasa_indonesia,
+                peng_bahasa_inggris, peng_matematika, peng_fisika, peng_biologi, peng_kimia,
+                peng_sejarah, peng_geografi, peng_ekonomi, peng_sosiologi, peng_senibudaya,
+                peng_pend_jasmani, peng_teknologi_informasi, peng_keterampilan, peng_mulok
+         FROM tb_nilai WHERE username IN ($daftarUser) AND semester IN (1, 2, 3, 4, 5)"
+    );
+    while ($nilai = $nilaiQuery ? mysqli_fetch_assoc($nilaiQuery) : null) {
+        $username = $nilai['username'];
+        $semester = (int) $nilai['semester'];
+        if (!isset($nilaiPerUser[$username][$semester])) {
+            $nilaiPerUser[$username][$semester] = $nilai;
+        }
+    }
+
+    $prestasiQuery = mysqli_query(
+        $kon,
+        "SELECT username, jenis_prestasi, tingkat, ket, bahasa, juz
+         FROM tb_prestasi WHERE username IN ($daftarUser)"
+    );
+    while ($prestasi = $prestasiQuery ? mysqli_fetch_assoc($prestasiQuery) : null) {
+        $prestasiPerUser[$prestasi['username']][] = $prestasi;
+    }
+}
 
 header("Content-Type: application/vnd.ms-excel; charset=utf-8");
 header("Content-Disposition: attachment; filename=Penilaian_SPMB_Prestasi_2027.xls");
@@ -100,8 +138,11 @@ header("Content-Disposition: attachment; filename=Penilaian_SPMB_Prestasi_2027.x
     <th>No.</th><th>ID</th><th>Password</th><th>Nama</th><th>No. HP</th><th>Nama Sekolah</th><th>Program Studi</th>
     <th>Rapor Smt I</th><th>Rapor Smt II</th><th>Rapor Smt III</th><th>Rapor Smt IV</th><th>Rapor Smt V</th>
     <th>Jumlah Rapor</th><th>Rerata Rapor</th><th>Bobot Rapor 15%</th>
+    <th>Matematika Smt I</th><th>Matematika Smt II</th><th>Matematika Smt III</th><th>Matematika Smt IV</th><th>Matematika Smt V</th>
     <th>Rerata Matematika</th><th>Bobot Matematika 10%</th>
+    <th>B. Indonesia Smt I</th><th>B. Indonesia Smt II</th><th>B. Indonesia Smt III</th><th>B. Indonesia Smt IV</th><th>B. Indonesia Smt V</th>
     <th>Rerata B. Indonesia</th><th>Bobot B. Indonesia 10%</th>
+    <th>B. Inggris Smt I</th><th>B. Inggris Smt II</th><th>B. Inggris Smt III</th><th>B. Inggris Smt IV</th><th>B. Inggris Smt V</th>
     <th>Rerata B. Inggris</th><th>Bobot B. Inggris 10%</th>
     <th>Akreditasi</th><th>Skor Akreditasi</th><th>Bobot Akreditasi 10%</th>
     <th>Prestasi Akademik</th><th>Bobot Akademik 10%</th>
@@ -111,29 +152,26 @@ header("Content-Disposition: attachment; filename=Penilaian_SPMB_Prestasi_2027.x
 </tr>
 <?php
 $nomor = 1;
-while ($calon = mysqli_fetch_assoc($query)) {
+foreach ($calonSemua as $calon) {
     $nilaiSemester = array();
     for ($semester = 1; $semester <= 5; $semester++) {
-        $hasilNilai = mysqli_query($kon, "SELECT * FROM tb_nilai WHERE username='" . mysqli_real_escape_string($kon, $calon['username']) . "' AND semester='$semester' LIMIT 1");
-        $nilaiSemester[$semester] = $hasilNilai ? (mysqli_fetch_assoc($hasilNilai) ?: array()) : array();
+        $nilaiSemester[$semester] = isset($nilaiPerUser[$calon['username']][$semester])
+            ? $nilaiPerUser[$calon['username']][$semester]
+            : array();
     }
     $rataSemester = array();
     foreach ($nilaiSemester as $nilai) {
         $rataSemester[] = excelRataSemester($nilai);
     }
     $rerataRapor = excelRata($rataSemester);
-    $matematika = excelRata(array_map(function ($n) { return isset($n['peng_matematika']) ? $n['peng_matematika'] : null; }, $nilaiSemester));
-    $indonesia = excelRata(array_map(function ($n) { return isset($n['peng_bahasa_indonesia']) ? $n['peng_bahasa_indonesia'] : null; }, $nilaiSemester));
-    $inggris = excelRata(array_map(function ($n) { return isset($n['peng_bahasa_inggris']) ? $n['peng_bahasa_inggris'] : null; }, $nilaiSemester));
+    $nilaiMatematikaSemester = array_values(array_map(function ($n) { return isset($n['peng_matematika']) ? $n['peng_matematika'] : ''; }, $nilaiSemester));
+    $nilaiIndonesiaSemester = array_values(array_map(function ($n) { return isset($n['peng_bahasa_indonesia']) ? $n['peng_bahasa_indonesia'] : ''; }, $nilaiSemester));
+    $nilaiInggrisSemester = array_values(array_map(function ($n) { return isset($n['peng_bahasa_inggris']) ? $n['peng_bahasa_inggris'] : ''; }, $nilaiSemester));
+    $matematika = excelRata($nilaiMatematikaSemester);
+    $indonesia = excelRata($nilaiIndonesiaSemester);
+    $inggris = excelRata($nilaiInggrisSemester);
     $akreditasi = $calon['akreditasi'] === 'A' ? 100 : ($calon['akreditasi'] === 'B' ? 50 : ($calon['akreditasi'] === 'C' ? 25 : 0));
-    $user = mysqli_real_escape_string($kon, $calon['username']);
-    $prestasiQuery = mysqli_query($kon, "SELECT jenis_prestasi, tingkat, ket, bahasa, juz FROM tb_prestasi WHERE username='$user'");
-    $prestasi = array();
-    if ($prestasiQuery) {
-        while ($p = mysqli_fetch_assoc($prestasiQuery)) {
-            $prestasi[] = $p;
-        }
-    }
+    $prestasi = isset($prestasiPerUser[$calon['username']]) ? $prestasiPerUser[$calon['username']] : array();
     list($skorAkademik, $skorNonAkademik, $skorBahasa, $rincian) = excelSkorPrestasi($prestasi);
     $bobotAkhir = (min(100, $rerataRapor) * .15) + (min(100, $matematika) * .10)
         + (min(100, $indonesia) * .10) + (min(100, $inggris) * .10)
@@ -143,13 +181,15 @@ while ($calon = mysqli_fetch_assoc($query)) {
     $cells = array(
         $nomor++, $calon['username'], $calon['password'], $calon['nama_lengkap'], $calon['no_hp'], $calon['nama_sekolah'], $calon['pilihan_prodi'],
         $rataSemester[0], $rataSemester[1], $rataSemester[2], $rataSemester[3], $rataSemester[4], array_sum($rataSemester), $rerataRapor, $rerataRapor * .15,
-        $matematika, $matematika * .10, $indonesia, $indonesia * .10, $inggris, $inggris * .10,
+        $nilaiMatematikaSemester[0], $nilaiMatematikaSemester[1], $nilaiMatematikaSemester[2], $nilaiMatematikaSemester[3], $nilaiMatematikaSemester[4], $matematika, $matematika * .10,
+        $nilaiIndonesiaSemester[0], $nilaiIndonesiaSemester[1], $nilaiIndonesiaSemester[2], $nilaiIndonesiaSemester[3], $nilaiIndonesiaSemester[4], $indonesia, $indonesia * .10,
+        $nilaiInggrisSemester[0], $nilaiInggrisSemester[1], $nilaiInggrisSemester[2], $nilaiInggrisSemester[3], $nilaiInggrisSemester[4], $inggris, $inggris * .10,
         $calon['akreditasi'], $akreditasi, $akreditasi * .10, $skorAkademik, $skorAkademik * .10,
         $skorNonAkademik, $skorNonAkademik * .25, $skorBahasa, $skorBahasa * .10, $rincian, $bobotAkhir, $skorAkhir
     );
     echo '<tr>';
     foreach ($cells as $index => $cell) {
-        echo '<td' . ($index >= 31 ? ' class="akhir"' : '') . '>' . excelText(is_numeric($cell) ? round($cell, 2) : $cell) . '</td>';
+        echo '<td' . ($index >= 46 ? ' class="akhir"' : '') . '>' . excelText(is_numeric($cell) ? round($cell, 2) : $cell) . '</td>';
     }
     echo '</tr>';
 }

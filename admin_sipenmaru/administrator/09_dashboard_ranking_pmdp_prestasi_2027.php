@@ -110,7 +110,7 @@ while ($prodiResult && $baris = mysqli_fetch_assoc($prodiResult)) {
     function loadRows() {
         showMessage('Memuat ringkasan...', 'info');
         var url = locked ? '09_ranking_pmdp_prestasi_2027.php?action=lock' :
-            '09_daftar_nilai_pmdp_prestasi_2027.php?ajax=datatable&ranking=1&start=0&length=5000&order[0][column]=27&order[0][dir]=desc';
+            '09_daftar_nilai_pmdp_prestasi_2027.php?ajax=datatable&ranking=1&start=0&length=5000&order[0][column]=42&order[0][dir]=desc';
         $.getJSON(url, function (response) {
             if (locked) {
                 allRows = response.snapshot || [];
