@@ -43,10 +43,10 @@ function excelSkorPrestasi($prestasi)
 {
     $akademik = 0;
     $nonAkademik = 0;
-    $bahasaTahfiz = 0;
+    $penghargaan = 0;
     $rincian = array();
     $skorJuara = array('Juara Umum' => 40, 'Juara 1' => 30, 'Juara 2' => 20, 'Juara 3' => 10);
-    $skorTingkat = array(1 => 35, 2 => 20, 3 => 17.5, 4 => 12.5, 5 => 10, 7 => 5);
+    $skorTingkat = array(1 => 30, 2 => 25, 3 => 20, 4 => 15, 5 => 10);
 
     foreach ($prestasi as $p) {
         $jenis = (string) $p['jenis_prestasi'];
@@ -58,25 +58,28 @@ function excelSkorPrestasi($prestasi)
             $tingkat = (int) $p['tingkat'];
             $nilai = isset($skorTingkat[$tingkat]) ? $skorTingkat[$tingkat] : 0;
             $nonAkademik += $nilai;
-        } elseif ($jenis === 'Kemampuan Berbahasa Asing') {
-            $level = strtoupper(trim((string) $p['ket']));
-            if ($p['bahasa'] === 'Inggris') {
-                $toefl = (int) $level;
-                $nilai = $toefl > 500 ? 50 : ($toefl >= 451 ? 30 : ($toefl >= 400 ? 20 : 0));
-            } elseif ($p['bahasa'] === 'Jerman') {
-                $nilai = in_array($level, array('C1', 'C2')) ? 50 : (in_array($level, array('B1', 'B2')) ? 30 : (in_array($level, array('A1', 'A2')) ? 20 : 0));
-            } elseif ($p['bahasa'] === 'Jepang') {
-                $nilai = $level === 'N1' ? 50 : (in_array($level, array('N2', 'N3')) ? 30 : (in_array($level, array('N4', 'N5')) ? 20 : 0));
-            }
-            $bahasaTahfiz += $nilai;
+        } elseif ($jenis === 'Paskibraka') {
+            $tingkat = (int) $p['tingkat'];
+            $nilai = $tingkat === 2 ? 50 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : 0));
+            $penghargaan += $nilai;
+        } elseif ($jenis === 'Pengurus Organisasi' || $jenis === 'Organisasi' || $jenis === 'Prestasi Organisasi') {
+            $tingkat = (int) $p['tingkat'];
+            $nilai = $tingkat === 2 ? 40 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 6 ? 10 : 0)));
+            $penghargaan += $nilai;
         } elseif ($jenis === 'Tahfiz') {
             $juz = trim((string) $p['juz']);
-            $nilai = $juz === '>5 Juz' ? 50 : ($juz === '5 Juz' ? 30 : ($juz === '1-3 Juz' ? 20 : 0));
-            $bahasaTahfiz += $nilai;
+            if ($juz === '>5 Juz') {
+                $nilai = 50;
+            } elseif ($juz === '3-5 Juz' || $juz === '5 Juz') {
+                $nilai = 30;
+            } elseif ($juz === '3 Juz' || $juz === '1-3 Juz') {
+                $nilai = 20;
+            }
+            $penghargaan += $nilai;
         }
         $rincian[] = $jenis . ($p['ket'] !== '' ? ' (' . $p['ket'] . ')' : '') . ' = ' . $nilai;
     }
-    return array($akademik, $nonAkademik, $bahasaTahfiz, implode('; ', $rincian));
+    return array($akademik, $nonAkademik, $penghargaan, implode('; ', $rincian));
 }
 
 $query = mysqli_query(
@@ -137,17 +140,17 @@ header("Content-Disposition: attachment; filename=Penilaian_SPMB_Prestasi_2027.x
 <tr>
     <th>No.</th><th>ID</th><th>Password</th><th>Nama</th><th>No. HP</th><th>Nama Sekolah</th><th>Program Studi</th>
     <th>Rapor Smt I</th><th>Rapor Smt II</th><th>Rapor Smt III</th><th>Rapor Smt IV</th><th>Rapor Smt V</th>
-    <th>Jumlah Rapor</th><th>Rerata Rapor</th><th>Bobot Rapor 15%</th>
+    <th>Jumlah Rapor</th><th>Rerata Rapor</th><th>Bobot Rapor 50%</th>
     <th>Matematika Smt I</th><th>Matematika Smt II</th><th>Matematika Smt III</th><th>Matematika Smt IV</th><th>Matematika Smt V</th>
-    <th>Rerata Matematika</th><th>Bobot Matematika 10%</th>
+    <th>Rerata Matematika</th><th>Bobot Matematika 5%</th>
     <th>B. Indonesia Smt I</th><th>B. Indonesia Smt II</th><th>B. Indonesia Smt III</th><th>B. Indonesia Smt IV</th><th>B. Indonesia Smt V</th>
-    <th>Rerata B. Indonesia</th><th>Bobot B. Indonesia 10%</th>
+    <th>Rerata B. Indonesia</th><th>Bobot B. Indonesia 0%</th>
     <th>B. Inggris Smt I</th><th>B. Inggris Smt II</th><th>B. Inggris Smt III</th><th>B. Inggris Smt IV</th><th>B. Inggris Smt V</th>
-    <th>Rerata B. Inggris</th><th>Bobot B. Inggris 10%</th>
-    <th>Akreditasi</th><th>Skor Akreditasi</th><th>Bobot Akreditasi 10%</th>
+    <th>Rerata B. Inggris</th><th>Bobot B. Inggris 5%</th>
+    <th>Akreditasi</th><th>Skor Akreditasi</th><th>Bobot Akreditasi 0%</th>
     <th>Prestasi Akademik</th><th>Bobot Akademik 10%</th>
-    <th>Prestasi Non Akademik</th><th>Bobot Non Akademik 25%</th>
-    <th>Bahasa Asing &amp; Tahfiz</th><th>Bobot Bahasa &amp; Tahfiz 10%</th>
+    <th>Prestasi Non Akademik</th><th>Bobot Non Akademik 20%</th>
+    <th>Penghargaan Non Akademik</th><th>Bobot Penghargaan 10%</th>
     <th>Rincian Prestasi</th><th class="akhir">Bobot Akhir</th><th class="akhir">Skor Akhir</th>
 </tr>
 <?php
@@ -172,20 +175,19 @@ foreach ($calonSemua as $calon) {
     $inggris = excelRata($nilaiInggrisSemester);
     $akreditasi = $calon['akreditasi'] === 'A' ? 100 : ($calon['akreditasi'] === 'B' ? 50 : ($calon['akreditasi'] === 'C' ? 25 : 0));
     $prestasi = isset($prestasiPerUser[$calon['username']]) ? $prestasiPerUser[$calon['username']] : array();
-    list($skorAkademik, $skorNonAkademik, $skorBahasa, $rincian) = excelSkorPrestasi($prestasi);
-    $bobotAkhir = (min(100, $rerataRapor) * .15) + (min(100, $matematika) * .10)
-        + (min(100, $indonesia) * .10) + (min(100, $inggris) * .10)
-        + (min(100, $akreditasi) * .10) + (min(100, $skorAkademik) * .10)
-        + (min(100, $skorNonAkademik) * .25) + (min(100, $skorBahasa) * .10);
-    $skorAkhir = $rerataRapor + $matematika + $indonesia + $inggris + $akreditasi + $skorAkademik + $skorNonAkademik + $skorBahasa;
+    list($skorAkademik, $skorNonAkademik, $skorPenghargaan, $rincian) = excelSkorPrestasi($prestasi);
+    $bobotAkhir = (min(100, $rerataRapor) * .50) + (min(100, $matematika) * .05)
+        + (min(100, $inggris) * .05) + (min(100, $skorAkademik) * .10)
+        + (min(100, $skorNonAkademik) * .20) + (min(100, $skorPenghargaan) * .10);
+    $skorAkhir = $rerataRapor + $matematika + $inggris + $skorAkademik + $skorNonAkademik + $skorPenghargaan;
     $cells = array(
         $nomor++, $calon['username'], $calon['password'], $calon['nama_lengkap'], $calon['no_hp'], $calon['nama_sekolah'], $calon['pilihan_prodi'],
-        $rataSemester[0], $rataSemester[1], $rataSemester[2], $rataSemester[3], $rataSemester[4], array_sum($rataSemester), $rerataRapor, $rerataRapor * .15,
-        $nilaiMatematikaSemester[0], $nilaiMatematikaSemester[1], $nilaiMatematikaSemester[2], $nilaiMatematikaSemester[3], $nilaiMatematikaSemester[4], $matematika, $matematika * .10,
-        $nilaiIndonesiaSemester[0], $nilaiIndonesiaSemester[1], $nilaiIndonesiaSemester[2], $nilaiIndonesiaSemester[3], $nilaiIndonesiaSemester[4], $indonesia, $indonesia * .10,
-        $nilaiInggrisSemester[0], $nilaiInggrisSemester[1], $nilaiInggrisSemester[2], $nilaiInggrisSemester[3], $nilaiInggrisSemester[4], $inggris, $inggris * .10,
-        $calon['akreditasi'], $akreditasi, $akreditasi * .10, $skorAkademik, $skorAkademik * .10,
-        $skorNonAkademik, $skorNonAkademik * .25, $skorBahasa, $skorBahasa * .10, $rincian, $bobotAkhir, $skorAkhir
+        $rataSemester[0], $rataSemester[1], $rataSemester[2], $rataSemester[3], $rataSemester[4], array_sum($rataSemester), $rerataRapor, $rerataRapor * .50,
+        $nilaiMatematikaSemester[0], $nilaiMatematikaSemester[1], $nilaiMatematikaSemester[2], $nilaiMatematikaSemester[3], $nilaiMatematikaSemester[4], $matematika, $matematika * .05,
+        $nilaiIndonesiaSemester[0], $nilaiIndonesiaSemester[1], $nilaiIndonesiaSemester[2], $nilaiIndonesiaSemester[3], $nilaiIndonesiaSemester[4], $indonesia, 0,
+        $nilaiInggrisSemester[0], $nilaiInggrisSemester[1], $nilaiInggrisSemester[2], $nilaiInggrisSemester[3], $nilaiInggrisSemester[4], $inggris, $inggris * .05,
+        $calon['akreditasi'], $akreditasi, 0, $skorAkademik, $skorAkademik * .10,
+        $skorNonAkademik, $skorNonAkademik * .20, $skorPenghargaan, $skorPenghargaan * .10, $rincian, $bobotAkhir, $skorAkhir
     );
     echo '<tr>';
     foreach ($cells as $index => $cell) {
