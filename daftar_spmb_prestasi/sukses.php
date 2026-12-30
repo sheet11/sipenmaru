@@ -20,8 +20,8 @@ $mhs = mysqli_fetch_array($query);
     <tr>
         <td width='150' height='80'></td>
         <td width='600' align='center'>
-            <h2>Seleksi Penerimaan Mahasiswa Baru (SPMB) Prestasi</br>Poltekkes Kemenkes
-                Bengkulu Tahun 2027/2028</h2>
+            <h2>Seleksi Penerimaan Mahasiswa Baru <br>(SPMB) JalurPrestasi </br>Poltekkes Kemenkes
+                Bengkulu <br>Tahun Akademik 2027/2028</h2>
         </td>
         <td width='100' align='center'></td>
     </tr>
@@ -101,7 +101,7 @@ $mhs = mysqli_fetch_array($query);
                             href="https://spmb-polkeslu.cloud/login_spmb_prestasi">https://spmb-polkeslu.cloud/login_spmb_prestasi</a>
                         <br>dengan memasukkan Identitas Diri/ID dan Password yang didapat saat Pembayaran <br><br></li>
 
-                <b>Pastikan Anda Mendapatkan PIN Pada Saat Pembayaran Ke Bank Mandiri</b> <br> <br>
+                <li><b>Pastikan Anda Mendapatkan PIN Pada Saat Pembayaran Ke Bank Mandiri</b></li> <br> <br>
                 <li>
                     Selanjutnya, lengkapi seluruh persyaratan pendaftaran dengan menginput nilai rapor dan data prestasi
                     sesuai ketentuan serta mengunggah dokumen pendukung yang diperlukan.
