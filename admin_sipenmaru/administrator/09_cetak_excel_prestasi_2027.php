@@ -159,26 +159,38 @@ header("Content-Disposition: attachment; filename=Penilaian_SPMB_Prestasi_2027.x
 <head><meta charset="utf-8"><style>
     table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 10pt; }
     th, td { border: 1px solid #555; padding: 4px; white-space: nowrap; }
-    th { background: #d9eaf7; text-align: center; }
+    th { background: #bdd7ee; text-align: center; vertical-align: middle; }
+    th.group-rapor, th.group-matematika, th.group-inggris { background: #bdd7ee; }
+    th.group-akademik, th.group-non { background: #c6e0b4; }
+    th.group-penghargaan { background: #ffe699; }
+    th.bobot { background: #70ad47; color: #fff; }
+    th.akhir { background: #ffff00; color: #000; }
     .akhir { background: #d9ead3; font-weight: bold; }
 </style></head>
 <body>
 <h2>Penilaian SPMB Jalur Prestasi 2027</h2>
 <table>
+<thead>
 <tr>
-    <th>No.</th><th>ID</th><th>Password</th><th>Nama</th><th>No. HP</th><th>Nama Sekolah</th><th>Program Studi</th>
-    <th>Rapor Smt I</th><th>Rapor Smt II</th><th>Rapor Smt III</th><th>Rapor Smt IV</th><th>Rapor Smt V</th>
-    <th>Skor Rerata Pengetahuan</th><th>Bobot Rapor 50%</th>
-    <th>Matematika Smt I</th><th>Matematika Smt II</th><th>Matematika Smt III</th><th>Matematika Smt IV</th><th>Matematika Smt V</th>
-    <th>Rerata Matematika</th><th>Bobot Matematika 5%</th>
-    <th>B. Inggris Smt I</th><th>B. Inggris Smt II</th><th>B. Inggris Smt III</th><th>B. Inggris Smt IV</th><th>B. Inggris Smt V</th>
-    <th>Rerata B. Inggris</th><th>Bobot B. Inggris 5%</th>
-    <th>Juara Umum</th><th>Juara 1</th><th>Juara 2</th><th>Juara 3</th><th>Skor Akademik</th><th>Bobot Akademik 10%</th>
-    <th>Internasional</th><th>Nasional</th><th>Reg/Prov</th><th>Kab/Kota</th><th>Skor Non Akademik</th>
-    <th>Nasional</th><th>Provinsi</th><th>Kab/Kota</th><th>Sekolah</th><th>Skor Penghargaan</th>
-    <th>Total Skor Non Akademik dan Penghargaan</th><th>Bobot Gabungan 30%</th>
-    <th>Rincian Prestasi</th><th class="akhir">Bobot Akhir</th><th class="akhir">Skor Akhir</th>
+    <th rowspan="2">No.</th><th rowspan="2">ID</th><th rowspan="2">Password</th>
+    <th rowspan="2">NAMA</th><th rowspan="2">No HP</th><th rowspan="2">NAMA SEKOLAH</th>
+    <th class="group-rapor" colspan="7">Nilai Pengetahuan Semester I-V</th>
+    <th class="group-matematika" colspan="7">Nilai MM</th>
+    <th class="group-inggris" colspan="7">Nilai B.ING</th>
+    <th class="group-akademik" colspan="6">Prestasi Akademik (Juara Kelas)</th>
+    <th class="group-non" colspan="5">Prestasi Non Akademik</th>
+    <th class="group-penghargaan" colspan="7">Penghargaan Non Akademik</th>
+    <th class="akhir" rowspan="2">BOBOT AKHIR</th><th class="akhir" rowspan="2">SKOR AKHIR</th>
 </tr>
+<tr>
+    <th>I</th><th>II</th><th>III</th><th>IV</th><th>V</th><th>Skor Rerata Pengetahuan</th><th class="bobot">Bobot (50%)</th>
+    <th>I</th><th>II</th><th>III</th><th>IV</th><th>V</th><th>Skor Rerata MM</th><th class="bobot">Bobot (5%)</th>
+    <th>I</th><th>II</th><th>III</th><th>IV</th><th>V</th><th>Skor Rerata B.ING</th><th class="bobot">Bobot (5%)</th>
+    <th>Umum<br>40</th><th>Juara 1<br>30</th><th>Juara 2<br>20</th><th>Juara 3<br>10</th><th>Skor</th><th class="bobot">Bobot (10%)</th>
+    <th>INTER<br>40</th><th>NASIO<br>30</th><th>REG/PROV<br>20</th><th>KAB/KOTA<br>10</th><th>JMLH SKOR NON AKAD</th>
+    <th>Nasional<br>40</th><th>Provinsi<br>30</th><th>Kab/Kota<br>20</th><th>Sekolah<br>10</th><th>Skor Penghargaan</th><th>Total Skor Non Akademik dan Penghargaan</th><th class="bobot">Bobot Prestasi Non Akademik dan Penghargaan (30%)</th>
+</tr>
+</thead>
 <?php
 $nomor = 1;
 foreach ($calonSemua as $calon) {
@@ -209,7 +221,7 @@ foreach ($calonSemua as $calon) {
         + (min(100, $totalNonAkademikPenghargaan) * .30);
     $skorAkhir = $rerataRapor + $matematika + $inggris + $skorAkademik + $skorNonAkademik + $skorPenghargaan;
     $cells = array(
-        $nomor++, $calon['username'], $calon['password'], $calon['nama_lengkap'], $calon['no_hp'], $calon['nama_sekolah'], $calon['pilihan_prodi'],
+        $nomor++, $calon['username'], $calon['password'], $calon['nama_lengkap'], $calon['no_hp'], $calon['nama_sekolah'],
         $rataSemester[0], $rataSemester[1], $rataSemester[2], $rataSemester[3], $rataSemester[4], $rerataRapor, $rerataRapor * .50,
         $nilaiMatematikaSemester[0], $nilaiMatematikaSemester[1], $nilaiMatematikaSemester[2], $nilaiMatematikaSemester[3], $nilaiMatematikaSemester[4], $matematika, $matematika * .05,
         $nilaiInggrisSemester[0], $nilaiInggrisSemester[1], $nilaiInggrisSemester[2], $nilaiInggrisSemester[3], $nilaiInggrisSemester[4], $inggris, $inggris * .05,
@@ -220,11 +232,11 @@ foreach ($calonSemua as $calon) {
         $skorData['penghargaan']['nasional'], $skorData['penghargaan']['provinsi'],
         $skorData['penghargaan']['kabupaten_kota'], $skorData['penghargaan']['sekolah'], $skorPenghargaan,
         $totalNonAkademikPenghargaan, $totalNonAkademikPenghargaan * .30,
-        $rincian, $bobotAkhir, $skorAkhir
+        $bobotAkhir, $skorAkhir
     );
     echo '<tr>';
     foreach ($cells as $index => $cell) {
-        echo '<td' . ($index >= 46 ? ' class="akhir"' : '') . '>' . excelText(is_numeric($cell) ? round($cell, 2) : $cell) . '</td>';
+        echo '<td' . ($index >= 45 ? ' class="akhir"' : '') . '>' . excelText(is_numeric($cell) ? round($cell, 2) : $cell) . '</td>';
     }
     echo '</tr>';
 }
