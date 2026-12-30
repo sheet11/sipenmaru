@@ -101,13 +101,17 @@ $mhs = mysqli_fetch_array($query);
                             href="https://spmb-polkeslu.cloud/login_spmb_prestasi">https://spmb-polkeslu.cloud/login_spmb_prestasi</a>
                         <br>dengan memasukkan Identitas Diri/ID dan Password yang didapat saat Pembayaran <br><br></li>
 
-                <b>Pastikan Anda Mendapatkan PIN Pada Saat Pembayaran Ke Bank Mandiri</b> <br>
-                Selanjutnya, lengkapi seluruh persyaratan pendaftaran dengan menginput nilai rapor dan data prestasi
-                sesuai ketentuan serta mengunggah dokumen pendukung yang diperlukan.
-
-                Pastikan seluruh persyaratan telah terisi dan terunggah dengan benar. Setelah itu, jangan lupa mencetak
-                Kartu Peserta sebagai bukti kepesertaan dalam proses seleksi.
-
+                <b>Pastikan Anda Mendapatkan PIN Pada Saat Pembayaran Ke Bank Mandiri</b> <br> <br>
+                <li>
+                    Selanjutnya, lengkapi seluruh persyaratan pendaftaran dengan menginput nilai rapor dan data prestasi
+                    sesuai ketentuan serta mengunggah dokumen pendukung yang diperlukan.
+                </li>
+                <br>
+                <li>
+                    Pastikan seluruh persyaratan telah terisi dan terunggah dengan benar. Setelah itu, jangan lupa
+                    mencetak
+                    Kartu Peserta sebagai bukti kepesertaan dalam proses seleksi.
+                </li>
 
                 <br>
                 <i style="font: red; color: red;">Mohon segera melakukan pembayaran sesuai tata cara di atas</i>
