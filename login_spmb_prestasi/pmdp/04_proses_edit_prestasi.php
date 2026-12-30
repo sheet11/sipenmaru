@@ -29,8 +29,13 @@ $ket = isset($_POST['ket']) ? trim($_POST['ket']) : '';
 $juz = null;
 $bahasa = null;
 
-if (in_array($jenis, ['Prestasi Akademik', 'Prestasi Non Akademik'], true)) {
+if (in_array($jenis, ['Prestasi Akademik', 'Prestasi Non Akademik', 'Pengurus Organisasi'], true)) {
     if ($nama === '' || !in_array($tingkat, ['1', '2', '3', '4', '5', '6', '7'], true) || $ket === '') {
+        header("Location: 04_upload_prestasi.php?status=edit_error");
+        exit;
+    }
+    if ($jenis === 'Pengurus Organisasi' &&
+        (!in_array($tingkat, ['2', '4', '5', '7'], true) || !in_array($ket, ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara'], true))) {
         header("Location: 04_upload_prestasi.php?status=edit_error");
         exit;
     }

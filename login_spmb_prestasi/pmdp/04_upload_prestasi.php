@@ -190,6 +190,53 @@ if (mysqli_num_rows($qt) > 0) {
 
 <?php
 $qt = mysqli_query($kon, "
+  SELECT * FROM tb_prestasi
+  WHERE username = '$_SESSION[username]'
+    AND jenis_prestasi = 'Pengurus Organisasi'
+  ORDER BY tgl DESC
+");
+
+if (mysqli_num_rows($qt) > 0) {
+?>
+<h2 class="prestasi-section-title">Pengurus Organisasi</h2>
+<div class="prestasi-table-scroll">
+<table class="table table-bordered prestasi-data-table prestasi-table-standard">
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:16%"><col style="width:16%"></colgroup>
+  <thead>
+    <tr>
+      <th>No</th>
+      <th>Nama Organisasi</th>
+      <th>Tingkat</th>
+      <th>Tanggal</th>
+      <th>Jabatan</th>
+      <th>Bukti</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <?php $no=1; while($r=mysqli_fetch_assoc($qt)){ $editPayload = portalPrestasiEditPayload($r); ?>
+  <tr>
+    <td><?= $no++; ?></td>
+    <td><?= htmlspecialchars($r['nama'] ?? ''); ?></td>
+    <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td>
+    <td><?= htmlspecialchars($r['tgl'] ?? ''); ?></td>
+    <td><?= htmlspecialchars($r['ket'] ?? ''); ?></td>
+    <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
+    <td>
+      <button type="button" class="btn btn-success btn-sm prestasi-edit-btn" data-prestasi="<?= $editPayload; ?>" onclick="bukaEditPrestasi(this)">
+        <i class="fa fa-pencil"></i> Edit
+      </button>
+      <button type="button" onclick="konfirmasiHapus(this.getAttribute('data-prestasi-id'), this.getAttribute('data-prestasi-name'))" data-prestasi-id="<?= (int) $r['id']; ?>" data-prestasi-name="<?= htmlspecialchars($r['nama'] ?? 'Pengurus Organisasi', ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-danger btn-sm prestasi-delete-btn">
+        <i class="fa fa-trash"></i> Hapus
+      </button>
+    </td>
+  </tr>
+  <?php } ?>
+</table>
+</div>
+<?php } ?>
+
+<?php
+$qt = mysqli_query($kon, "
   SELECT * FROM tb_prestasi 
   WHERE username='$_SESSION[username]' 
   AND jenis_prestasi = 'Prestasi Akademik (Juara Kelas)'
@@ -442,6 +489,7 @@ function bukaEditPrestasi(button) {
     var item = JSON.parse(button.getAttribute('data-prestasi'));
     var jenis = item.jenis || '';
     var isAkademik = jenis === 'Prestasi Akademik' || jenis === 'Prestasi Non Akademik';
+    var isOrganisasi = jenis === 'Pengurus Organisasi';
     var isJuara = jenis === 'Prestasi Akademik (Juara Kelas)';
     var isPaskibraka = jenis === 'Paskibraka';
     var isTahfiz = jenis === 'Tahfiz';
@@ -457,9 +505,30 @@ function bukaEditPrestasi(button) {
     document.getElementById('editPrestasiBahasa').value = item.bahasa || '';
     document.getElementById('editPrestasiTanggal').value = item.tanggal || '';
 
-    document.getElementById('editPrestasiNamaGroup').style.display = isAkademik ? '' : 'none';
-    document.getElementById('editPrestasiTingkatGroup').style.display = (isAkademik || isPaskibraka) ? '' : 'none';
-    document.getElementById('editPrestasiKetGroup').style.display = (isAkademik || isJuara || isBahasa) ? '' : 'none';
+    document.getElementById('editPrestasiNamaGroup').style.display = (isAkademik || isOrganisasi) ? '' : 'none';
+    document.getElementById('editPrestasiTingkatGroup').style.display = (isAkademik || isOrganisasi || isPaskibraka) ? '' : 'none';
+    document.getElementById('editPrestasiKetGroup').style.display = (isAkademik || isOrganisasi || isJuara || isBahasa) ? '' : 'none';
+
+    var tingkatSelect = document.getElementById('editPrestasiTingkat');
+    if (isOrganisasi) {
+        tingkatSelect.innerHTML = '<option value="">Pilih tingkat</option>' +
+            '<option value="7">Sekolah</option>' +
+            '<option value="5">Kabupaten/Kota</option>' +
+            '<option value="4">Provinsi</option>' +
+            '<option value="2">Nasional</option>';
+    } else {
+        tingkatSelect.innerHTML = '<option value="">Pilih tingkat</option>' +
+            '<option value="1">Internasional</option>' +
+            '<option value="2">Nasional</option>' +
+            '<option value="3">Regional</option>' +
+            '<option value="4">Provinsi</option>' +
+            '<option value="5">Kabupaten/Kota</option>' +
+            '<option value="6">Kecamatan</option>' +
+            '<option value="7">Sekolah</option>';
+    }
+    tingkatSelect.value = item.tingkat || '';
+    document.getElementById('editPrestasiNamaGroup').querySelector('label').textContent = isOrganisasi ? 'Nama Organisasi' : 'Nama Prestasi';
+    document.getElementById('editPrestasiKetGroup').querySelector('label').textContent = isOrganisasi ? 'Jabatan' : 'Keterangan / Nilai';
     document.getElementById('editPrestasiJuzGroup').style.display = isTahfiz ? '' : 'none';
     document.getElementById('editPrestasiBahasaGroup').style.display = isBahasa ? '' : 'none';
 
