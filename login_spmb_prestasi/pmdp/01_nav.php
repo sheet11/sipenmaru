@@ -93,11 +93,11 @@
                             </li>
 							
 							<li>
-                                <a href="03_upload_nilai.php" class="<?php echo $activeMenuKey === 'upload-nilai' ? 'active-menu' : ''; ?>" <?php echo $activeMenuKey === 'upload-nilai' ? 'aria-current="page"' : ''; ?>><i class="fa fa-upload fa-2x"></i> Upload Nilai </a>
+                                <a href="03_upload_nilai.php" class="<?php echo $activeMenuKey === 'upload-nilai' ? 'active-menu' : ''; ?>" <?php echo $activeMenuKey === 'upload-nilai' ? 'aria-current="page"' : ''; ?>><i class="fa fa-upload fa-2x"></i> Upload Scan Raport </a>
                             </li>
-                            <li>
+                            <!-- <li>
                                 <a href="06_upload_rekomendasi.php" class="<?php echo $activeMenuKey === 'rekomendasi' ? 'active-menu' : ''; ?>" <?php echo $activeMenuKey === 'rekomendasi' ? 'aria-current="page"' : ''; ?>><i class="fa fa-envelope-o fa-2x"></i> Surat Rekomendasi Sekolah </a>
-                            </li>
+                            </li> -->
                             <li>
                                 <a href="07_upload_akreditasi.php" class="<?php echo $activeMenuKey === 'akreditasi' ? 'active-menu' : ''; ?>" <?php echo $activeMenuKey === 'akreditasi' ? 'aria-current="page"' : ''; ?>><i class="fa fa-certificate fa-2x"></i> Sertifikat Akreditas Sekolah </a>
                             </li>
