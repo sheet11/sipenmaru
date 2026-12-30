@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <option value="Prestasi Akademik (Juara Kelas)">Juara Kelas</option>
                         <option value="Paskibraka">Paskibraka</option>
                         <option value="Tahfiz">Tahfiz</option>
-                        <option value="Kemampuan Berbahasa Asing">Kemampuan Berbahasa Asing</option>
+                        <option value="Pengurus Organisasi">Pengurus Organisasi</option>
                     </select>
                 </div>
 
@@ -87,13 +87,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 <!-- NAMA PRESTASI (hanya Akademik & Non Akademik) -->
                 <div class="form-group col-md-6" id="namaPrestasiContainer" style="display:none;">
-                    <label>Nama Prestasi <span class="text-danger">*</span></label>
+                    <label><span id="namaPrestasiLabel">Nama Prestasi</span> <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" name="nama" id="namaPrestasiInput" placeholder="Contoh: Lomba Matematika">
                 </div>
 
                 <!-- TINGKAT PRESTASI -->
                 <div class="form-group col-md-6" id="tingkatContainer">
-                    <label>Tingkat Prestasi <span class="text-danger">*</span></label>
+                    <label><span id="tingkatLabel">Tingkat Prestasi</span> <span class="text-danger">*</span></label>
                     <select class="form-control" name="tingkat" id="tingkatSelect" required>
                         <option value="">Tingkat Prestasi</option>
                         <option value="1">Internasional</option>
@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 <!-- BUKTI -->
                 <div class="form-group col-md-6">
-                    <label>Bukti Prestasi <span class="text-danger">*</span></label>
+                    <label><span id="buktiLabel">Bukti Prestasi</span> <span class="text-danger">*</span></label>
                     <input type="file" name="bukti" id="fileBukti" class="form-control" accept="image/*" required>
                     <small class="text-danger">Ukuran Gambar tidak boleh melebihi 500kb dan Format (.jpg/.png/.jpeg)</small>
                 </div>
@@ -151,6 +151,40 @@ function ubahForm() {
 
     const namaInput = document.getElementById("namaPrestasiInput");
     const tingkatSelect = document.getElementById("tingkatSelect");
+    document.getElementById("namaPrestasiLabel").textContent = prestasi === "Pengurus Organisasi" ? "Nama Organisasi" : "Nama Prestasi";
+    document.getElementById("namaPrestasiInput").placeholder = prestasi === "Pengurus Organisasi" ? "Contoh: OSIS, BEM, atau organisasi lainnya" : "Contoh: Lomba Matematika";
+    document.getElementById("buktiLabel").textContent = prestasi === "Pengurus Organisasi" ? "Bukti" : "Bukti Prestasi";
+    document.getElementById("tingkatLabel").textContent = prestasi === "Pengurus Organisasi" ? "Tingkat" : "Tingkat Prestasi";
+
+    // Prestasi non akademik hanya memakai tingkat kabupaten/kota sampai internasional.
+    const semuaTingkat = [
+        ["1", "Internasional"],
+        ["2", "Nasional"],
+        ["3", "Regional"],
+        ["4", "Provinsi"],
+        ["5", "Kabupaten/Kota"],
+        ["6", "Kecamatan"],
+        ["7", "Sekolah"]
+    ];
+    const tingkatPengurusOrganisasi = [
+        ["7", "Sekolah"],
+        ["5", "Kabupaten/Kota"],
+        ["4", "Provinsi"],
+        ["2", "Nasional"]
+    ];
+    const tingkatPaskibraka = [
+        ["5", "Kab/Kota"],
+        ["4", "Provinsi"],
+        ["2", "Nasional"]
+    ];
+    const tingkatTersedia = prestasi === "Prestasi Non Akademik"
+        ? semuaTingkat.slice(0, 5)
+        : (prestasi === "Pengurus Organisasi"
+            ? tingkatPengurusOrganisasi
+            : (prestasi === "Paskibraka" ? tingkatPaskibraka : semuaTingkat));
+    tingkatSelect.innerHTML = '<option value="">Tingkat Prestasi</option>' + tingkatTersedia
+        .map(([value, label]) => `<option value="${value}">${label}</option>`)
+        .join("");
 
     // Reset semua container bahasa
     bahasaContainer.style.display = "none";
@@ -209,10 +243,19 @@ function ubahForm() {
         tingkatContainer.style.display = "none";
         tingkatSelect.required = false;
     }
-    else if (prestasi === "Prestasi Akademik" || prestasi === "Prestasi Non Akademik") {
-        // Akademik & Non Akademik
+    else if (prestasi === "Prestasi Akademik" || prestasi === "Prestasi Non Akademik" || prestasi === "Pengurus Organisasi") {
+        // Prestasi akademik, non akademik, dan pengurus organisasi
         ketContainer.style.display = "block";
-        ketContainer.innerHTML = `
+        ketContainer.innerHTML = prestasi === "Pengurus Organisasi" ? `
+            <label>Keterangan <span class="text-danger">*</span></label>
+            <select class="form-control" name="ket" id="ketOrganisasi" required>
+                <option value="">Pilih Jabatan</option>
+                <option value="Ketua">Ketua</option>
+                <option value="Wakil Ketua">Wakil Ketua</option>
+                <option value="Sekretaris">Sekretaris</option>
+                <option value="Bendahara">Bendahara</option>
+            </select>
+        ` : `
             <label>Keterangan <span class="text-danger">*</span></label>
             <select class="form-control" name="ket" id="ketDefault" required>
                 <option value="">Pilih Juara</option>

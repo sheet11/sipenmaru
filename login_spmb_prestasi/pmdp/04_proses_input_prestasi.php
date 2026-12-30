@@ -45,6 +45,10 @@ elseif ($jenis === "Paskibraka") {
         echo "<script>alert('❌ Tingkat wajib diisi untuk Paskibraka');window.history.back();</script>";
         exit;
     }
+    if (!in_array((string)$tingkat, ['5', '4', '2'], true)) {
+        echo "<script>alert('❌ Tingkat Paskibraka harus Kab/Kota, Provinsi, atau Nasional');window.history.back();</script>";
+        exit;
+    }
     $nama = "Paskibraka";
     $ket = null;
 }
@@ -85,13 +89,25 @@ elseif ($jenis === "Prestasi Akademik (Juara Kelas)") {
 }
 
 // 5. PRESTASI AKADEMIK & NON AKADEMIK
-elseif ($jenis === "Prestasi Akademik" || $jenis === "Prestasi Non Akademik") {
+elseif ($jenis === "Prestasi Akademik" || $jenis === "Prestasi Non Akademik" || $jenis === "Pengurus Organisasi") {
     if (empty($nama)) {
         echo "<script>alert('❌ Nama prestasi wajib diisi');window.history.back();</script>";
         exit;
     }
     if (empty($tingkat)) {
         echo "<script>alert('❌ Tingkat prestasi wajib diisi');window.history.back();</script>";
+        exit;
+    }
+    if ($jenis === "Prestasi Non Akademik" && !in_array((string)$tingkat, ['1', '2', '3', '4', '5'], true)) {
+        echo "<script>alert('❌ Tingkat prestasi non akademik harus Kabupaten/Kota, Provinsi, Regional, Nasional, atau Internasional');window.history.back();</script>";
+        exit;
+    }
+    if ($jenis === "Pengurus Organisasi" && !in_array((string)$tingkat, ['7', '5', '4', '2'], true)) {
+        echo "<script>alert('❌ Tingkat Pengurus Organisasi harus Sekolah, Kabupaten/Kota, Provinsi, atau Nasional');window.history.back();</script>";
+        exit;
+    }
+    if ($jenis === "Pengurus Organisasi" && !in_array($ket, ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara'], true)) {
+        echo "<script>alert('❌ Keterangan Pengurus Organisasi harus Ketua, Wakil Ketua, Sekretaris, atau Bendahara');window.history.back();</script>";
         exit;
     }
     if (empty($ket)) {
