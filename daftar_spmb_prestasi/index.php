@@ -267,7 +267,8 @@ if ($status == "Buka") {
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Tanggal Lahir <span class="text-danger" style="font-size: large;">*</span></label>
-                      <input type="date" name="tanggal_lahir" placeholder="Input Tanggal Lahir" class="form-control required">
+                      <input type="date" name="tanggal_lahir" placeholder="Input Tanggal Lahir" class="form-control required" aria-describedby="tanggal-lahir-error">
+                      <span id="tanggal-lahir-error" class="help-block text-danger" role="alert" aria-live="polite" style="display:none;"></span>
                     </div>
                   </div>
                 </div>
@@ -541,7 +542,7 @@ if ($status == "Buka") {
   <!-- Javascript -->
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-  <script src="wizard.js?v=20261230-photo-size-validation"></script>
+  <script src="wizard.js?v=20261230-photo-size-and-age-validation"></script>
   <script>
     // ========================================
     // PROGRAM STUDI SELECTION LOGIC

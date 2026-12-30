@@ -80,6 +80,28 @@ $(document).ready(function() {
 		return typeof element.checkValidity === 'function' && !element.checkValidity();
 	}
 
+	function validateBirthDate() {
+		var input = $form.find('input[name="tanggal_lahir"]')[0];
+		if (!input) return true;
+
+		var $error = $('#tanggal-lahir-error');
+		var message = '';
+		if (input.value) {
+			var parts = input.value.split('-');
+			var birthDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+			var today = new Date();
+			var oldestAllowedDate = new Date(today.getFullYear() - 25, today.getMonth(), today.getDate());
+			if (birthDate < oldestAllowedDate) {
+				message = 'Usia maksimal pendaftar adalah 25 tahun.';
+			}
+		}
+
+		input.setCustomValidity(message);
+		$(input).toggleClass('input-error', !!message);
+		$error.text(message).toggle(!!message);
+		return !message;
+	}
+
 	function validateForm(markErrors) {
 		var invalidFields = [];
 
@@ -129,6 +151,7 @@ $(document).ready(function() {
 	// Mulai dari langkah pertama dan siapkan perpindahan bebas antar langkah.
 	$fieldsets.hide();
 	showStep(0);
+	validateBirthDate();
 	updateCompletionState();
 
 	$steps.attr({ role: 'button', tabindex: '0' });
@@ -170,6 +193,7 @@ $(document).ready(function() {
 	});
 
 	$form.on('input change', 'input, select, textarea', function() {
+		if (this.name === 'tanggal_lahir') validateBirthDate();
 		if (!isFieldInvalid(this)) $(this).removeClass('input-error');
 		updateCompletionState();
 	});

@@ -42,6 +42,22 @@ try {
         }
     }
 
+    $birth_date_value = trim((string) $_POST['tanggal_lahir']);
+    $birth_date = DateTimeImmutable::createFromFormat('!Y-m-d', $birth_date_value);
+    $birth_date_errors = DateTimeImmutable::getLastErrors();
+    if (!$birth_date || $birth_date->format('Y-m-d') !== $birth_date_value ||
+        (is_array($birth_date_errors) && ($birth_date_errors['warning_count'] > 0 || $birth_date_errors['error_count'] > 0))) {
+        throw new Exception('Tanggal lahir tidak valid');
+    }
+
+    $today = new DateTimeImmutable('today');
+    if ($birth_date > $today) {
+        throw new Exception('Tanggal lahir tidak boleh di masa depan');
+    }
+    if ($birth_date < $today->modify('-25 years')) {
+        throw new Exception('Usia maksimal pendaftar adalah 25 tahun');
+    }
+
     $email = trim((string) $_POST['email']);
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         throw new Exception('Format email tidak valid');
