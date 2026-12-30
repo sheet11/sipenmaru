@@ -20,7 +20,7 @@ $mhs = mysqli_fetch_array($query);
     <tr>
         <td width='150' height='80'></td>
         <td width='600' align='center'>
-            <h2>Seleksi Penerimaan Mahasiswa Baru <br>(SPMB) JalurPrestasi </br>Poltekkes Kemenkes
+            <h2>Seleksi Penerimaan Mahasiswa Baru <br>(SPMB) Jalur Prestasi </br>Poltekkes Kemenkes
                 Bengkulu <br>Tahun Akademik 2027/2028</h2>
         </td>
         <td width='100' align='center'></td>
