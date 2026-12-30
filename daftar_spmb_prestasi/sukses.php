@@ -99,7 +99,7 @@ $mhs = mysqli_fetch_array($query);
 
                 <li><b>Setelah Anda Membayar dan mendapatkan Password Silahkan Login <a
                             href="https://spmb-polkeslu.cloud/login_spmb_prestasi">https://spmb-polkeslu.cloud/login_spmb_prestasi</a>
-                        <br>dengan memasukkan Identitas Diri/ID dan Password yang didapat saat Pembayaran <br></li>
+                        dengan memasukkan Identitas Diri/ID dan Password yang didapat saat Pembayaran <br></li>
                 <br>
                 <li>
                     Selanjutnya, lengkapi seluruh persyaratan pendaftaran dengan menginput nilai rapor dan data prestasi
