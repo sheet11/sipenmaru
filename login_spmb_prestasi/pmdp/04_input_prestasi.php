@@ -61,28 +61,42 @@ document.addEventListener('DOMContentLoaded', function() {
         <section class="prestasi-form-card">
             <form method="post" enctype="multipart/form-data" action="04_proses_input_prestasi.php" id="formPrestasi" class="prestasi-entry-form">
 
-                <!-- JENIS PRESTASI -->
+                <!-- KATEGORI PRESTASI -->
                 <div class="form-group col-md-6">
                     <label>Jenis Prestasi <span class="text-danger">*</span></label>
                     <select class="form-control" id="prestasi" name="prestasi" onchange="ubahForm()" required>
-                        <option value="">-- Pilih --</option>
-                        <option value="Prestasi Non Akademik">Prestasi Non Akademik</option>
-                        <option value="Prestasi Akademik (Juara Kelas)">Juara Kelas</option>
-                        <option value="Paskibraka">Paskibraka</option>
-                        <option value="Tahfiz">Tahfiz</option>
-                        <option value="Pengurus Organisasi">Pengurus Organisasi</option>
+                        <option value="" disabled selected>-- Pilih --</option>
+                        <option value="akademik">Prestasi Akademik (Juara Kelas)</option>
+                        <option value="non_akademik">Prestasi Non Akademik (Juara I, II, dan III dalam bidang seni, olahraga, ilmiah, dan kepramukaan)</option>
+                        <option value="penghargaan">Penghargaan Non Akademik (Keagamaan, Paskibraka, dan kepengurusan organisasi siswa)</option>
                     </select>
                 </div>
 
-                <!-- KETERANGAN (default untuk juara) -->
-                <div class="form-group col-md-6" id="containerKeterangan">
-                    <label>Keterangan <span class="text-danger">*</span></label>
-                    <select class="form-control" name="ket" id="ketDefault" required>
-                        <option value="">Pilih Juara</option>
-                        <option value="Juara 1">Juara 1</option>
-                        <option value="Juara 2">Juara 2</option>
-                        <option value="Juara 3">Juara 3</option>
+                <div class="form-group col-md-6" id="subjenisContainer" style="display:none;">
+                    <label>Jenis Penghargaan <span class="text-danger">*</span></label>
+                    <select class="form-control" id="subjenis" name="subjenis" onchange="ubahForm()">
+                        <option value="" disabled selected>-- Pilih Jenis Penghargaan --</option>
+                        <option value="Tahfiz">Tahfiz</option>
+                        <option value="Paskibraka">Paskibraka</option>
+                        <option value="Pengurus Organisasi">Pengurus Organisasi Siswa</option>
                     </select>
+                </div>
+
+                <div class="form-group col-md-6" id="bidangContainer" style="display:none;">
+                    <label>Bidang <span class="text-danger">*</span></label>
+                    <select class="form-control" id="bidang" name="bidang">
+                        <option value="" disabled selected>-- Pilih Bidang --</option>
+                        <option value="Bidang Seni">Bidang Seni</option>
+                        <option value="Bidang Olahraga">Bidang Olahraga</option>
+                        <option value="Bidang Ilmiah">Bidang Ilmiah</option>
+                        <option value="Bidang Kepramukaan">Bidang Kepramukaan</option>
+                    </select>
+                </div>
+
+                <!-- KETERANGAN -->
+                <div class="form-group col-md-6" id="containerKeterangan" style="display:none;">
+                    <label>Keterangan <span class="text-danger">*</span></label>
+                    <select class="form-control" name="ket" id="ketSelect"></select>
                 </div>
 
                 <!-- NAMA PRESTASI (hanya Akademik & Non Akademik) -->
@@ -92,37 +106,31 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
 
                 <!-- TINGKAT PRESTASI -->
-                <div class="form-group col-md-6" id="tingkatContainer">
-                    <label><span id="tingkatLabel">Tingkat Prestasi</span> <span class="text-danger">*</span></label>
-                    <select class="form-control" name="tingkat" id="tingkatSelect" required>
-                        <option value="">Tingkat Prestasi</option>
-                        <option value="1">Internasional</option>
-                        <option value="2">Nasional</option>
-                        <option value="3">Regional</option>
-                        <option value="4">Provinsi</option>
-                        <option value="5">Kabupaten/Kota</option>
-                        <option value="6">Kecamatan</option>
-                        <option value="7">Sekolah</option>
-                    </select>
-                </div>
-
-                <!-- BAHASA ASING: kontainer utama (dinamis) -->
-                <div class="form-group col-md-6" id="bahasaContainer" style="display:none;"></div>
-
-                <!-- LEVEL/INPUT BAHASA: muncul setelah pilih bahasa -->
-                <div class="form-group col-md-6" id="levelBahasaContainer" style="display:none;"></div>
+                <div class="form-group col-md-6" id="tingkatContainer" style="display:none;">
+    <label><span id="tingkatLabel">Tingkat Prestasi</span> <span class="text-danger">*</span></label>
+                    <select class="form-control" name="tingkat" id="tingkatSelect">
+        <option value="" disabled selected hidden>Tingkat Prestasi</option>
+        <option value="1">Internasional</option>
+        <option value="2">Nasional</option>
+        <option value="3">Regional</option>
+        <option value="4">Provinsi</option>
+        <option value="5">Kabupaten/Kota</option>
+        <option value="6">Kecamatan</option>
+        <option value="7">Sekolah</option>
+    </select>
+</div>
 
                 <!-- BUKTI -->
-                <div class="form-group col-md-6">
+                <div class="form-group col-md-6" id="buktiContainer" style="display:none;">
                     <label><span id="buktiLabel">Bukti Prestasi</span> <span class="text-danger">*</span></label>
-                    <input type="file" name="bukti" id="fileBukti" class="form-control" accept="image/*" required>
+                    <input type="file" name="bukti" id="fileBukti" class="form-control" accept="image/*">
                     <small class="text-danger">Ukuran Gambar tidak boleh melebihi 500kb dan Format (.jpg/.png/.jpeg)</small>
                 </div>
 
                 <!-- TANGGAL -->
-                <div class="form-group col-md-6">
+                <div class="form-group col-md-6" id="tanggalContainer" style="display:none;">
                     <label>Tanggal Sertifikat <span class="text-danger">*</span></label>
-                    <input type="date" name="tgl" class="form-control" required>
+                    <input type="date" name="tgl" id="tanggalSertifikat" class="form-control">
                 </div>
 
                 <!-- TOMBOL (DITENGAHKAN) -->
@@ -140,7 +148,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <!-- SCRIPT DINAMIS -->
 <script>
-function ubahForm() {
+function ubahFormLegacy() {
     const prestasi = document.getElementById("prestasi").value;
 
     const ketContainer = document.getElementById("containerKeterangan");
@@ -182,7 +190,7 @@ function ubahForm() {
         : (prestasi === "Pengurus Organisasi"
             ? tingkatPengurusOrganisasi
             : (prestasi === "Paskibraka" ? tingkatPaskibraka : semuaTingkat));
-    tingkatSelect.innerHTML = '<option value="">Tingkat Prestasi</option>' + tingkatTersedia
+    tingkatSelect.innerHTML = '<option value="" disabled selected>Tingkat Prestasi</option>' + tingkatTersedia
         .map(([value, label]) => `<option value="${value}">${label}</option>`)
         .join("");
 
@@ -216,7 +224,7 @@ function ubahForm() {
         ketContainer.innerHTML = `
             <label>Juz <span class="text-danger">*</span></label>
             <select class="form-control" name="ket" id="ketJuz" required>
-                <option value="">-- Pilih Jumlah Juz --</option>
+                <option value="" disabled selected>-- Pilih Jumlah Juz --</option>
                 <option value="3 juz">1-3 juz</option>
                 <option value="5juz">5 juz</option>
                 <option value=">5 juz">&gt;5 juz</option>
@@ -232,7 +240,7 @@ function ubahForm() {
         ketContainer.innerHTML = `
             <label>Keterangan <span class="text-danger">*</span></label>
             <select class="form-control" name="ket" id="ketJuaraKelas" required>
-                <option value="">Pilih Juara</option>
+                <option value="" disabled selected>Pilih Juara</option>
                 <option value="Juara 1">Juara 1</option>
                 <option value="Juara 2">Juara 2</option>
                 <option value="Juara 3">Juara 3</option>
@@ -249,7 +257,7 @@ function ubahForm() {
         ketContainer.innerHTML = prestasi === "Pengurus Organisasi" ? `
             <label>Keterangan <span class="text-danger">*</span></label>
             <select class="form-control" name="ket" id="ketOrganisasi" required>
-                <option value="">Pilih Jabatan</option>
+                <option value="" disabled selected>Pilih Jabatan</option>
                 <option value="Ketua">Ketua</option>
                 <option value="Wakil Ketua">Wakil Ketua</option>
                 <option value="Sekretaris">Sekretaris</option>
@@ -258,7 +266,7 @@ function ubahForm() {
         ` : `
             <label>Keterangan <span class="text-danger">*</span></label>
             <select class="form-control" name="ket" id="ketDefault" required>
-                <option value="">Pilih Juara</option>
+                <option value="" disabled selected>Pilih Juara</option>
                 <option value="Juara 1">Juara 1</option>
                 <option value="Juara 2">Juara 2</option>
                 <option value="Juara 3">Juara 3</option>
@@ -281,7 +289,7 @@ function ubahForm() {
         bahasaContainer.innerHTML = `
             <label>Pilih Bahasa <span class="text-danger">*</span></label>
             <select class="form-control" id="bahasa" name="bahasa" onchange="ubahLevelBahasa()" required>
-                <option value="">-- Pilih Bahasa --</option>
+                <option value="" disabled selected>-- Pilih Bahasa --</option>
                 <option value="Inggris">Inggris</option>
                 <option value="Jerman">Jerman</option>
                 <option value="Jepang">Jepang</option>
@@ -294,7 +302,7 @@ function ubahForm() {
         ketContainer.innerHTML = `
             <label>Keterangan <span class="text-danger">*</span></label>
             <select class="form-control" name="ket" id="ketDefault" required>
-                <option value="">Pilih Juara</option>
+                <option value="" disabled selected>Pilih Juara</option>
                 <option value="Juara 1">Juara 1</option>
                 <option value="Juara 2">Juara 2</option>
                 <option value="Juara 3">Juara 3</option>
@@ -327,7 +335,7 @@ function ubahLevelBahasa() {
         levelContainer.innerHTML = `
             <label>Level Bahasa Jerman <span class="text-danger">*</span></label>
             <select class="form-control" name="ket" required>
-                <option value="">-- Pilih Level --</option>
+                <option value="" disabled selected>-- Pilih Level --</option>
                 <option value="A1">A1</option>
                 <option value="A2">A2</option>
                 <option value="B1">B1</option>
@@ -341,7 +349,7 @@ function ubahLevelBahasa() {
         levelContainer.innerHTML = `
             <label>Level Bahasa Jepang <span class="text-danger">*</span></label>
             <select class="form-control" name="ket" required>
-                <option value="">-- Pilih Level --</option>
+                <option value="" disabled selected>-- Pilih Level --</option>
                 <option value="N5">N5</option>
                 <option value="N4">N4</option>
                 <option value="N3">N3</option>
@@ -351,6 +359,107 @@ function ubahLevelBahasa() {
         `;
     }
 }
+
+function ubahForm() {
+    const kategori = document.getElementById('prestasi').value;
+    const subjenis = document.getElementById('subjenis').value;
+    const isPenghargaan = kategori === 'penghargaan';
+    const isNonAkademik = kategori === 'non_akademik';
+    const isAkademik = kategori === 'akademik';
+    const jenisPenghargaan = isPenghargaan ? subjenis : '';
+    const isOrganisasi = jenisPenghargaan === 'Pengurus Organisasi';
+    const isTahfiz = jenisPenghargaan === 'Tahfiz';
+    const isPaskibraka = jenisPenghargaan === 'Paskibraka';
+    const subjenisContainer = document.getElementById('subjenisContainer');
+    const bidangContainer = document.getElementById('bidangContainer');
+    const ketContainer = document.getElementById('containerKeterangan');
+    const namaContainer = document.getElementById('namaPrestasiContainer');
+    const tingkatContainer = document.getElementById('tingkatContainer');
+    const buktiContainer = document.getElementById('buktiContainer');
+    const tanggalContainer = document.getElementById('tanggalContainer');
+    const ketSelect = document.getElementById('ketSelect');
+    const bidangSelect = document.getElementById('bidang');
+    const namaInput = document.getElementById('namaPrestasiInput');
+    const tingkatSelect = document.getElementById('tingkatSelect');
+    const fileInput = document.getElementById('fileBukti');
+    const tanggalInput = document.getElementById('tanggalSertifikat');
+    const showDetails = isAkademik || isNonAkademik || (isPenghargaan && !!subjenis);
+
+    subjenisContainer.style.display = isPenghargaan ? '' : 'none';
+    document.getElementById('subjenis').required = isPenghargaan;
+    bidangContainer.style.display = isNonAkademik ? '' : 'none';
+    bidangSelect.required = isNonAkademik;
+    ketContainer.style.display = 'none';
+    namaContainer.style.display = 'none';
+    tingkatContainer.style.display = 'none';
+    buktiContainer.style.display = showDetails ? '' : 'none';
+    tanggalContainer.style.display = showDetails ? '' : 'none';
+    ketSelect.required = false;
+    namaInput.required = false;
+    tingkatSelect.required = false;
+    fileInput.required = showDetails;
+    tanggalInput.required = showDetails;
+    ketContainer.querySelector('label').innerHTML = 'Keterangan <span class="text-danger">*</span>';
+
+    document.getElementById('namaPrestasiLabel').textContent = isOrganisasi ? 'Nama Organisasi' : 'Nama Prestasi';
+    document.getElementById('namaPrestasiInput').placeholder = isOrganisasi ? 'Contoh: OSIS, BEM, atau organisasi lainnya' : 'Contoh: Nama lomba/prestasi';
+    document.getElementById('buktiLabel').textContent = isOrganisasi ? 'Bukti' : 'Bukti Prestasi';
+    document.getElementById('tingkatLabel').textContent = isOrganisasi ? 'Tingkat' : 'Tingkat Prestasi';
+
+    if (isAkademik) {
+        ketContainer.style.display = '';
+        ketSelect.innerHTML = '<option value="" disabled selected>Pilih Juara</option>' +
+            '<option value="Juara 1">Juara I</option>' +
+            '<option value="Juara 2">Juara II</option>' +
+            '<option value="Juara 3">Juara III</option>' +
+            '<option value="Juara Umum">Juara Umum</option>';
+        ketSelect.required = true;
+    } else if (isNonAkademik) {
+        ketContainer.style.display = '';
+        ketSelect.innerHTML = '<option value="" disabled selected>Pilih Juara</option>' +
+            '<option value="Juara 1">Juara I</option>' +
+            '<option value="Juara 2">Juara II</option>' +
+            '<option value="Juara 3">Juara III</option>';
+        namaContainer.style.display = '';
+        namaInput.required = true;
+        tingkatContainer.style.display = '';
+        tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih Tingkat</option>' +
+            '<option value="1">Internasional</option><option value="2">Nasional</option>' +
+            '<option value="3">Regional</option><option value="4">Provinsi</option>' +
+            '<option value="5">Kabupaten/Kota</option>';
+        tingkatSelect.required = true;
+        ketSelect.required = true;
+    } else if (isTahfiz) {
+        ketContainer.style.display = '';
+        ketContainer.querySelector('label').innerHTML = 'Juz <span class="text-danger">*</span>';
+        ketSelect.innerHTML = '<option value="" disabled selected>Pilih Jumlah Juz</option>' +
+            '<option value="3 juz">1-3 juz</option><option value="5juz">5 juz</option>' +
+            '<option value=">5 juz">&gt;5 juz</option>';
+        ketSelect.required = true;
+    } else if (isPaskibraka) {
+        tingkatContainer.style.display = '';
+        tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih Tingkat</option>' +
+            '<option value="5">Kab/Kota</option><option value="4">Provinsi</option><option value="2">Nasional</option>';
+        tingkatSelect.required = true;
+    } else if (isOrganisasi) {
+        ketContainer.style.display = '';
+        ketContainer.querySelector('label').innerHTML = 'Jabatan <span class="text-danger">*</span>';
+        ketSelect.innerHTML = '<option value="" disabled selected>Pilih Jabatan</option>' +
+            '<option value="Ketua">Ketua</option><option value="Wakil Ketua">Wakil Ketua</option>' +
+            '<option value="Sekretaris">Sekretaris</option><option value="Bendahara">Bendahara</option>';
+        ketSelect.required = true;
+        namaContainer.style.display = '';
+        namaInput.required = true;
+        tingkatContainer.style.display = '';
+        tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih Tingkat</option>' +
+            '<option value="7">Sekolah</option><option value="5">Kabupaten/Kota</option>' +
+            '<option value="4">Provinsi</option><option value="2">Nasional</option>';
+        tingkatSelect.required = true;
+    } else {
+    }
+}
+
+ubahForm();
 
 // VALIDASI FILE SEBELUM SUBMIT
 document.getElementById('formPrestasi').addEventListener('submit', function(e) {

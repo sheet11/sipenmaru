@@ -9,7 +9,23 @@ include "../config/koneksi.php";
 // AMBIL DATA WAJIB
 // =============================
 $user   = $_SESSION['username'];
-$jenis  = $_POST['prestasi'];
+$kategori = isset($_POST['prestasi']) ? (string) $_POST['prestasi'] : '';
+$subjenis = isset($_POST['subjenis']) ? (string) $_POST['subjenis'] : '';
+$jenis = $kategori;
+if ($kategori === 'akademik') {
+    $jenis = 'Prestasi Akademik (Juara Kelas)';
+} elseif ($kategori === 'non_akademik') {
+    $jenis = 'Prestasi Non Akademik';
+} elseif ($kategori === 'penghargaan') {
+    $jenis = $subjenis;
+    if (!in_array($jenis, ['Tahfiz', 'Paskibraka', 'Pengurus Organisasi'], true)) {
+        echo "<script>alert('❌ Pilih jenis penghargaan yang valid');window.history.back();</script>";
+        exit;
+    }
+} else {
+    echo "<script>alert('❌ Pilih jenis prestasi yang valid');window.history.back();</script>";
+    exit;
+}
 $tgl    = $_POST['tgl'];
 
 // =============================
@@ -19,6 +35,7 @@ $nama    = isset($_POST['nama']) && $_POST['nama'] !== '' ? addslashes($_POST['n
 $ket     = isset($_POST['ket']) && $_POST['ket'] !== '' ? addslashes($_POST['ket']) : null;
 $tingkat = isset($_POST['tingkat']) && $_POST['tingkat'] !== '' ? addslashes($_POST['tingkat']) : null;
 $bahasa  = isset($_POST['bahasa']) && $_POST['bahasa'] !== '' ? addslashes($_POST['bahasa']) : null;
+$bidang  = isset($_POST['bidang']) && $_POST['bidang'] !== '' ? addslashes($_POST['bidang']) : null;
 
 // =============================
 // INISIALISASI KOLOM JUZ
@@ -80,7 +97,7 @@ elseif ($jenis === "Kemampuan Berbahasa Asing") {
 
 // 4. PRESTASI AKADEMIK (JUARA KELAS)
 elseif ($jenis === "Prestasi Akademik (Juara Kelas)") {
-    if (empty($ket)) {
+    if (!in_array($ket, ['Juara 1', 'Juara 2', 'Juara 3', 'Juara Umum'], true)) {
         echo "<script>alert('❌ Keterangan juara wajib diisi');window.history.back();</script>";
         exit;
     }
@@ -89,7 +106,7 @@ elseif ($jenis === "Prestasi Akademik (Juara Kelas)") {
 }
 
 // 5. PRESTASI AKADEMIK & NON AKADEMIK
-elseif ($jenis === "Prestasi Akademik" || $jenis === "Prestasi Non Akademik" || $jenis === "Pengurus Organisasi") {
+elseif ($jenis === "Prestasi Non Akademik" || $jenis === "Pengurus Organisasi") {
     if (empty($nama)) {
         echo "<script>alert('❌ Nama prestasi wajib diisi');window.history.back();</script>";
         exit;
@@ -101,6 +118,18 @@ elseif ($jenis === "Prestasi Akademik" || $jenis === "Prestasi Non Akademik" || 
     if ($jenis === "Prestasi Non Akademik" && !in_array((string)$tingkat, ['1', '2', '3', '4', '5'], true)) {
         echo "<script>alert('❌ Tingkat prestasi non akademik harus Kabupaten/Kota, Provinsi, Regional, Nasional, atau Internasional');window.history.back();</script>";
         exit;
+    }
+    if ($jenis === "Prestasi Non Akademik") {
+        if (!in_array($bidang, ['Bidang Seni', 'Bidang Olahraga', 'Bidang Ilmiah', 'Bidang Kepramukaan'], true)) {
+            echo "<script>alert('❌ Pilih bidang prestasi non akademik yang valid');window.history.back();</script>";
+            exit;
+        }
+        if (!in_array($ket, ['Juara 1', 'Juara 2', 'Juara 3'], true)) {
+            echo "<script>alert('❌ Prestasi non akademik hanya menerima Juara 1, 2, atau 3');window.history.back();</script>";
+            exit;
+        }
+        // Kolom bahasa digunakan sebagai kolom detail untuk menyimpan bidang.
+        $bahasa = $bidang;
     }
     if ($jenis === "Pengurus Organisasi" && !in_array((string)$tingkat, ['7', '5', '4', '2'], true)) {
         echo "<script>alert('❌ Tingkat Pengurus Organisasi harus Sekolah, Kabupaten/Kota, Provinsi, atau Nasional');window.history.back();</script>";

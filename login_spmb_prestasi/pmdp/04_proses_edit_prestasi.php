@@ -27,13 +27,25 @@ $nama = isset($_POST['nama']) ? trim($_POST['nama']) : '';
 $tingkat = isset($_POST['tingkat']) ? trim($_POST['tingkat']) : '';
 $ket = isset($_POST['ket']) ? trim($_POST['ket']) : '';
 $juz = null;
-$bahasa = null;
+$bahasa = isset($_POST['bahasa']) ? trim($_POST['bahasa']) : null;
 
 if (in_array($jenis, ['Prestasi Akademik', 'Prestasi Non Akademik', 'Pengurus Organisasi'], true)) {
-    if ($nama === '' || !in_array($tingkat, ['1', '2', '3', '4', '5', '6', '7'], true) || $ket === '') {
+    $validTingkat = $jenis === 'Prestasi Non Akademik'
+        ? ['1', '2', '3', '4', '5']
+        : ($jenis === 'Pengurus Organisasi' ? ['2', '4', '5', '7'] : ['1', '2', '3', '4', '5', '6', '7']);
+    if ($nama === '' || !in_array($tingkat, $validTingkat, true) || $ket === '') {
         header("Location: 04_upload_prestasi.php?status=edit_error");
         exit;
     }
+    if ($jenis === 'Prestasi Non Akademik' && !in_array($ket, ['Juara 1', 'Juara 2', 'Juara 3'], true)) {
+        header("Location: 04_upload_prestasi.php?status=edit_error");
+        exit;
+    }
+    if ($jenis === 'Prestasi Non Akademik' && !in_array($bahasa, ['Bidang Seni', 'Bidang Olahraga', 'Bidang Ilmiah', 'Bidang Kepramukaan'], true)) {
+        header("Location: 04_upload_prestasi.php?status=edit_error");
+        exit;
+    }
+    if ($jenis !== 'Prestasi Non Akademik') $bahasa = null;
     if ($jenis === 'Pengurus Organisasi' &&
         (!in_array($tingkat, ['2', '4', '5', '7'], true) || !in_array($ket, ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara'], true))) {
         header("Location: 04_upload_prestasi.php?status=edit_error");

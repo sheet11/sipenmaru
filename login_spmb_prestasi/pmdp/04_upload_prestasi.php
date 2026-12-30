@@ -154,11 +154,12 @@ if (mysqli_num_rows($qt) > 0) {
 <h2 class="prestasi-section-title">Prestasi Akademik & Non Akademik</h2>
 <div class="prestasi-table-scroll">
 <table class="table table-bordered prestasi-data-table prestasi-table-standard">
-  <colgroup><col style="width:6%"><col style="width:18%"><col style="width:13%"><col style="width:14%"><col style="width:16%"><col style="width:16%"><col style="width:17%"></colgroup>
+  <colgroup><col style="width:5%"><col style="width:16%"><col style="width:13%"><col style="width:12%"><col style="width:14%"><col style="width:16%"><col style="width:16%"><col style="width:8%"></colgroup>
   <thead>
     <tr>
       <th>No</th>
       <th>Nama</th>
+      <th>Bidang</th>
       <th>Tingkat</th>
       <th>Tanggal</th>
       <th>Bukti</th>
@@ -170,6 +171,7 @@ if (mysqli_num_rows($qt) > 0) {
   <tr>
     <td><?= $no++; ?></td>
     <td><?= htmlspecialchars($r['nama']); ?></td>
+    <td><?= $r['jenis_prestasi'] === 'Prestasi Non Akademik' ? htmlspecialchars($r['bahasa'] ?? '-') : '-'; ?></td>
     <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td>
     <td><?= $r['tgl']; ?></td>
     <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
@@ -431,7 +433,7 @@ if (mysqli_num_rows($qt)>0) {
             <div class="form-group" id="editPrestasiTingkatGroup">
               <label for="editPrestasiTingkat">Tingkat</label>
               <select class="form-control" name="tingkat" id="editPrestasiTingkat">
-                <option value="">Pilih tingkat</option>
+                <option value="" disabled selected>Pilih tingkat</option>
                 <option value="1">Internasional</option>
                 <option value="2">Nasional</option>
                 <option value="3">Regional</option>
@@ -448,7 +450,7 @@ if (mysqli_num_rows($qt)>0) {
             <div class="form-group" id="editPrestasiJuzGroup">
               <label for="editPrestasiJuz">Jumlah Juz</label>
               <select class="form-control" name="juz" id="editPrestasiJuz">
-                <option value="">Pilih jumlah juz</option>
+                <option value="" disabled selected>Pilih jumlah juz</option>
                 <option value="3 juz">1–3 juz</option>
                 <option value="5juz">5 juz</option>
                 <option value=">5 juz">&gt;5 juz</option>
@@ -457,7 +459,7 @@ if (mysqli_num_rows($qt)>0) {
             <div class="form-group" id="editPrestasiBahasaGroup">
               <label for="editPrestasiBahasa">Bahasa</label>
               <select class="form-control" name="bahasa" id="editPrestasiBahasa">
-                <option value="">Pilih bahasa</option>
+                <option value="" disabled selected>Pilih bahasa</option>
                 <option value="Inggris">Inggris</option>
                 <option value="Jerman">Jerman</option>
                 <option value="Jepang">Jepang</option>
@@ -489,6 +491,7 @@ function bukaEditPrestasi(button) {
     var item = JSON.parse(button.getAttribute('data-prestasi'));
     var jenis = item.jenis || '';
     var isAkademik = jenis === 'Prestasi Akademik' || jenis === 'Prestasi Non Akademik';
+    var isNonAkademik = jenis === 'Prestasi Non Akademik';
     var isOrganisasi = jenis === 'Pengurus Organisasi';
     var isJuara = jenis === 'Prestasi Akademik (Juara Kelas)';
     var isPaskibraka = jenis === 'Paskibraka';
@@ -502,7 +505,20 @@ function bukaEditPrestasi(button) {
     document.getElementById('editPrestasiTingkat').value = item.tingkat || '';
     document.getElementById('editPrestasiKet').value = item.ket || '';
     document.getElementById('editPrestasiJuz').value = item.juz || '';
-    document.getElementById('editPrestasiBahasa').value = item.bahasa || '';
+    var detailPrestasiSelect = document.getElementById('editPrestasiBahasa');
+    if (isNonAkademik) {
+        detailPrestasiSelect.innerHTML = '<option value="" disabled selected>Pilih bidang</option>' +
+            '<option value="Bidang Seni">Bidang Seni</option>' +
+            '<option value="Bidang Olahraga">Bidang Olahraga</option>' +
+            '<option value="Bidang Ilmiah">Bidang Ilmiah</option>' +
+            '<option value="Bidang Kepramukaan">Bidang Kepramukaan</option>';
+        document.querySelector('#editPrestasiBahasaGroup label').textContent = 'Bidang';
+    } else {
+        detailPrestasiSelect.innerHTML = '<option value="" disabled selected>Pilih bahasa</option>' +
+            '<option value="Inggris">Inggris</option><option value="Jerman">Jerman</option><option value="Jepang">Jepang</option>';
+        document.querySelector('#editPrestasiBahasaGroup label').textContent = 'Bahasa';
+    }
+    detailPrestasiSelect.value = item.bahasa || '';
     document.getElementById('editPrestasiTanggal').value = item.tanggal || '';
 
     document.getElementById('editPrestasiNamaGroup').style.display = (isAkademik || isOrganisasi) ? '' : 'none';
@@ -511,13 +527,20 @@ function bukaEditPrestasi(button) {
 
     var tingkatSelect = document.getElementById('editPrestasiTingkat');
     if (isOrganisasi) {
-        tingkatSelect.innerHTML = '<option value="">Pilih tingkat</option>' +
+        tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih tingkat</option>' +
             '<option value="7">Sekolah</option>' +
             '<option value="5">Kabupaten/Kota</option>' +
             '<option value="4">Provinsi</option>' +
             '<option value="2">Nasional</option>';
+    } else if (isNonAkademik) {
+        tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih tingkat</option>' +
+            '<option value="1">Internasional</option>' +
+            '<option value="2">Nasional</option>' +
+            '<option value="3">Regional</option>' +
+            '<option value="4">Provinsi</option>' +
+            '<option value="5">Kabupaten/Kota</option>';
     } else {
-        tingkatSelect.innerHTML = '<option value="">Pilih tingkat</option>' +
+        tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih tingkat</option>' +
             '<option value="1">Internasional</option>' +
             '<option value="2">Nasional</option>' +
             '<option value="3">Regional</option>' +
@@ -530,7 +553,7 @@ function bukaEditPrestasi(button) {
     document.getElementById('editPrestasiNamaGroup').querySelector('label').textContent = isOrganisasi ? 'Nama Organisasi' : 'Nama Prestasi';
     document.getElementById('editPrestasiKetGroup').querySelector('label').textContent = isOrganisasi ? 'Jabatan' : 'Keterangan / Nilai';
     document.getElementById('editPrestasiJuzGroup').style.display = isTahfiz ? '' : 'none';
-    document.getElementById('editPrestasiBahasaGroup').style.display = isBahasa ? '' : 'none';
+    document.getElementById('editPrestasiBahasaGroup').style.display = (isBahasa || isNonAkademik) ? '' : 'none';
 
     if (isJuara) document.getElementById('editPrestasiTingkat').value = '7';
     $('#modalEditPrestasi').modal('show');
