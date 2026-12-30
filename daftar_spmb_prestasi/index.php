@@ -59,7 +59,7 @@ try {
   $sel_sql = "SELECT f.id_formulir, f.username, f.password
                 FROM tb_formulir3 f
                 LEFT JOIN tb_form_reservation r ON f.id_formulir = r.id_formulir AND r.status = 'active' AND r.expires_at > NOW()
-                WHERE f.status = 'Belum Lengkap' AND r.id IS NULL
+                WHERE f.status = 'Belum Lengkap' AND f.tahun_pendaftaran = '2027' AND r.id IS NULL
                 ORDER BY f.id_formulir ASC
                 LIMIT 1 FOR UPDATE";
 
@@ -93,7 +93,7 @@ try {
 
 // Fallback (jika tidak berhasil membuat reservasi) — ambil formulir tanpa reservasi
 if (!$ambil) {
-  $ambil = mysqli_fetch_array(mysqli_query($kon, "SELECT id_formulir, username, password FROM tb_formulir3 WHERE status='Belum Lengkap' ORDER BY id_formulir ASC LIMIT 1"));
+  $ambil = mysqli_fetch_array(mysqli_query($kon, "SELECT id_formulir, username, password FROM tb_formulir3 WHERE status='Belum Lengkap' AND tahun_pendaftaran='2027' ORDER BY id_formulir ASC LIMIT 1"));
 }
 ?>
 <?php
