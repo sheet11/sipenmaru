@@ -60,11 +60,10 @@ function hitungSkorPrestasiExcel($daftarPrestasi)
         'Juara 3' => 10
     );
     $skorNonAkademik = array(
-        1 => 30,
-        2 => 25,
+        1 => 40,
+        2 => 30,
         3 => 20,
-        4 => 15,
-        5 => 10
+        4 => 10
     );
     $nilaiAkademik = 0;
     $nilaiNonAkademik = 0;
@@ -80,18 +79,20 @@ function hitungSkorPrestasiExcel($daftarPrestasi)
             $nilaiNonAkademik += isset($skorNonAkademik[$tingkat]) ? $skorNonAkademik[$tingkat] : 0;
         } elseif ($jenis === 'Paskibraka') {
             $tingkat = (int) $prestasi['tingkat'];
-            $nilaiPenghargaan += $tingkat === 2 ? 50 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : 0));
+            $nilaiPenghargaan += $tingkat === 2 ? 50 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 7 ? 10 : 0)));
         } elseif ($jenis === 'Pengurus Organisasi' || $jenis === 'Organisasi' || $jenis === 'Prestasi Organisasi') {
             $tingkat = (int) $prestasi['tingkat'];
-            $nilaiPenghargaan += $tingkat === 2 ? 40 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 6 ? 10 : 0)));
+            $nilaiPenghargaan += $tingkat === 2 ? 40 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 7 ? 10 : 0)));
         } elseif ($jenis === 'Tahfiz') {
             $juz = trim((string) $prestasi['juz']);
-            if ($juz === '>5 Juz') {
+            if (in_array($juz, ['>5 juz', '>5 Juz'], true)) {
                 $nilaiPenghargaan += 50;
-            } elseif ($juz === '3-5 Juz' || $juz === '5 Juz') {
+            } elseif (in_array($juz, ['3-5 juz', '3-5 Juz', '5juz', '5 Juz'], true)) {
                 $nilaiPenghargaan += 30;
-            } elseif ($juz === '3 Juz' || $juz === '1-3 Juz') {
+            } elseif (in_array($juz, ['2 juz', '2 Juz', '3 juz', '3 Juz', '1-3 Juz'], true)) {
                 $nilaiPenghargaan += 20;
+            } elseif (in_array($juz, ['1 juz', '1 Juz'], true)) {
+                $nilaiPenghargaan += 10;
             }
         }
     }

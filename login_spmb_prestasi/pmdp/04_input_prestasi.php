@@ -67,8 +67,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     <select class="form-control" id="prestasi" name="prestasi" onchange="ubahForm()" required>
                         <option value="" disabled selected>-- Pilih --</option>
                         <option value="akademik">Prestasi Akademik (Juara Kelas)</option>
-                        <option value="non_akademik">Prestasi Non Akademik (Juara I, II, dan III dalam bidang seni, olahraga, ilmiah, dan kepramukaan)</option>
-                        <option value="penghargaan">Penghargaan Non Akademik (Keagamaan, Paskibraka, dan kepengurusan organisasi siswa)</option>
+                        <option value="non_akademik">Prestasi Non Akademik (bidang seni, olahraga, ilmiah, dan kepramukaan)</option>
+                        <option value="penghargaan">Penghargaan Non Akademik (Keagamaan, Paskibraka, dan Kepengurusan Organisasi Siswa)</option>
                     </select>
                 </div>
 
@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <label>Jenis Penghargaan <span class="text-danger">*</span></label>
                     <select class="form-control" id="subjenis" name="subjenis" onchange="ubahForm()">
                         <option value="" disabled selected>-- Pilih Jenis Penghargaan --</option>
-                        <option value="Tahfiz">Tahfiz</option>
+                        <option value="Tahfiz">Tahfidz</option>
                         <option value="Paskibraka">Paskibraka</option>
                         <option value="Pengurus Organisasi">Pengurus Organisasi Siswa</option>
                     </select>
@@ -110,11 +110,10 @@ document.addEventListener('DOMContentLoaded', function() {
     <label><span id="tingkatLabel">Tingkat Prestasi</span> <span class="text-danger">*</span></label>
                     <select class="form-control" name="tingkat" id="tingkatSelect">
         <option value="" disabled selected hidden>Tingkat Prestasi</option>
-        <option value="1">Internasional</option>
+        <option value="4">Kabupaten/Kota</option>
+        <option value="3">Regional/Provinsi</option>
         <option value="2">Nasional</option>
-        <option value="3">Regional</option>
-        <option value="4">Provinsi</option>
-        <option value="5">Kabupaten/Kota</option>
+        <option value="1">Internasional</option>
         <option value="6">Kecamatan</option>
         <option value="7">Sekolah</option>
     </select>
@@ -225,8 +224,9 @@ function ubahFormLegacy() {
             <label>Juz <span class="text-danger">*</span></label>
             <select class="form-control" name="ket" id="ketJuz" required>
                 <option value="" disabled selected>-- Pilih Jumlah Juz --</option>
-                <option value="3 juz">1-3 juz</option>
-                <option value="5juz">5 juz</option>
+                <option value="1 juz">1 Juz</option>
+                <option value="2 juz">2 Juz</option>
+                <option value="3-5 juz">3-5 Juz</option>
                 <option value=">5 juz">&gt;5 juz</option>
             </select>
         `;
@@ -424,22 +424,25 @@ function ubahForm() {
         namaInput.required = true;
         tingkatContainer.style.display = '';
         tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih Tingkat</option>' +
-            '<option value="1">Internasional</option><option value="2">Nasional</option>' +
-            '<option value="3">Regional</option><option value="4">Provinsi</option>' +
-            '<option value="5">Kabupaten/Kota</option>';
+            '<option value="4">Kabupaten/Kota</option>' +
+            '<option value="3">Regional/Provinsi</option>' +
+            '<option value="2">Nasional</option>' +
+            '<option value="1">Internasional</option>';
         tingkatSelect.required = true;
         ketSelect.required = true;
     } else if (isTahfiz) {
         ketContainer.style.display = '';
         ketContainer.querySelector('label').innerHTML = 'Juz <span class="text-danger">*</span>';
         ketSelect.innerHTML = '<option value="" disabled selected>Pilih Jumlah Juz</option>' +
-            '<option value="3 juz">1-3 juz</option><option value="5juz">5 juz</option>' +
+            '<option value="1 juz">1 Juz</option><option value="2 juz">2 Juz</option>' +
+            '<option value="3-5 juz">3-5 Juz</option>' +
             '<option value=">5 juz">&gt;5 juz</option>';
         ketSelect.required = true;
     } else if (isPaskibraka) {
         tingkatContainer.style.display = '';
         tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih Tingkat</option>' +
-            '<option value="5">Kab/Kota</option><option value="4">Provinsi</option><option value="2">Nasional</option>';
+            '<option value="7">Sekolah</option><option value="5">Kabupaten/Kota</option>' +
+            '<option value="4">Provinsi</option><option value="2">Nasional</option>';
         tingkatSelect.required = true;
     } else if (isOrganisasi) {
         ketContainer.style.display = '';

@@ -27,6 +27,19 @@ function portalPrestasiEditPayload($row) {
     return htmlspecialchars(json_encode($payload, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG), ENT_QUOTES, 'UTF-8');
 }
 
+function portalPrestasiTingkatText($jenis, $tingkat, $fallback) {
+    $tingkat = (string) $tingkat;
+    if ($jenis === 'Prestasi Non Akademik') {
+        $labels = ['1' => 'Internasional', '2' => 'Nasional', '3' => 'Regional/Provinsi', '4' => 'Kabupaten/Kota'];
+        return $labels[$tingkat] ?? '-';
+    }
+    if (in_array($jenis, ['Paskibraka', 'Pengurus Organisasi', 'Organisasi', 'Prestasi Organisasi'], true)) {
+        $labels = ['7' => 'Sekolah', '5' => 'Kabupaten/Kota', '4' => 'Provinsi', '2' => 'Nasional'];
+        return $labels[$tingkat] ?? '-';
+    }
+    return $fallback[$tingkat] ?? '-';
+}
+
 function portalPrestasiProof($filename) {
     $safeFilename = basename((string) $filename);
     if ($safeFilename === '') {
@@ -172,7 +185,7 @@ if (mysqli_num_rows($qt) > 0) {
     <td><?= $no++; ?></td>
     <td><?= htmlspecialchars($r['nama']); ?></td>
     <td><?= $r['jenis_prestasi'] === 'Prestasi Non Akademik' ? htmlspecialchars($r['bahasa'] ?? '-') : '-'; ?></td>
-    <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td>
+    <td><?= portalPrestasiTingkatText($r['jenis_prestasi'], $r['tingkat'], $tingkatText); ?></td>
     <td><?= $r['tgl']; ?></td>
     <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
     <td><?= htmlspecialchars($r['ket']); ?></td>
@@ -219,7 +232,7 @@ if (mysqli_num_rows($qt) > 0) {
   <tr>
     <td><?= $no++; ?></td>
     <td><?= htmlspecialchars($r['nama'] ?? ''); ?></td>
-    <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td>
+    <td><?= portalPrestasiTingkatText($r['jenis_prestasi'], $r['tingkat'], $tingkatText); ?></td>
     <td><?= htmlspecialchars($r['tgl'] ?? ''); ?></td>
     <td><?= htmlspecialchars($r['ket'] ?? ''); ?></td>
     <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
@@ -268,7 +281,7 @@ if (mysqli_num_rows($qt) > 0) {
   <tr>
     <td><?= $no++; ?></td>
     <td><?= htmlspecialchars($r['nama'] ?? 'Juara Kelas / Sekolah'); ?></td>
-    <td><?= $tingkatText[$r['tingkat']] ?? 'Sekolah'; ?></td>
+    <td><?= portalPrestasiTingkatText($r['jenis_prestasi'], $r['tingkat'], $tingkatText); ?></td>
     <td><?= $r['tgl']; ?></td>
     <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
     <td><?= htmlspecialchars($r['ket']); ?></td>
@@ -351,7 +364,7 @@ if (mysqli_num_rows($qt)>0) {
 <?php $no=1; while($r=mysqli_fetch_assoc($qt)){ $editPayload = portalPrestasiEditPayload($r); ?>
 <tr>
   <td><?= $no++; ?></td>
-  <td><?= $tingkatText[$r['tingkat']] ?? '-'; ?></td>
+  <td><?= portalPrestasiTingkatText($r['jenis_prestasi'], $r['tingkat'], $tingkatText); ?></td>
   <td><?= $r['tgl']; ?></td>
   <td class="prestasi-proof-cell"><?= portalPrestasiProof($r['bukti_n']); ?></td>
   <td>
@@ -451,8 +464,9 @@ if (mysqli_num_rows($qt)>0) {
               <label for="editPrestasiJuz">Jumlah Juz</label>
               <select class="form-control" name="juz" id="editPrestasiJuz">
                 <option value="" disabled selected>Pilih jumlah juz</option>
-                <option value="3 juz">1–3 juz</option>
-                <option value="5juz">5 juz</option>
+                <option value="1 juz">1 Juz</option>
+                <option value="2 juz">2 Juz</option>
+                <option value="3-5 juz">3-5 Juz</option>
                 <option value=">5 juz">&gt;5 juz</option>
               </select>
             </div>
@@ -534,11 +548,16 @@ function bukaEditPrestasi(button) {
             '<option value="2">Nasional</option>';
     } else if (isNonAkademik) {
         tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih tingkat</option>' +
-            '<option value="1">Internasional</option>' +
+            '<option value="4">Kabupaten/Kota</option>' +
+            '<option value="3">Regional/Provinsi</option>' +
             '<option value="2">Nasional</option>' +
-            '<option value="3">Regional</option>' +
+            '<option value="1">Internasional</option>';
+    } else if (isPaskibraka) {
+        tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih tingkat</option>' +
+            '<option value="7">Sekolah</option>' +
+            '<option value="5">Kabupaten/Kota</option>' +
             '<option value="4">Provinsi</option>' +
-            '<option value="5">Kabupaten/Kota</option>';
+            '<option value="2">Nasional</option>';
     } else {
         tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih tingkat</option>' +
             '<option value="1">Internasional</option>' +

@@ -31,7 +31,7 @@ $bahasa = isset($_POST['bahasa']) ? trim($_POST['bahasa']) : null;
 
 if (in_array($jenis, ['Prestasi Akademik', 'Prestasi Non Akademik', 'Pengurus Organisasi'], true)) {
     $validTingkat = $jenis === 'Prestasi Non Akademik'
-        ? ['1', '2', '3', '4', '5']
+        ? ['1', '2', '3', '4']
         : ($jenis === 'Pengurus Organisasi' ? ['2', '4', '5', '7'] : ['1', '2', '3', '4', '5', '6', '7']);
     if ($nama === '' || !in_array($tingkat, $validTingkat, true) || $ket === '') {
         header("Location: 04_upload_prestasi.php?status=edit_error");
@@ -61,7 +61,7 @@ if (in_array($jenis, ['Prestasi Akademik', 'Prestasi Non Akademik', 'Pengurus Or
 } elseif ($jenis === 'Paskibraka') {
     $nama = 'Paskibraka';
     $ket = null;
-    if (!in_array($tingkat, ['1', '2', '3', '4', '5', '6', '7'], true)) {
+    if (!in_array($tingkat, ['2', '4', '5', '7'], true)) {
         header("Location: 04_upload_prestasi.php?status=edit_error");
         exit;
     }
@@ -70,7 +70,7 @@ if (in_array($jenis, ['Prestasi Akademik', 'Prestasi Non Akademik', 'Pengurus Or
     $tingkat = null;
     $ket = null;
     $juz = isset($_POST['juz']) ? trim($_POST['juz']) : '';
-    if (!in_array($juz, ['3 juz', '5juz', '>5 juz'], true)) {
+    if (!in_array($juz, ['1 juz', '2 juz', '3-5 juz', '>5 juz', '3 juz', '5juz'], true)) {
         header("Location: 04_upload_prestasi.php?status=edit_error");
         exit;
     }

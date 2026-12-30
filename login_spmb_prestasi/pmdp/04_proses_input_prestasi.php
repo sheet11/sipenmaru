@@ -48,8 +48,8 @@ $juz = null;
 
 // 1. TAHFIZ → MASUK KE KOLOM juz
 if ($jenis === "Tahfiz") {
-    if (empty($ket)) {
-        echo "<script>alert('❌ Juz wajib diisi untuk Tahfiz');window.history.back();</script>";
+    if (!in_array($ket, ['1 juz', '2 juz', '3-5 juz', '>5 juz'], true)) {
+        echo "<script>alert('❌ Pilih jumlah juz Tahfiz yang valid');window.history.back();</script>";
         exit;
     }
     $juz = $ket;
@@ -62,8 +62,8 @@ elseif ($jenis === "Paskibraka") {
         echo "<script>alert('❌ Tingkat wajib diisi untuk Paskibraka');window.history.back();</script>";
         exit;
     }
-    if (!in_array((string)$tingkat, ['5', '4', '2'], true)) {
-        echo "<script>alert('❌ Tingkat Paskibraka harus Kab/Kota, Provinsi, atau Nasional');window.history.back();</script>";
+    if (!in_array((string)$tingkat, ['7', '5', '4', '2'], true)) {
+        echo "<script>alert('❌ Tingkat Paskibraka harus Sekolah, Kabupaten/Kota, Provinsi, atau Nasional');window.history.back();</script>";
         exit;
     }
     $nama = "Paskibraka";
@@ -115,8 +115,8 @@ elseif ($jenis === "Prestasi Non Akademik" || $jenis === "Pengurus Organisasi") 
         echo "<script>alert('❌ Tingkat prestasi wajib diisi');window.history.back();</script>";
         exit;
     }
-    if ($jenis === "Prestasi Non Akademik" && !in_array((string)$tingkat, ['1', '2', '3', '4', '5'], true)) {
-        echo "<script>alert('❌ Tingkat prestasi non akademik harus Kabupaten/Kota, Provinsi, Regional, Nasional, atau Internasional');window.history.back();</script>";
+    if ($jenis === "Prestasi Non Akademik" && !in_array((string)$tingkat, ['1', '2', '3', '4'], true)) {
+        echo "<script>alert('❌ Tingkat prestasi non akademik harus Kabupaten/Kota, Regional/Provinsi, Nasional, atau Internasional');window.history.back();</script>";
         exit;
     }
     if ($jenis === "Prestasi Non Akademik") {

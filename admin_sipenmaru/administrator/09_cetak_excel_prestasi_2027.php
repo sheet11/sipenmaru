@@ -46,7 +46,7 @@ function excelSkorPrestasi($prestasi)
     $penghargaan = 0;
     $rincian = array();
     $skorJuara = array('Juara Umum' => 40, 'Juara 1' => 30, 'Juara 2' => 20, 'Juara 3' => 10);
-    $skorTingkat = array(1 => 30, 2 => 25, 3 => 20, 4 => 15, 5 => 10);
+    $skorTingkat = array(1 => 40, 2 => 30, 3 => 20, 4 => 10);
 
     foreach ($prestasi as $p) {
         $jenis = (string) $p['jenis_prestasi'];
@@ -60,20 +60,22 @@ function excelSkorPrestasi($prestasi)
             $nonAkademik += $nilai;
         } elseif ($jenis === 'Paskibraka') {
             $tingkat = (int) $p['tingkat'];
-            $nilai = $tingkat === 2 ? 50 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : 0));
+            $nilai = $tingkat === 2 ? 50 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 7 ? 10 : 0)));
             $penghargaan += $nilai;
         } elseif ($jenis === 'Pengurus Organisasi' || $jenis === 'Organisasi' || $jenis === 'Prestasi Organisasi') {
             $tingkat = (int) $p['tingkat'];
-            $nilai = $tingkat === 2 ? 40 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 6 ? 10 : 0)));
+            $nilai = $tingkat === 2 ? 40 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 7 ? 10 : 0)));
             $penghargaan += $nilai;
         } elseif ($jenis === 'Tahfiz') {
             $juz = trim((string) $p['juz']);
-            if ($juz === '>5 Juz') {
+            if (in_array($juz, array('>5 juz', '>5 Juz'), true)) {
                 $nilai = 50;
-            } elseif ($juz === '3-5 Juz' || $juz === '5 Juz') {
+            } elseif (in_array($juz, array('3-5 juz', '3-5 Juz', '5juz', '5 Juz'), true)) {
                 $nilai = 30;
-            } elseif ($juz === '3 Juz' || $juz === '1-3 Juz') {
+            } elseif (in_array($juz, array('2 juz', '2 Juz', '3 juz', '3 Juz', '1-3 Juz'), true)) {
                 $nilai = 20;
+            } elseif (in_array($juz, array('1 juz', '1 Juz'), true)) {
+                $nilai = 10;
             }
             $penghargaan += $nilai;
         }
