@@ -63,7 +63,8 @@ function hitungSkorPrestasiExcel($daftarPrestasi)
         1 => 40,
         2 => 30,
         3 => 20,
-        4 => 10
+        4 => 20,
+        5 => 10
     );
     $nilaiAkademik = 0;
     $nilaiNonAkademik = 0;
@@ -79,15 +80,15 @@ function hitungSkorPrestasiExcel($daftarPrestasi)
             $nilaiNonAkademik += isset($skorNonAkademik[$tingkat]) ? $skorNonAkademik[$tingkat] : 0;
         } elseif ($jenis === 'Paskibraka') {
             $tingkat = (int) $prestasi['tingkat'];
-            $nilaiPenghargaan += $tingkat === 2 ? 50 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 7 ? 10 : 0)));
+            $nilaiPenghargaan += $tingkat === 2 ? 40 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 6 ? 10 : 0)));
         } elseif ($jenis === 'Pengurus Organisasi' || $jenis === 'Organisasi' || $jenis === 'Prestasi Organisasi') {
             $tingkat = (int) $prestasi['tingkat'];
             $nilaiPenghargaan += $tingkat === 2 ? 40 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 7 ? 10 : 0)));
         } elseif ($jenis === 'Tahfiz') {
             $juz = trim((string) $prestasi['juz']);
-            if (in_array($juz, ['>5 juz', '>5 Juz'], true)) {
-                $nilaiPenghargaan += 50;
-            } elseif (in_array($juz, ['3-5 juz', '3-5 Juz', '5juz', '5 Juz'], true)) {
+            if ($juz === '>5 Juz') {
+                $nilaiPenghargaan += 40;
+            } elseif ($juz === '3-5 Juz' || $juz === '5 Juz') {
                 $nilaiPenghargaan += 30;
             } elseif (in_array($juz, ['2 juz', '2 Juz', '3 juz', '3 Juz', '1-3 Juz'], true)) {
                 $nilaiPenghargaan += 20;
@@ -336,11 +337,12 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
         $prestasi = isset($prestasiPerUser[$username]) ? $prestasiPerUser[$username] : array();
         $skorPrestasi = hitungSkorPrestasiExcel($prestasi);
         $bobotPrestasiAkademik = 10 / 100 * min(100, $skorPrestasi['akademik']);
-        $bobotPrestasiNonAkademik = 20 / 100 * min(100, $skorPrestasi['non_akademik']);
-        $bobotBahasaTahfiz = 10 / 100 * min(100, $skorPrestasi['penghargaan_non_akademik']);
+        $totalSkorNonAkademikPenghargaan = $skorPrestasi['non_akademik'] + $skorPrestasi['penghargaan_non_akademik'];
+        $bobotPrestasiNonAkademik = 30 / 100 * min(100, $totalSkorNonAkademikPenghargaan);
+        $bobotBahasaTahfiz = 0;
 
         $bobotAkhir = $bobotRapor + $bobotMatematika + $bobotInggris
-            + $bobotPrestasiAkademik + $bobotPrestasiNonAkademik + $bobotBahasaTahfiz;
+            + $bobotPrestasiAkademik + $bobotPrestasiNonAkademik;
         $skorAkhir = $rerataRapor + $rerataMatematika + $rerataInggris
             + $skorPrestasi['akademik'] + $skorPrestasi['non_akademik']
             + $skorPrestasi['penghargaan_non_akademik'];
@@ -397,6 +399,8 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
             'bobot_prestasi_non_akademik' => $bobotPrestasiNonAkademik,
             'skor_bahasa_tahfiz' => $skorPrestasi['penghargaan_non_akademik'],
             'bobot_bahasa_tahfiz' => $bobotBahasaTahfiz,
+            'total_skor_non_akademik_penghargaan' => $totalSkorNonAkademikPenghargaan,
+            'bobot_non_akademik_penghargaan' => $bobotPrestasiNonAkademik,
             'bobot_akhir' => $bobotAkhir,
             'skor_akhir' => $skorAkhir,
             'data_lengkap' => $dataLengkap,
@@ -634,7 +638,7 @@ if ($prodiResult === false) {
                 <div class="pmdp-legend">
                     <strong>Cara membaca tabel:</strong>
                     <span>Sesuai format Excel 2027: Rapor 50%, Matematika 5%, Bahasa Inggris 5%,
-                        Prestasi Akademik 10%, Prestasi Non Akademik 20%, dan Penghargaan 10%.
+                        Prestasi Akademik 10%, serta Prestasi Non Akademik dan Penghargaan 30%.
                         <strong>Skor Akhir</strong> adalah total skor seleksi.</span>
                 </div>
 
@@ -712,9 +716,9 @@ if ($prodiResult === false) {
                                 <th>Skor Prestasi Akademik</th>
                                 <th>Bobot Akademik 10%</th>
                                 <th>Skor Prestasi Non Akademik</th>
-                                 <th>Bobot Non Akademik 20%</th>
-                                 <th>Skor Penghargaan Non Akademik</th>
-                                 <th>Bobot Penghargaan 10%</th>
+                                 <th>Skor Penghargaan</th>
+                                 <th>Total Non Akademik + Penghargaan</th>
+                                 <th>Bobot Gabungan 30%</th>
                                 <th>Bobot Akhir</th>
                                 <th>Skor Akhir</th>
                             </tr>
@@ -977,17 +981,17 @@ if ($prodiResult === false) {
                         searchable: false
                     },
                     {
-                        data: 'bobot_prestasi_non_akademik',
-                        orderable: false,
-                        searchable: false
-                    },
-                    {
                         data: 'skor_bahasa_tahfiz',
                         orderable: false,
                         searchable: false
                     },
                     {
-                        data: 'bobot_bahasa_tahfiz',
+                        data: 'total_skor_non_akademik_penghargaan',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'bobot_non_akademik_penghargaan',
                         orderable: false,
                         searchable: false
                     },

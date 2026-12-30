@@ -46,7 +46,10 @@ function excelSkorPrestasi($prestasi)
     $penghargaan = 0;
     $rincian = array();
     $skorJuara = array('Juara Umum' => 40, 'Juara 1' => 30, 'Juara 2' => 20, 'Juara 3' => 10);
-    $skorTingkat = array(1 => 40, 2 => 30, 3 => 20, 4 => 10);
+    $skorTingkat = array(1 => 40, 2 => 30, 3 => 20, 4 => 20, 5 => 10);
+    $rincianAkademik = array('umum' => 0, 'juara_1' => 0, 'juara_2' => 0, 'juara_3' => 0);
+    $rincianNonAkademik = array('internasional' => 0, 'nasional' => 0, 'regional_provinsi' => 0, 'kabupaten_kota' => 0);
+    $rincianPenghargaan = array('nasional' => 0, 'provinsi' => 0, 'kabupaten_kota' => 0, 'sekolah' => 0);
 
     foreach ($prestasi as $p) {
         $jenis = (string) $p['jenis_prestasi'];
@@ -54,23 +57,39 @@ function excelSkorPrestasi($prestasi)
         if ($jenis === 'Prestasi Akademik (Juara Kelas)') {
             $nilai = isset($skorJuara[$p['ket']]) ? $skorJuara[$p['ket']] : 0;
             $akademik += $nilai;
+            if ($p['ket'] === 'Juara Umum') $rincianAkademik['umum'] += $nilai;
+            if ($p['ket'] === 'Juara 1') $rincianAkademik['juara_1'] += $nilai;
+            if ($p['ket'] === 'Juara 2') $rincianAkademik['juara_2'] += $nilai;
+            if ($p['ket'] === 'Juara 3') $rincianAkademik['juara_3'] += $nilai;
         } elseif ($jenis === 'Prestasi Non Akademik') {
             $tingkat = (int) $p['tingkat'];
             $nilai = isset($skorTingkat[$tingkat]) ? $skorTingkat[$tingkat] : 0;
             $nonAkademik += $nilai;
+            if ($tingkat === 1) $rincianNonAkademik['internasional'] += $nilai;
+            if ($tingkat === 2) $rincianNonAkademik['nasional'] += $nilai;
+            if ($tingkat === 3 || $tingkat === 4) $rincianNonAkademik['regional_provinsi'] += $nilai;
+            if ($tingkat === 5) $rincianNonAkademik['kabupaten_kota'] += $nilai;
         } elseif ($jenis === 'Paskibraka') {
             $tingkat = (int) $p['tingkat'];
-            $nilai = $tingkat === 2 ? 50 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 7 ? 10 : 0)));
+            $nilai = $tingkat === 2 ? 40 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 6 ? 10 : 0)));
             $penghargaan += $nilai;
+            if ($tingkat === 2) $rincianPenghargaan['nasional'] += $nilai;
+            if ($tingkat === 4) $rincianPenghargaan['provinsi'] += $nilai;
+            if ($tingkat === 5) $rincianPenghargaan['kabupaten_kota'] += $nilai;
+            if ($tingkat === 6) $rincianPenghargaan['sekolah'] += $nilai;
         } elseif ($jenis === 'Pengurus Organisasi' || $jenis === 'Organisasi' || $jenis === 'Prestasi Organisasi') {
             $tingkat = (int) $p['tingkat'];
             $nilai = $tingkat === 2 ? 40 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 7 ? 10 : 0)));
             $penghargaan += $nilai;
+            if ($tingkat === 2) $rincianPenghargaan['nasional'] += $nilai;
+            if ($tingkat === 4) $rincianPenghargaan['provinsi'] += $nilai;
+            if ($tingkat === 5) $rincianPenghargaan['kabupaten_kota'] += $nilai;
+            if ($tingkat === 6) $rincianPenghargaan['sekolah'] += $nilai;
         } elseif ($jenis === 'Tahfiz') {
             $juz = trim((string) $p['juz']);
-            if (in_array($juz, array('>5 juz', '>5 Juz'), true)) {
-                $nilai = 50;
-            } elseif (in_array($juz, array('3-5 juz', '3-5 Juz', '5juz', '5 Juz'), true)) {
+            if ($juz === '>5 Juz') {
+                $nilai = 40;
+            } elseif ($juz === '3-5 Juz' || $juz === '5 Juz') {
                 $nilai = 30;
             } elseif (in_array($juz, array('2 juz', '2 Juz', '3 juz', '3 Juz', '1-3 Juz'), true)) {
                 $nilai = 20;
@@ -78,10 +97,19 @@ function excelSkorPrestasi($prestasi)
                 $nilai = 10;
             }
             $penghargaan += $nilai;
+            if ($nilai === 40) $rincianPenghargaan['nasional'] += $nilai;
+            if ($nilai === 30) $rincianPenghargaan['provinsi'] += $nilai;
+            if ($nilai === 20) $rincianPenghargaan['kabupaten_kota'] += $nilai;
+            if ($nilai === 10) $rincianPenghargaan['sekolah'] += $nilai;
         }
         $rincian[] = $jenis . ($p['ket'] !== '' ? ' (' . $p['ket'] . ')' : '') . ' = ' . $nilai;
     }
-    return array($akademik, $nonAkademik, $penghargaan, implode('; ', $rincian));
+    return array(
+        $akademik, $nonAkademik, $penghargaan, implode('; ', $rincian),
+        'akademik' => $rincianAkademik,
+        'non_akademik' => $rincianNonAkademik,
+        'penghargaan' => $rincianPenghargaan
+    );
 }
 
 $query = mysqli_query(
@@ -133,28 +161,38 @@ header("Content-Disposition: attachment; filename=Penilaian_SPMB_Prestasi_2027.x
 <head><meta charset="utf-8"><style>
     table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 10pt; }
     th, td { border: 1px solid #555; padding: 4px; white-space: nowrap; }
-    th { background: #d9eaf7; text-align: center; }
+    th { background: #bdd7ee; text-align: center; vertical-align: middle; }
+    th.group-rapor, th.group-matematika, th.group-inggris { background: #bdd7ee; }
+    th.group-akademik, th.group-non { background: #c6e0b4; }
+    th.group-penghargaan { background: #ffe699; }
+    th.bobot { background: #70ad47; color: #fff; }
+    th.akhir { background: #ffff00; color: #000; }
     .akhir { background: #d9ead3; font-weight: bold; }
 </style></head>
 <body>
 <h2>Penilaian SPMB Jalur Prestasi 2027</h2>
 <table>
+<thead>
 <tr>
-    <th>No.</th><th>ID</th><th>Password</th><th>Nama</th><th>No. HP</th><th>Nama Sekolah</th><th>Program Studi</th>
-    <th>Rapor Smt I</th><th>Rapor Smt II</th><th>Rapor Smt III</th><th>Rapor Smt IV</th><th>Rapor Smt V</th>
-    <th>Jumlah Rapor</th><th>Rerata Rapor</th><th>Bobot Rapor 50%</th>
-    <th>Matematika Smt I</th><th>Matematika Smt II</th><th>Matematika Smt III</th><th>Matematika Smt IV</th><th>Matematika Smt V</th>
-    <th>Rerata Matematika</th><th>Bobot Matematika 5%</th>
-    <th>B. Indonesia Smt I</th><th>B. Indonesia Smt II</th><th>B. Indonesia Smt III</th><th>B. Indonesia Smt IV</th><th>B. Indonesia Smt V</th>
-    <th>Rerata B. Indonesia</th><th>Bobot B. Indonesia 0%</th>
-    <th>B. Inggris Smt I</th><th>B. Inggris Smt II</th><th>B. Inggris Smt III</th><th>B. Inggris Smt IV</th><th>B. Inggris Smt V</th>
-    <th>Rerata B. Inggris</th><th>Bobot B. Inggris 5%</th>
-    <th>Akreditasi</th><th>Skor Akreditasi</th><th>Bobot Akreditasi 0%</th>
-    <th>Prestasi Akademik</th><th>Bobot Akademik 10%</th>
-    <th>Prestasi Non Akademik</th><th>Bobot Non Akademik 20%</th>
-    <th>Penghargaan Non Akademik</th><th>Bobot Penghargaan 10%</th>
-    <th>Rincian Prestasi</th><th class="akhir">Bobot Akhir</th><th class="akhir">Skor Akhir</th>
+    <th rowspan="2">No.</th><th rowspan="2">ID</th><th rowspan="2">Password</th>
+    <th rowspan="2">NAMA</th><th rowspan="2">No HP</th><th rowspan="2">NAMA SEKOLAH</th>
+    <th class="group-rapor" colspan="7">Nilai Pengetahuan Semester I-V</th>
+    <th class="group-matematika" colspan="7">Nilai MM</th>
+    <th class="group-inggris" colspan="7">Nilai B.ING</th>
+    <th class="group-akademik" colspan="6">Prestasi Akademik (Juara Kelas)</th>
+    <th class="group-non" colspan="5">Prestasi Non Akademik</th>
+    <th class="group-penghargaan" colspan="7">Penghargaan Non Akademik</th>
+    <th class="akhir" rowspan="2">BOBOT AKHIR</th><th class="akhir" rowspan="2">SKOR AKHIR</th>
 </tr>
+<tr>
+    <th>I</th><th>II</th><th>III</th><th>IV</th><th>V</th><th>Skor Rerata Pengetahuan</th><th class="bobot">Bobot (50%)</th>
+    <th>I</th><th>II</th><th>III</th><th>IV</th><th>V</th><th>Skor Rerata MM</th><th class="bobot">Bobot (5%)</th>
+    <th>I</th><th>II</th><th>III</th><th>IV</th><th>V</th><th>Skor Rerata B.ING</th><th class="bobot">Bobot (5%)</th>
+    <th>Umum<br>40</th><th>Juara 1<br>30</th><th>Juara 2<br>20</th><th>Juara 3<br>10</th><th>Skor</th><th class="bobot">Bobot (10%)</th>
+    <th>INTER<br>40</th><th>NASIO<br>30</th><th>REG/PROV<br>20</th><th>KAB/KOTA<br>10</th><th>JMLH SKOR NON AKAD</th>
+    <th>Nasional<br>40</th><th>Provinsi<br>30</th><th>Kab/Kota<br>20</th><th>Sekolah<br>10</th><th>Skor Penghargaan</th><th>Total Skor Non Akademik dan Penghargaan</th><th class="bobot">Bobot Prestasi Non Akademik dan Penghargaan (30%)</th>
+</tr>
+</thead>
 <?php
 $nomor = 1;
 foreach ($calonSemua as $calon) {
@@ -170,30 +208,37 @@ foreach ($calonSemua as $calon) {
     }
     $rerataRapor = excelRata($rataSemester);
     $nilaiMatematikaSemester = array_values(array_map(function ($n) { return isset($n['peng_matematika']) ? $n['peng_matematika'] : ''; }, $nilaiSemester));
-    $nilaiIndonesiaSemester = array_values(array_map(function ($n) { return isset($n['peng_bahasa_indonesia']) ? $n['peng_bahasa_indonesia'] : ''; }, $nilaiSemester));
     $nilaiInggrisSemester = array_values(array_map(function ($n) { return isset($n['peng_bahasa_inggris']) ? $n['peng_bahasa_inggris'] : ''; }, $nilaiSemester));
     $matematika = excelRata($nilaiMatematikaSemester);
-    $indonesia = excelRata($nilaiIndonesiaSemester);
     $inggris = excelRata($nilaiInggrisSemester);
-    $akreditasi = $calon['akreditasi'] === 'A' ? 100 : ($calon['akreditasi'] === 'B' ? 50 : ($calon['akreditasi'] === 'C' ? 25 : 0));
     $prestasi = isset($prestasiPerUser[$calon['username']]) ? $prestasiPerUser[$calon['username']] : array();
-    list($skorAkademik, $skorNonAkademik, $skorPenghargaan, $rincian) = excelSkorPrestasi($prestasi);
+    $skorData = excelSkorPrestasi($prestasi);
+    $skorAkademik = $skorData[0];
+    $skorNonAkademik = $skorData[1];
+    $skorPenghargaan = $skorData[2];
+    $rincian = $skorData[3];
+    $totalNonAkademikPenghargaan = $skorNonAkademik + $skorPenghargaan;
     $bobotAkhir = (min(100, $rerataRapor) * .50) + (min(100, $matematika) * .05)
         + (min(100, $inggris) * .05) + (min(100, $skorAkademik) * .10)
-        + (min(100, $skorNonAkademik) * .20) + (min(100, $skorPenghargaan) * .10);
+        + (min(100, $totalNonAkademikPenghargaan) * .30);
     $skorAkhir = $rerataRapor + $matematika + $inggris + $skorAkademik + $skorNonAkademik + $skorPenghargaan;
     $cells = array(
-        $nomor++, $calon['username'], $calon['password'], $calon['nama_lengkap'], $calon['no_hp'], $calon['nama_sekolah'], $calon['pilihan_prodi'],
-        $rataSemester[0], $rataSemester[1], $rataSemester[2], $rataSemester[3], $rataSemester[4], array_sum($rataSemester), $rerataRapor, $rerataRapor * .50,
+        $nomor++, $calon['username'], $calon['password'], $calon['nama_lengkap'], $calon['no_hp'], $calon['nama_sekolah'],
+        $rataSemester[0], $rataSemester[1], $rataSemester[2], $rataSemester[3], $rataSemester[4], $rerataRapor, $rerataRapor * .50,
         $nilaiMatematikaSemester[0], $nilaiMatematikaSemester[1], $nilaiMatematikaSemester[2], $nilaiMatematikaSemester[3], $nilaiMatematikaSemester[4], $matematika, $matematika * .05,
-        $nilaiIndonesiaSemester[0], $nilaiIndonesiaSemester[1], $nilaiIndonesiaSemester[2], $nilaiIndonesiaSemester[3], $nilaiIndonesiaSemester[4], $indonesia, 0,
         $nilaiInggrisSemester[0], $nilaiInggrisSemester[1], $nilaiInggrisSemester[2], $nilaiInggrisSemester[3], $nilaiInggrisSemester[4], $inggris, $inggris * .05,
-        $calon['akreditasi'], $akreditasi, 0, $skorAkademik, $skorAkademik * .10,
-        $skorNonAkademik, $skorNonAkademik * .20, $skorPenghargaan, $skorPenghargaan * .10, $rincian, $bobotAkhir, $skorAkhir
+        $skorData['akademik']['umum'], $skorData['akademik']['juara_1'], $skorData['akademik']['juara_2'], $skorData['akademik']['juara_3'],
+        $skorAkademik, $skorAkademik * .10,
+        $skorData['non_akademik']['internasional'], $skorData['non_akademik']['nasional'],
+        $skorData['non_akademik']['regional_provinsi'], $skorData['non_akademik']['kabupaten_kota'], $skorNonAkademik,
+        $skorData['penghargaan']['nasional'], $skorData['penghargaan']['provinsi'],
+        $skorData['penghargaan']['kabupaten_kota'], $skorData['penghargaan']['sekolah'], $skorPenghargaan,
+        $totalNonAkademikPenghargaan, $totalNonAkademikPenghargaan * .30,
+        $bobotAkhir, $skorAkhir
     );
     echo '<tr>';
     foreach ($cells as $index => $cell) {
-        echo '<td' . ($index >= 46 ? ' class="akhir"' : '') . '>' . excelText(is_numeric($cell) ? round($cell, 2) : $cell) . '</td>';
+        echo '<td' . ($index >= 45 ? ' class="akhir"' : '') . '>' . excelText(is_numeric($cell) ? round($cell, 2) : $cell) . '</td>';
     }
     echo '</tr>';
 }
