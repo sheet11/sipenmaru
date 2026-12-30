@@ -31,7 +31,10 @@ $hasApplicant = false;
                     && $applicant['photo3'] != null
                     && $applicant['photo4'] != null
                     && $applicant['photo5'] != null;
-                $allComplete = $formComplete && $gradeCountComplete && $uploadComplete;
+                $akreditasi = strtoupper(trim((string) $applicant['akreditasi']));
+                $sertifikatAkreditasi = trim((string) $applicant['sertifikat_akreditasi']);
+                $accreditationComplete = $sertifikatAkreditasi !== '';
+                $allComplete = $formComplete && $gradeCountComplete && $uploadComplete && $accreditationComplete;
             ?>
                 <section class="registration-status-card">
                     <div class="registration-status-heading">
@@ -78,6 +81,14 @@ $hasApplicant = false;
                                 <span class="recommendation-status is-pending"><i class="fa fa-clock-o" aria-hidden="true"></i> Belum Lengkap</span>
                             <?php } ?>
                         </div>
+                        <div class="registration-completion-item">
+                            <span>Akreditasi Sekolah</span>
+                            <?php if ($accreditationComplete) { ?>
+                                <span class="recommendation-status is-complete"><i class="fa fa-check-circle" aria-hidden="true"></i> Sudah Di-upload</span>
+                            <?php } else { ?>
+                                <span class="recommendation-status is-pending"><i class="fa fa-clock-o" aria-hidden="true"></i> Belum Di-upload</span>
+                            <?php } ?>
+                        </div>
                     </div>
 
                     <div class="registration-status-actions">
@@ -105,6 +116,7 @@ $hasApplicant = false;
                     <li>Lengkapi formulir pendaftaran.</li>
                     <li>Masukkan nilai untuk tepat 5 semester.</li>
                     <li>Pastikan dokumen nilai untuk semua semester sudah diunggah.</li>
+                    <li>Lengkapi akreditasi sekolah sebelum mencetak kartu.</li>
                 </ul>
             </div>
         </aside>
