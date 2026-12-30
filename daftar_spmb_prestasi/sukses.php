@@ -85,7 +85,7 @@ $mhs = mysqli_fetch_array($query);
         </td>
     </tr>
     <tr>
-        <td align=justify>
+        <td align=justify style="padding: 30px;">
             <ul>
                 <li><b>Via Livin/ Mobile Banking Mandiri</b><br>1.Pilih menu Pembayaran/bayar <br>2.Menu Pendidikan
                     <br>3.Cari poltekkes kemenkes BKL <br>4.Masukkan Identitas diri/ID kemudian bayar<br>Simpan bukti
