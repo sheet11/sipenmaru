@@ -81,7 +81,7 @@ $mhs = mysqli_fetch_array($query);
 <table align=center width=100% style='border: 1px solid black;'>
     <tr>
         <td align=center>
-            <h4>Tata cara Pembayaran </h4>
+            <h3>Tata cara Pembayaran </h3>
         </td>
     </tr>
     <tr>
@@ -105,7 +105,7 @@ $mhs = mysqli_fetch_array($query);
 
 
                 <br>
-                <i style="font: red; color: red;">Pendaftaran dan Pembayaran Terakhir pada tanggal 20 Februari 2027.</i>
+                <i style="font: red; color: red;">Mohon segera melakukan pembayaran sesuai tata cara diatas</i>
                 </li>
             </ul>
         </td>
