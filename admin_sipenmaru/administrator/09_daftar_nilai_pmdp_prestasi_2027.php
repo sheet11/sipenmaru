@@ -60,16 +60,15 @@ function hitungSkorPrestasiExcel($daftarPrestasi)
         'Juara 3' => 10
     );
     $skorNonAkademik = array(
-        1 => 35,
-        2 => 20,
-        3 => 17.5,
-        4 => 12.5,
-        5 => 10,
-        7 => 5
+        1 => 30,
+        2 => 25,
+        3 => 20,
+        4 => 15,
+        5 => 10
     );
     $nilaiAkademik = 0;
     $nilaiNonAkademik = 0;
-    $nilaiBahasaTahfiz = 0;
+    $nilaiPenghargaan = 0;
 
     foreach ($daftarPrestasi as $prestasi) {
         $jenis = $prestasi['jenis_prestasi'];
@@ -79,44 +78,20 @@ function hitungSkorPrestasiExcel($daftarPrestasi)
         } elseif ($jenis === 'Prestasi Non Akademik') {
             $tingkat = (int) $prestasi['tingkat'];
             $nilaiNonAkademik += isset($skorNonAkademik[$tingkat]) ? $skorNonAkademik[$tingkat] : 0;
-        } elseif ($jenis === 'Kemampuan Berbahasa Asing') {
-            $bahasa = $prestasi['bahasa'];
-            $level = strtoupper(trim((string) $prestasi['ket']));
-
-            if ($bahasa === 'Inggris') {
-                $toefl = (int) $level;
-                if ($toefl > 500) {
-                    $nilaiBahasaTahfiz += 50;
-                } elseif ($toefl >= 451) {
-                    $nilaiBahasaTahfiz += 30;
-                } elseif ($toefl >= 400) {
-                    $nilaiBahasaTahfiz += 20;
-                }
-            } elseif ($bahasa === 'Jerman') {
-                if ($level === 'C1' || $level === 'C2') {
-                    $nilaiBahasaTahfiz += 50;
-                } elseif ($level === 'B1' || $level === 'B2') {
-                    $nilaiBahasaTahfiz += 30;
-                } elseif ($level === 'A1' || $level === 'A2') {
-                    $nilaiBahasaTahfiz += 20;
-                }
-            } elseif ($bahasa === 'Jepang') {
-                if ($level === 'N1') {
-                    $nilaiBahasaTahfiz += 50;
-                } elseif ($level === 'N3' || $level === 'N2') {
-                    $nilaiBahasaTahfiz += 30;
-                } elseif ($level === 'N5' || $level === 'N4') {
-                    $nilaiBahasaTahfiz += 20;
-                }
-            }
+        } elseif ($jenis === 'Paskibraka') {
+            $tingkat = (int) $prestasi['tingkat'];
+            $nilaiPenghargaan += $tingkat === 2 ? 50 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : 0));
+        } elseif ($jenis === 'Pengurus Organisasi' || $jenis === 'Organisasi' || $jenis === 'Prestasi Organisasi') {
+            $tingkat = (int) $prestasi['tingkat'];
+            $nilaiPenghargaan += $tingkat === 2 ? 40 : ($tingkat === 4 ? 30 : ($tingkat === 5 ? 20 : ($tingkat === 6 ? 10 : 0)));
         } elseif ($jenis === 'Tahfiz') {
             $juz = trim((string) $prestasi['juz']);
             if ($juz === '>5 Juz') {
-                $nilaiBahasaTahfiz += 50;
-            } elseif ($juz === '5 Juz') {
-                $nilaiBahasaTahfiz += 30;
-            } elseif ($juz === '1-3 Juz') {
-                $nilaiBahasaTahfiz += 20;
+                $nilaiPenghargaan += 50;
+            } elseif ($juz === '3-5 Juz' || $juz === '5 Juz') {
+                $nilaiPenghargaan += 30;
+            } elseif ($juz === '3 Juz' || $juz === '1-3 Juz') {
+                $nilaiPenghargaan += 20;
             }
         }
     }
@@ -124,7 +99,8 @@ function hitungSkorPrestasiExcel($daftarPrestasi)
     return array(
         'akademik' => $nilaiAkademik,
         'non_akademik' => $nilaiNonAkademik,
-        'bahasa_tahfiz' => $nilaiBahasaTahfiz
+        'bahasa_tahfiz' => 0,
+        'penghargaan_non_akademik' => $nilaiPenghargaan
     );
 }
 
@@ -328,7 +304,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
 
         $jumlahRataSemester = array_sum($rataSemester);
         $rerataRapor = hitungRataNilai($rataSemester);
-        $bobotRapor = 15 / 100 * min(100, $rerataRapor);
+        $bobotRapor = 50 / 100 * min(100, $rerataRapor);
 
         $nilaiMatematika = array();
         $nilaiIndonesia = array();
@@ -339,11 +315,11 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
             $nilaiInggris[] = isset($nilai['peng_bahasa_inggris']) ? $nilai['peng_bahasa_inggris'] : null;
         }
         $rerataMatematika = hitungRataNilai($nilaiMatematika);
-        $bobotMatematika = 10 / 100 * min(100, $rerataMatematika);
+        $bobotMatematika = 5 / 100 * min(100, $rerataMatematika);
         $rerataIndonesia = hitungRataNilai($nilaiIndonesia);
-        $bobotIndonesia = 10 / 100 * min(100, $rerataIndonesia);
+        $bobotIndonesia = 0;
         $rerataInggris = hitungRataNilai($nilaiInggris);
-        $bobotInggris = 10 / 100 * min(100, $rerataInggris);
+        $bobotInggris = 5 / 100 * min(100, $rerataInggris);
 
         if ($barisCalon['akreditasi'] === 'A') {
             $nilaiAkreditasi = 100;
@@ -354,19 +330,19 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
         } else {
             $nilaiAkreditasi = 0;
         }
-        $bobotAkreditasi = 10 / 100 * min(100, $nilaiAkreditasi);
+        $bobotAkreditasi = 0;
 
         $prestasi = isset($prestasiPerUser[$username]) ? $prestasiPerUser[$username] : array();
         $skorPrestasi = hitungSkorPrestasiExcel($prestasi);
         $bobotPrestasiAkademik = 10 / 100 * min(100, $skorPrestasi['akademik']);
-        $bobotPrestasiNonAkademik = 25 / 100 * min(100, $skorPrestasi['non_akademik']);
-        $bobotBahasaTahfiz = 10 / 100 * min(100, $skorPrestasi['bahasa_tahfiz']);
+        $bobotPrestasiNonAkademik = 20 / 100 * min(100, $skorPrestasi['non_akademik']);
+        $bobotBahasaTahfiz = 10 / 100 * min(100, $skorPrestasi['penghargaan_non_akademik']);
 
-        $bobotAkhir = $bobotRapor + $bobotMatematika + $bobotIndonesia + $bobotInggris
-            + $bobotAkreditasi + $bobotPrestasiAkademik + $bobotPrestasiNonAkademik + $bobotBahasaTahfiz;
-        $skorAkhir = $rerataRapor + $rerataMatematika + $rerataIndonesia + $rerataInggris
-            + $nilaiAkreditasi + $skorPrestasi['akademik'] + $skorPrestasi['non_akademik']
-            + $skorPrestasi['bahasa_tahfiz'];
+        $bobotAkhir = $bobotRapor + $bobotMatematika + $bobotInggris
+            + $bobotPrestasiAkademik + $bobotPrestasiNonAkademik + $bobotBahasaTahfiz;
+        $skorAkhir = $rerataRapor + $rerataMatematika + $rerataInggris
+            + $skorPrestasi['akademik'] + $skorPrestasi['non_akademik']
+            + $skorPrestasi['penghargaan_non_akademik'];
 
         $validasi = array();
         if (trim((string) $barisCalon['nama_lengkap']) === '') {
@@ -388,9 +364,8 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
             $validasi[] = 'Nilai kosong: ' . implode(', ', $semesterKosong);
         }
         if (count(array_filter($nilaiMatematika, 'is_numeric')) === 0 ||
-            count(array_filter($nilaiIndonesia, 'is_numeric')) === 0 ||
             count(array_filter($nilaiInggris, 'is_numeric')) === 0) {
-            $validasi[] = 'Nilai mata pelajaran utama belum lengkap';
+            $validasi[] = 'Nilai Matematika/Bahasa Inggris belum lengkap';
         }
         $dataLengkap = empty($validasi);
 
@@ -419,7 +394,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'datatable') {
             'bobot_prestasi_akademik' => $bobotPrestasiAkademik,
             'skor_prestasi_non_akademik' => $skorPrestasi['non_akademik'],
             'bobot_prestasi_non_akademik' => $bobotPrestasiNonAkademik,
-            'skor_bahasa_tahfiz' => $skorPrestasi['bahasa_tahfiz'],
+            'skor_bahasa_tahfiz' => $skorPrestasi['penghargaan_non_akademik'],
             'bobot_bahasa_tahfiz' => $bobotBahasaTahfiz,
             'bobot_akhir' => $bobotAkhir,
             'skor_akhir' => $skorAkhir,
@@ -657,8 +632,9 @@ if ($prodiResult === false) {
                 </p>
                 <div class="pmdp-legend">
                     <strong>Cara membaca tabel:</strong>
-                    <span>Rerata = nilai rata-rata, Bobot = nilai setelah dikalikan persentase,
-                        dan <strong>Skor Akhir</strong> adalah total nilai seleksi.</span>
+                    <span>Sesuai format Excel 2027: Rapor 50%, Matematika 5%, Bahasa Inggris 5%,
+                        Prestasi Akademik 10%, Prestasi Non Akademik 20%, dan Penghargaan 10%.
+                        <strong>Skor Akhir</strong> adalah total skor seleksi.</span>
                 </div>
 
                 <?php if ($prodiResult === false) { ?>
@@ -720,24 +696,24 @@ if ($prodiResult === false) {
                                 <th>Rapor Smt V</th>
                                 <th>Jumlah Rapor</th>
                                 <th>Rerata Rapor</th>
-                                <th>Bobot Rapor 15%</th>
+                                 <th>Bobot Rapor 50%</th>
                                 <th>Matematika Smt I</th><th>Matematika Smt II</th><th>Matematika Smt III</th><th>Matematika Smt IV</th><th>Matematika Smt V</th>
                                 <th>Rerata Matematika</th>
-                                <th>Bobot Matematika 10%</th>
+                                 <th>Bobot Matematika 5%</th>
                                 <th>B. Indonesia Smt I</th><th>B. Indonesia Smt II</th><th>B. Indonesia Smt III</th><th>B. Indonesia Smt IV</th><th>B. Indonesia Smt V</th>
                                 <th>Rerata B. Indonesia</th>
-                                <th>Bobot B. Indonesia 10%</th>
+                                 <th>Komponen Lama</th>
                                 <th>B. Inggris Smt I</th><th>B. Inggris Smt II</th><th>B. Inggris Smt III</th><th>B. Inggris Smt IV</th><th>B. Inggris Smt V</th>
                                 <th>Rerata B. Inggris</th>
-                                <th>Bobot B. Inggris 10%</th>
+                                 <th>Bobot B. Inggris 5%</th>
                                 <th>Skor Akreditasi</th>
-                                <th>Bobot Akreditasi 10%</th>
+                                 <th>Komponen Lama</th>
                                 <th>Skor Prestasi Akademik</th>
                                 <th>Bobot Akademik 10%</th>
                                 <th>Skor Prestasi Non Akademik</th>
-                                <th>Bobot Non Akademik 25%</th>
-                                <th>Skor Bahasa Asing &amp; Tahfiz</th>
-                                <th>Bobot Bahasa &amp; Tahfiz 10%</th>
+                                 <th>Bobot Non Akademik 20%</th>
+                                 <th>Skor Penghargaan Non Akademik</th>
+                                 <th>Bobot Penghargaan 10%</th>
                                 <th>Bobot Akhir</th>
                                 <th>Skor Akhir</th>
                             </tr>
@@ -772,16 +748,15 @@ if ($prodiResult === false) {
 
         var table;
         var detailColumns = [
-            4, 5, 6, 7, 8, 9, 11,
-            12, 13, 14, 15, 16, 18,
-            19, 20, 21, 22, 23, 25,
-            26, 27, 28, 29, 30, 32,
-            34, 36, 38, 40
+            4, 5, 6, 7, 8, 10, 11,
+            12, 13, 14, 15, 16, 17, 18,
+            26, 27, 28, 29, 30, 31, 32,
+            35, 36, 37, 38, 39, 40
         ];
         var detailVisible = false;
         var finalOnly = true;
         var defaultColumns = [
-            0, 1, 2, 3, 10, 17, 24, 31, 33, 35, 37, 39, 41, 42
+            0, 1, 2, 3, 10, 11, 17, 18, 31, 32, 35, 36, 37, 38, 39, 40, 41, 42
         ];
         var finalColumns = [0, 1, 2, 3, 41, 42];
 
