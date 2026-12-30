@@ -97,7 +97,7 @@ $mhs = mysqli_fetch_array($query);
 
                     <b>Pastikan Anda Mendapatkan PIN Pada Saat Pembayaran Ke Bank Mandiri</b></li> <br>
 
-                <li><b>Setelah Anda Membayar Silahkan Login <a
+                <li><b>Setelah Anda Membayar dan mendapatkan PIN Silahkan Login <a
                             href="https://spmb-polkeslu.cloud/login_spmb_prestasi">https://spmb-polkeslu.cloud/login_spmb_prestasi</a>
                         <br>dengan memasukkan Identitas Diri/ID dan Password yang didapat saat Pembayaran <br></li>
                 <br>
