@@ -369,8 +369,9 @@ if ($status == "Buka") {
                 </div>
                 <div class="form-group">
                   <label>Pas Foto<span class="text-danger" style="font-size: large;">*</span></label>
-                  <input type="file" name="pas_foto" accept="image/*" class="form-control" required>
-                  <span class="help-block">Format: JPG, PNG. Ukuran maksimal: 1 MB. Pas Foto Formal Dengan Ukuran 3x4</span>
+                  <input type="file" name="pas_foto" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="form-control" required aria-describedby="pas-foto-help pas-foto-error">
+                  <span id="pas-foto-help" class="help-block">Format: JPG, PNG. Ukuran maksimal: 1 MB. Pas Foto Formal Dengan Ukuran 3x4</span>
+                  <span id="pas-foto-error" class="help-block text-danger" role="alert" aria-live="polite" style="display:none;"></span>
                 </div>
                 <div class="f1-buttons">
                   <button type="button" class="btn btn-warning btn-previous"><i class="fa fa-arrow-left"></i> Sebelumnya</button>
@@ -540,7 +541,7 @@ if ($status == "Buka") {
   <!-- Javascript -->
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-  <script src="wizard.js?v=20261230-required-validation"></script>
+  <script src="wizard.js?v=20261230-photo-size-validation"></script>
   <script>
     // ========================================
     // PROGRAM STUDI SELECTION LOGIC

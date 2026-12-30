@@ -62,7 +62,23 @@ try {
 
     // Proses upload file pas_foto
     $foto_path = '';
-    if (isset($_FILES['pas_foto']) && $_FILES['pas_foto']['error'] == 0) {
+    if (!isset($_FILES['pas_foto']) || $_FILES['pas_foto']['error'] === UPLOAD_ERR_NO_FILE) {
+        throw new Exception('File pas_foto wajib diupload');
+    }
+
+    if ($_FILES['pas_foto']['error'] === UPLOAD_ERR_INI_SIZE || $_FILES['pas_foto']['error'] === UPLOAD_ERR_FORM_SIZE) {
+        throw new Exception('Ukuran file tidak boleh lebih dari 1 MB');
+    }
+
+    if ($_FILES['pas_foto']['error'] !== UPLOAD_ERR_OK) {
+        throw new Exception('Upload pas foto gagal. Silakan pilih file kembali.');
+    }
+
+    if ($_FILES['pas_foto']['size'] > 1048576) {
+        throw new Exception('Ukuran file tidak boleh lebih dari 1 MB');
+    }
+
+    if (isset($_FILES['pas_foto']) && $_FILES['pas_foto']['error'] === UPLOAD_ERR_OK) {
         $upload_dir = '../login_spmb_prestasi/assets/img/';
         if (!is_dir($upload_dir)) {
             mkdir($upload_dir, 0755, true);
@@ -76,10 +92,6 @@ try {
             throw new Exception('Format file tidak diizinkan. Hanya JPG, PNG');
         }
 
-        if ($_FILES['pas_foto']['size'] > 1048576) { // 1 MB
-            throw new Exception('Ukuran file tidak boleh lebih dari 1 MB');
-        }
-
         $new_file_name = date('Y-m-d-His') . '-' . $file_name;
         $upload_path = $upload_dir . $new_file_name;
 
@@ -91,8 +103,6 @@ try {
         } else {
             throw new Exception('Gagal upload file');
         }
-    } else {
-        throw new Exception('File pas_foto wajib diupload');
     }
 
     // Sanitasi input

@@ -150,6 +150,25 @@ $(document).ready(function() {
 		showStep($fieldsets.index($(this).closest('fieldset')) - 1);
 	});
 
+	$form.on('change', 'input[type="file"][name="pas_foto"]', function() {
+		var input = this;
+		var maxPhotoSize = 1024 * 1024;
+		var $input = $(input);
+		var $error = $('#pas-foto-error');
+		var file = input.files && input.files.length ? input.files[0] : null;
+
+		if (file && file.size > maxPhotoSize) {
+			input.value = '';
+			$input.addClass('input-error');
+			$error.text('Ukuran foto ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB. Maksimal 1 MB; silakan pilih foto yang lebih kecil.')
+				.show();
+		} else {
+			$error.text('').hide();
+			if (!isFieldInvalid(input)) $input.removeClass('input-error');
+		}
+		updateCompletionState();
+	});
+
 	$form.on('input change', 'input, select, textarea', function() {
 		if (!isFieldInvalid(this)) $(this).removeClass('input-error');
 		updateCompletionState();
