@@ -216,8 +216,8 @@ if ($status == "Buka") {
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>Program Studi</label>
-                  <select id="program_studi" name="program_studi" class="form-control">
+                  <label>Program Studi <span class="text-danger">*</span></label>
+                  <select id="program_studi" name="program_studi" class="form-control required">
                     <option value="">-- Pilih Program Studi --</option>
                   </select>
                 </div>
@@ -228,14 +228,14 @@ if ($status == "Buka") {
               <!-- step 2: Biodata -->
               <fieldset>
                 <div class="form-group">
-                  <label>Nama Lengkap<span class="text-danger" style="font-size: large;">*</span></label>
-                  <input type="text" name="nama_lengkap" placeholder="Nama Lengkap" class="form-control">
+                      <label>Nama Lengkap<span class="text-danger" style="font-size: large;">*</span></label>
+                  <input type="text" name="nama_lengkap" placeholder="Nama Lengkap" class="form-control required">
                 </div>
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Jenis Kelamin <span class="text-danger" style="font-size: large;">*</span></label>
-                      <select name="jenis_kelamin" class="form-control">
+                      <select name="jenis_kelamin" class="form-control required">
                         <option value="">-- Pilih Jenis Kelamin --</option>
                         <option value="laki-laki">Laki-laki</option>
                         <option value="perempuan">Perempuan</option>
@@ -245,7 +245,7 @@ if ($status == "Buka") {
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Agama <span class="text-danger" style="font-size: large;">*</span></label>
-                      <select name="agama" id="" class="form-control">
+                      <select name="agama" id="" class="form-control required">
                         <option value="">-- Pilih Agama --</option>
                         <option value="islam">Islam</option>
                         <option value="kristen">Kristen</option>
@@ -261,13 +261,13 @@ if ($status == "Buka") {
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Tempat Lahir <span class="text-danger" style="font-size: large;">*</span></label>
-                      <input type="text" name="tempat_lahir" placeholder="Input Tempat Lahir" class="form-control">
+                      <input type="text" name="tempat_lahir" placeholder="Input Tempat Lahir" class="form-control required">
                     </div>
                   </div>
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Tanggal Lahir <span class="text-danger" style="font-size: large;">*</span></label>
-                      <input type="date" name="tanggal_lahir" placeholder="Input Tanggal Lahir" class="form-control">
+                      <input type="date" name="tanggal_lahir" placeholder="Input Tanggal Lahir" class="form-control required">
                     </div>
                   </div>
                 </div>
@@ -275,19 +275,19 @@ if ($status == "Buka") {
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Berat Badan <span class="text-danger" style="font-size: large;">*</span></label>
-                      <input type="number" name="berat_badan" placeholder="Input Berat Badan" class="form-control">
+                      <input type="number" name="berat_badan" placeholder="Input Berat Badan" class="form-control required">
                     </div>
                   </div>
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Tinggi Badan <span class="text-danger" style="font-size: large;">*</span></label>
-                      <input type="number" name="tinggi_badan" placeholder="Input Tinggi Badan" class="form-control">
+                      <input type="number" name="tinggi_badan" placeholder="Input Tinggi Badan" class="form-control required">
                     </div>
                   </div>
                 </div>
                 <div class="form-group">
                   <label>Golongan Darah <span class="text-danger" style="font-size: large;">*</span></label>
-                  <select name="golongan_darah" id="" class="form-control">
+                  <select name="golongan_darah" id="" class="form-control required">
                     <option value="">-- Pilih Golongan Darah --</option>
                     <option value="A">A</option>
                     <option value="B">B</option>
@@ -302,14 +302,14 @@ if ($status == "Buka") {
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
-                      <label>Nama Ayah</label>
-                      <input type="text" name="nama_orang_tua" placeholder="Input Nama Orang Tua" class="form-control">
+                      <label>Nama Ayah <span class="text-danger">*</span></label>
+                      <input type="text" name="nama_orang_tua" placeholder="Input Nama Orang Tua" class="form-control required">
                     </div>
                   </div>
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Pekerjaan Ayah <span class="text-danger" style="font-size: large;">*</span></label>
-                      <select name="pekerjaan_orang_tua" class="form-control">
+                      <select name="pekerjaan_orang_tua" class="form-control required">
                         <option value="">-- Pilih Pekerjaan Orang Tua --</option>
                         <option value="PNS">PNS</option>
                         <option value="TNI/Polri">TNI/Polri</option>
@@ -327,14 +327,14 @@ if ($status == "Buka") {
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
-                      <label>Nama Ibu</label>
-                      <input type="text" name="nama_orang_tua_ibu" placeholder="Input Nama Orang Tua" class="form-control">
+                      <label>Nama Ibu <span class="text-danger">*</span></label>
+                      <input type="text" name="nama_orang_tua_ibu" placeholder="Input Nama Orang Tua" class="form-control required">
                     </div>
                   </div>
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Pekerjaan Ibu <span class="text-danger" style="font-size: large;">*</span></label>
-                      <select name="pekerjaan_orang_tua_ibu" class="form-control">
+                      <select name="pekerjaan_orang_tua_ibu" class="form-control required">
                         <option value="">-- Pilih Pekerjaan Orang Tua --</option>
                         <option value="PNS">PNS</option>
                         <option value="TNI/Polri">TNI/Polri</option>
@@ -351,7 +351,7 @@ if ($status == "Buka") {
                 </div>
                 <div class="form-group">
                   <label>Penghasilan Orang Tua Ayah + Ibu (per bulan) <span class="text-danger" style="font-size: large;">*</span></label>
-                  <select name='penghasilan_orang_tua' class='form-control'>
+                  <select name='penghasilan_orang_tua' class='form-control required'>
                     <option>-- Pilih Penghasilan Orang Tua --</option>
                     <?php include "koneksi.php";
                     $query = mysqli_query($kon, "SELECT * FROM tb_penghasilan_orangtua");
@@ -381,8 +381,8 @@ if ($status == "Buka") {
               <fieldset>
                 <!-- 1. Asal daerah: dalam / luar Bengkulu -->
                 <div class="form-group">
-                  <label for="asal">Asal daerah</label>
-                  <select id="asal" name="asal" class="form-control">
+                  <label for="asal">Asal daerah <span class="text-danger">*</span></label>
+                  <select id="asal" name="asal" class="form-control required">
                     <option value="">-- Pilih Asal Daerah --</option>
                     <option value="dalam">Dalam Provinsi Bengkulu</option>
                     <option value="luar">Luar Provinsi Bengkulu</option>
@@ -394,15 +394,15 @@ if ($status == "Buka") {
                   <h4>Alamat dalam Provinsi Bengkulu</h4>
 
                   <div class="form-group">
-                    <label for="kab_bkl">Kabupaten / Kota</label>
-                    <select id="kab_bkl" name="kab_bkl" class="form-control">
+                    <label for="kab_bkl">Kabupaten / Kota <span class="text-danger">*</span></label>
+                    <select id="kab_bkl" name="kab_bkl" class="form-control required">
                       <option value="">-- Pilih Kab/Kota --</option>
                     </select>
                   </div>
 
                   <div class="form-group">
-                    <label for="kec_bkl">Kecamatan</label>
-                    <select id="kec_bkl" name="kec_bkl" class="form-control">
+                    <label for="kec_bkl">Kecamatan <span class="text-danger">*</span></label>
+                    <select id="kec_bkl" name="kec_bkl" class="form-control required">
                       <option value="">-- Pilih Kecamatan --</option>
                     </select>
                   </div>
@@ -413,33 +413,33 @@ if ($status == "Buka") {
                   <h4>Alamat di Luar Provinsi Bengkulu</h4>
 
                   <div class="form-group">
-                    <label for="prov_luar">Provinsi</label>
-                    <select id="prov_luar" name="prov_luar" class="form-control">
+                    <label for="prov_luar">Provinsi <span class="text-danger">*</span></label>
+                    <select id="prov_luar" name="prov_luar" class="form-control required">
                       <option value="">-- Pilih Provinsi --</option>
                     </select>
                   </div>
 
                   <div class="form-group">
-                    <label for="kab_luar">Kabupaten / Kota</label>
-                    <select id="kab_luar" name="kab_luar" class="form-control" disabled>
+                    <label for="kab_luar">Kabupaten / Kota <span class="text-danger">*</span></label>
+                    <select id="kab_luar" name="kab_luar" class="form-control required" disabled>
                       <option value="">-- Pilih Kab/Kota --</option>
                     </select>
                   </div>
 
                   <div class="form-group">
-                    <label for="kec_luar">Kecamatan</label>
-                    <select id="kec_luar" name="kec_luar" class="form-control" disabled>
+                    <label for="kec_luar">Kecamatan <span class="text-danger">*</span></label>
+                    <select id="kec_luar" name="kec_luar" class="form-control required" disabled>
                       <option value="">-- Pilih Kecamatan --</option>
                     </select>
                   </div>
                 </div>
                 <div class="form-group">
-                  <label>Alamat Rumah</label>
-                  <input type="text" name="alamat_rumah" placeholder="Alamat Rumah" class="form-control">
+                  <label>Alamat Rumah <span class="text-danger">*</span></label>
+                  <input type="text" name="alamat_rumah" placeholder="Alamat Rumah" class="form-control required">
                 </div>
                 <div class="form-group">
-                  <label>Daerah Asal</label>
-                  <input type="text" id="daerah_asal" name="daerah_asal" placeholder="Nama Daerah/Kelurahan Asal" class="form-control" readonly>
+                  <label>Daerah Asal <span class="text-danger">*</span></label>
+                  <input type="text" id="daerah_asal" name="daerah_asal" placeholder="Nama Daerah/Kelurahan Asal" class="form-control required" readonly>
                   <span class="help-block">Nilai ini akan otomatis diisi berdasarkan pilihan wilayah (kabupaten/kecamatan).</span>
                 </div>
                 <div class="f1-buttons">
@@ -540,7 +540,7 @@ if ($status == "Buka") {
   <!-- Javascript -->
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-  <script src="wizard.js"></script>
+  <script src="wizard.js?v=20261230-required-validation"></script>
   <script>
     // ========================================
     // PROGRAM STUDI SELECTION LOGIC

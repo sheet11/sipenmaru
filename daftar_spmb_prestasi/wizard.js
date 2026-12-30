@@ -44,29 +44,34 @@ $(document).ready(function() {
 		}).length > 0;
 	}
 
+	function isRequiredField(element) {
+		return element.required || $(element).hasClass('required');
+	}
+
 	function isEmptyField(element) {
 		var $field = $(element);
 		var type = ($field.attr('type') || '').toLowerCase();
+		var required = isRequiredField(element);
 
 		if (type === 'hidden' || type === 'button' || type === 'submit' || type === 'reset' || $field.is(':disabled') || isConditionallyHidden($field)) {
 			return false;
 		}
 
 		if (type === 'file') {
-			return !element.files || element.files.length === 0;
+			return required && (!element.files || element.files.length === 0);
 		}
 
 		if (type === 'checkbox' || type === 'radio') {
-			return !$field.is(':checked');
+			return required && !$field.is(':checked');
 		}
 
 		if (element.tagName.toLowerCase() === 'select' && element.selectedIndex >= 0) {
 			var selectedText = $.trim($(element.options[element.selectedIndex]).text());
-			if (element.selectedIndex === 0 && selectedText.indexOf('--') === 0) return true;
+			if (required && element.selectedIndex === 0 && selectedText.indexOf('--') === 0) return true;
 		}
 
 		var value = $field.val();
-		return value == null || $.trim(String(value)) === '';
+		return required && (value == null || $.trim(String(value)) === '');
 	}
 
 	function isFieldInvalid(element) {
